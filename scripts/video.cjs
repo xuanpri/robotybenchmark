@@ -4,7 +4,7 @@ const {spawn}=require('node:child_process'),{once}=require('node:events')
 const puppeteer=require('puppeteer-core'),esbuild=require('esbuild')
 async function main(){
   const [input,output,layout='split',timing='simulation',parts]=process.argv.slice(2)
-  if(!output||!['split','omniscient','limited'].includes(layout)||!['simulation','wall-clock'].includes(timing))throw Error('video.cjs replay.json output.mp4 [split|limited|omniscient] [simulation|wall-clock] [parts]')
+  if(!output||!['split','omniscient','limited','first-person'].includes(layout)||!['simulation','wall-clock'].includes(timing))throw Error('video.cjs replay.json output.mp4 [split|limited|omniscient|first-person] [simulation|wall-clock] [parts]')
   const dir=path.dirname(output);fs.mkdirSync(dir,{recursive:true})
   if(fs.existsSync(output))throw Error('Output exists: '+output)
   const temp=fs.mkdtempSync(path.join(dir,'.export-')),replay=JSON.parse(fs.readFileSync(input,'utf8'))

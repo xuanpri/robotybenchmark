@@ -132,6 +132,7 @@ export function stage(canvas:HTMLCanvasElement,room:Room){
   sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-19,right:19,top:17,bottom:-17});sun.shadow.normalBias=.022;scene.add(sun,sun.target)
   const camera=new T.OrthographicCamera();camera.position.set(room.width/2+6.9,29,room.depth/2+19.5);camera.lookAt(room.width/2,0,room.depth/2);camera.updateMatrixWorld()
+  const firstPerson=new T.PerspectiveCamera(72,16/9,.05,120);let active:T.Camera=camera
   buildRoom(scene,room)
   const ground=add(scene,new T.PlaneGeometry(150,150),new T.ShadowMaterial({opacity:.24}),12,-.568,8);ground.rotation.x=-Math.PI/2;ground.castShadow=false
   const corners=[-.32,room.width+.32].flatMap(x=>[-.32,room.depth+.32].flatMap(z=>[-.55,2.96].map(y=>new T.Vector3(x,y,z).applyMatrix4(camera.matrixWorldInverse))))
@@ -141,7 +142,16 @@ export function stage(canvas:HTMLCanvasElement,room:Room){
     const h=Math.max(requiredH,requiredW/ratio)*1.015
     Object.assign(camera,{left:-h*ratio/2,right:h*ratio/2,top:h/2,bottom:-h/2,near:.1,far:120})
     camera.updateProjectionMatrix();renderer.setSize(width,height,false)
+    firstPerson.aspect=ratio;firstPerson.updateProjectionMatrix()
   }
   new ResizeObserver(resize).observe(canvas);resize()
-  return {scene,project:(p:Point)=>new T.Vector3(p[0],1.65,p[1]).project(camera),draw:()=>renderer.render(scene,camera)}
+  return {scene,
+    overhead(){scene.background=null;active=camera},
+    firstPerson(p:Point,heading:number){
+      scene.background=new T.Color(0xd8e0e7)
+      firstPerson.position.set(p[0],1.16,p[1])
+      firstPerson.lookAt(p[0]+Math.cos(heading)*8,.82,p[1]+Math.sin(heading)*8)
+      firstPerson.updateMatrixWorld();active=firstPerson
+    },
+    project:(p:Point)=>new T.Vector3(p[0],1.65,p[1]).project(active),draw:()=>renderer.render(scene,active)}
 }

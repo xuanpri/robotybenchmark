@@ -45,8 +45,9 @@ export class ArenaRenderer{
     this.stage=stage(canvas,cfg.room);this.stage.scene.add(this.player,this.overlay)
   }
   labelPoint(p:Point){return this.stage.project(p)}
-  render(f:Frame,mode:Mode,opt:Overlays,debug?:DebugState,showPlayer=true){
+  render(f:Frame,mode:Mode,opt:Overlays,debug?:DebugState,showPlayer=true,firstPerson=false){
     clear(this.overlay)
+    if(firstPerson)this.stage.firstPerson(f.player,f.heading);else this.stage.overhead()
     const player=this.player;player.visible=showPlayer;player.position.set(f.player[0],0,f.player[1]);player.rotation.y=-f.heading
     for(const [id,obj] of this.actors)if(!f.robots.some(r=>r.id===id)){
       // Remove from the scene graph including the shadow pass.

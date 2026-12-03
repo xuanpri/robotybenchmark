@@ -9,6 +9,7 @@ if(!file||!output||flag!=='--run')throw Error('Usage: hybrid-single.ts config.js
 const c=JSON.parse(readFileSync(file,'utf8'))
 if(c.layout!=='A'||![0,1,2,4].includes(c.robot_count)||!Number.isSafeInteger(c.seed)||
  !['omniscient','limited'].includes(c.observation_mode)||!['text','hybrid'].includes(c.input_mode)||![4,'full'].includes(c.history_limit))throw Error('Invalid single-run config')
+if(c.camera_mode!==undefined&&!['overhead','first_person'].includes(c.camera_mode))throw Error('Invalid camera_mode')
 const dir=resolve(output);mkdirSync(dir) // exclusive fresh output; no overwrites
 const cfg=defaults();cfg.robotCount=c.robot_count;cfg.patrols=cfg.patrols.slice(0,c.robot_count);cfg.observation=c.observation_mode
 const prompts=JSON.parse(readFileSync('evidence/rule-audit/prompts.json','utf8'))
@@ -38,7 +39,7 @@ if(c.publish_rules === true){
 let index=0
 const options:InputOptions={...c,system,noMemory:true,screenshot:async(frame,room)=>{
  const stem=join(dir,'decision-'+(++index)),input=stem+'.public.json',image=stem+'.png'
- writeFileSync(input,JSON.stringify({frame,room}),{flag:'wx'})
+ writeFileSync(input,JSON.stringify({frame,room,...(c.camera_mode==='first_person'?{screenshotOptions:{cones:true,omniscient:true,firstPerson:true}}:{})}),{flag:'wx'})
  const proc=spawnSync(process.execPath,['scripts/decision-screenshot.cjs',input,image],{stdio:'inherit'})
  if(proc.status!==0)throw Error('Decision screenshot failed; API not dispatched')
  return 'data:image/png;base64,'+readFileSync(image).toString('base64')

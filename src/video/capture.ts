@@ -1,11 +1,11 @@
 import {ArenaRenderer} from '../view/render'
 import {sampleAt,timeline,type Replay,type Timing} from './replay'
-type Layout='omniscient'|'limited'|'split'
+type Layout='omniscient'|'limited'|'split'|'first-person'
 export function setup(replay:Replay,index:number,layout:Layout,timing:Timing){
-  const a=replay.attempts[index],fps=30,w=1920,h=1080,split=layout==='split',pane=split?w/2:w
+  const a=replay.attempts[index],fps=30,w=1920,h=1080,split=layout==='split',firstPerson=layout==='first-person',pane=split?w/2:w
   const output=document.createElement('canvas');output.width=w;output.height=h
   const ctx=output.getContext('2d',{alpha:false})!
-  const views=(split?['omniscient','limited']:[layout]) as ('omniscient'|'limited')[]
+  const views=(split?['omniscient','limited']:[firstPerson?'omniscient':layout]) as ('omniscient'|'limited')[]
   const renders=views.map(()=>{
     const canvas=document.createElement('canvas');canvas.style.cssText='width:'+pane+'px;height:900px;position:fixed;left:-2500px'
     document.body.append(canvas);return {canvas,view:new ArenaRenderer(canvas,a.config)}
@@ -23,13 +23,13 @@ export function setup(replay:Replay,index:number,layout:Layout,timing:Timing){
     ctx.fillStyle='#22242d';ctx.fillRect(0,0,w,h)
     for(const [j,mode] of views.entries()){
       const surveyPane=survey && mode==='omniscient'
-      renders[j].view.render(mode==='limited'?f.limited:f.full,surveyPane?'debug':mode,opts,surveyPane?{robots:[]}:undefined,!replay.demo)
+      renders[j].view.render(mode==='limited'?f.limited:f.full,surveyPane?'debug':mode,opts,surveyPane?{robots:[]}:undefined,!replay.demo&&!firstPerson,firstPerson)
       ctx.drawImage(renders[j].canvas,j*pane,90,pane,900)
       if(surveyPane)for(const r of f.full.robots){
         const p=renders[j].view.labelPoint(r.position),x=j*pane+(p.x+1)*pane/2,y=90+(1-p.y)*450
         ctx.fillStyle='#28252e';ctx.fillRect(x-16,y-16,34,22);ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.fillText(r.id,x-11,y)
       }
-      ctx.font='22px monospace';ctx.fillStyle='#c3cbd0';ctx.fillText(mode.toUpperCase(),j*pane+30,119)
+      ctx.font='22px monospace';ctx.fillStyle='#c3cbd0';ctx.fillText(firstPerson?'FIRST PERSON':mode.toUpperCase(),j*pane+30,119)
     }
     if(split){ctx.fillStyle='#4d535a';ctx.fillRect(pane-1,90,2,900)}
     ctx.fillStyle='#131a20';ctx.fillRect(0,0,w,83);ctx.fillRect(0,985,w,95)
@@ -65,7 +65,7 @@ export function setup(replay:Replay,index:number,layout:Layout,timing:Timing){
 
 // Live decision capture receives only the public frame and static room. No
 // private patrol configuration, replay, predictions or debug overlays cross here.
-export function decisionScreenshot(frame:import('../sim/session').Frame,room:import('../sim/config').Room){
+export function decisionScreenshot(frame:import('../sim/session').Frame,room:import('../sim/config').Room,options:{cones?:boolean;omniscient?:boolean;firstPerson?:boolean}={}){
   const canvas=document.createElement('canvas')
   canvas.style.cssText='width:1280px;height:720px'
   document.body.append(canvas)
@@ -73,7 +73,7 @@ export function decisionScreenshot(frame:import('../sim/session').Frame,room:imp
     visionDegrees:90,visionRange:5,playerRange:6,failure:'both',observation:'limited',
     publishRules:false,phaseJitter:0,maxTime:90,maxAttempts:1} as const
   const renderer=new ArenaRenderer(canvas,{...cfg,patrols:[]})
-  renderer.render(frame,'limited',{cones:false,routes:false,range:false,los:false,bounds:false,nodes:false})
+  renderer.render(frame,options.omniscient?'omniscient':'limited',{cones:options.cones??false,routes:false,range:false,los:false,bounds:false,nodes:false},undefined,!options.firstPerson,options.firstPerson)
   // Copy immediately after rendering; WebGL does not preserve its buffer.
   const copy=document.createElement('canvas');copy.width=1280;copy.height=720
   copy.getContext('2d')!.drawImage(canvas,0,0,1280,720)
