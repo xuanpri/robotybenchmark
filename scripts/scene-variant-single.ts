@@ -18,7 +18,7 @@ if(![2,3].includes(sceneNumber)||![1,2,3].includes(run)||!['text-overhead','text
 const cfg:Config=sceneNumber===2?scene2():scene3()
 const dir=resolve(outputArg),wireDir=join(dir,'wire')
 mkdirSync(wireDir,{recursive:true})
-if(sceneNumber===3&&existsSync('results/scene-variants/STOP-SCENE-3')){
+if(sceneNumber===3&&existsSync('results/scene-variants/STOP-SCENE-3')&&process.env.ALLOW_DEFERRED_SCENE3!==condition){
   const deferred={scene:sceneNumber,condition,run,status:'paused',pause:'deferred_by_user',result:'deferred',actions:0,time:0,waits:0,updatedAt:new Date().toISOString()}
   save(join(dir,'checkpoint.json'),deferred)
   updateExperimentMatrix()
