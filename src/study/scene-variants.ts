@@ -40,3 +40,18 @@ export function scene3():Config{
   ]
   return c
 }
+
+export function scene4():Config{
+  const c=scene2()
+  c.robotCount=1;c.visionRange=5.2;c.visionDegrees=100;c.phaseJitter=0
+  let randomState=4217
+  const random=()=>{randomState=(Math.imul(randomState,1664525)+1013904223)>>>0;return randomState/2**32}
+  const variants=[
+    [[1.2,1.5],[8.5,1.5],[15.8,1.5],[15.8,5.8],[15.8,5.0],[15.8,10.0],[17.0,10.0],[17.0,14.8],[8.5,14.8],[1.2,14.8],[1.2,9.0],[4.8,9.0],[4.8,5.0],[1.2,5.0]],
+    [[1.2,1.5],[15.8,1.5],[15.8,5.0],[15.8,10.0],[17.0,10.0],[17.0,14.8],[1.2,14.8],[1.2,9.0],[4.8,9.0],[4.8,5.0],[1.2,5.0]],
+    [[1.2,14.8],[8.5,14.8],[17.0,14.8],[17.0,10.0],[15.8,10.0],[15.8,5.0],[15.8,1.5],[8.5,1.5],[1.2,1.5],[1.2,5.0],[4.8,5.0],[4.8,9.0],[1.2,9.0]],
+  ]
+  const route=variants[Math.floor(random()*variants.length)].map(point=>[...point] as [number,number])
+  c.patrols=[{id:'R1',nodes:route,speed:1.35,pause:.2,turn:.35,phase:random()}]
+  return c
+}

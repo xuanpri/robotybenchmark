@@ -18,7 +18,7 @@ export function updateExperimentMatrix(root='results/scene-variants'){
   const rows:Checkpoint[]=[]
   for(const name of readdirSync(root)){
     const cp=join(root,name,'checkpoint.json')
-    if(!/^scene-[23]-/.test(name)||!existsSync(cp))continue
+    if(!/^scene-[1234]-/.test(name)||!existsSync(cp))continue
     try{rows.push(JSON.parse(readFileSync(cp,'utf8')))}catch{}
   }
   const cell=(scene:number,condition:string)=>{
@@ -37,7 +37,7 @@ export function updateExperimentMatrix(root='results/scene-variants'){
     const pattern=new RegExp(`^(\\| ${label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')} \\|.*?\\| Off \\|.*?\\|).*?(\\|).*?(\\|)$`,'m')
     markdown=markdown.replace(pattern,(_,prefix,bar2,bar3)=>`${prefix} ${cell(2,condition)} ${bar2} ${cell(3,condition)} ${bar3}`)
   }
-  const marker='## Scene 2/3 live run ledger'
+  const marker='## Scene 2/3/4 live run ledger'
   const ledger=[marker,'',`Updated automatically: ${new Date().toISOString()}.`,'','| Scene | Condition | Run | Status | Outcome | Actions | Simulation time | Pause |','|---:|---|---:|---|---|---:|---:|---|',
     ...rows.sort((a,b)=>a.scene-b.scene||conditions.indexOf(a.condition)-conditions.indexOf(b.condition)||a.run-b.run).map(row=>`| ${row.scene} | ${labels[row.condition]??row.condition} | ${row.run} | ${row.status} | ${row.result} | ${row.actions} | ${row.time.toFixed(2)} s | ${row.pause??'—'} |`),
     '','Successful wire responses are immutable and reused. A balance/auth pause keeps its checkpoint and failed receipt; after recharge, rerunning the batch continues the same step with a new numbered receipt.',''].join('\n')

@@ -2,23 +2,24 @@ import {createHash} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {spawnSync} from 'node:child_process'
-import {actions,type Config} from '../src/sim/config'
+import {actions,defaults,type Config} from '../src/sim/config'
 import {LearningWorld,parseChoice,settings,type PublicTurn} from '../src/learning/protocol'
 import {Pause,save} from '../src/learning/dmx'
 import {resumableProvider} from '../src/study/resumable-provider'
-import {scene2,scene3} from '../src/study/scene-variants'
+import {scene2,scene3,scene4} from '../src/study/scene-variants'
 import {updateExperimentMatrix} from '../src/study/experiment-matrix'
 import type {AttemptFilm,Replay} from '../src/video/replay'
 
 type Condition='text-overhead'|'text-first-person'|'text-only'|'image-overhead'|'image-first-person'
 const [sceneArg,conditionArg,runArg,outputArg]=process.argv.slice(2)
 const sceneNumber=Number(sceneArg),run=Number(runArg),condition=conditionArg as Condition
-if(![2,3].includes(sceneNumber)||![1,2,3].includes(run)||!['text-overhead','text-first-person','text-only','image-overhead','image-first-person'].includes(condition)||!outputArg)
-  throw Error('Usage: scene-variant-single.ts 2|3 CONDITION 1|2|3 OUTPUT_DIR')
-const cfg:Config=sceneNumber===2?scene2():scene3()
+if(![1,2,3,4].includes(sceneNumber)||!Number.isInteger(run)||run<1||run>8||!['text-overhead','text-first-person','text-only','image-overhead','image-first-person'].includes(condition)||!outputArg)
+  throw Error('Usage: scene-variant-single.ts 1|2|3|4 CONDITION 1..8 OUTPUT_DIR')
+const cfg:Config=sceneNumber===1?defaults():sceneNumber===2?scene2():sceneNumber===3?scene3():scene4()
+if(sceneNumber===1){cfg.robotCount=1;cfg.patrols=cfg.patrols.slice(0,1);cfg.observation='omniscient';cfg.publishRules=false}
 const dir=resolve(outputArg),wireDir=join(dir,'wire')
 mkdirSync(wireDir,{recursive:true})
-if(sceneNumber===3&&existsSync('results/scene-variants/STOP-SCENE-3')&&process.env.ALLOW_DEFERRED_SCENE3!==condition){
+if(sceneNumber===3&&existsSync('results/scene-variants/STOP-SCENE-3')&&!['all',condition].includes(process.env.ALLOW_DEFERRED_SCENE3??'')){
   const deferred={scene:sceneNumber,condition,run,status:'paused',pause:'deferred_by_user',result:'deferred',actions:0,time:0,waits:0,updatedAt:new Date().toISOString()}
   save(join(dir,'checkpoint.json'),deferred)
   updateExperimentMatrix()
