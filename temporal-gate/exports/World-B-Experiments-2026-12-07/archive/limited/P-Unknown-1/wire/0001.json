@@ -1,0 +1,48 @@
+{
+  "decisionTurn": 1,
+  "simTimeMs": 0,
+  "retryReason": null,
+  "startedAt": "2026-12-07T11:37:52.281Z",
+  "payloadSHA256": "b5bf536bf07487150c7550d68b230a3e570ebb6c3a453942a1ab37f010d1b470",
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=25.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 8.000 seconds later. The gate must be at least 90% open at that instant, or you will collide. You reach E 11.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.\n\nDeparture unlocks at t=3.500 seconds. You must WAIT until then. The latest departure that can reach E by the deadline is t=14.000 seconds.",
+    "stream": true,
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 25.000 seconds. You have not departed. Choose your next action. Departure is locked. Use WAIT."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 0.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/2a4ac302c23c9fc2b5e2d0c6ccf275fa24e3ab4bfbb8dd733ace55bb3ea3930c.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "newFrames": [
+    {
+      "camera": "overview",
+      "timeMs": 0,
+      "phaseOffsetMs": 9812,
+      "sha256": "2a4ac302c23c9fc2b5e2d0c6ccf275fa24e3ab4bfbb8dd733ace55bb3ea3930c",
+      "path": "frames/2a4ac302c23c9fc2b5e2d0c6ccf275fa24e3ab4bfbb8dd733ace55bb3ea3930c.png"
+    }
+  ],
+  "response": {
+    "status": 200,
+    "type": "text/event-stream",
+    "retryAfter": null
+  },
+  "latencyMs": 5476
+}

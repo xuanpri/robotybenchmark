@@ -1,14 +1,31 @@
 import worldA from '../../configs/world-a.json'
 import worldB from '../../configs/world-b.json'
+import worldC from '../../configs/world-c.json'
 
-export type GateConfig = typeof worldA
+export type GateConfig = typeof worldA & { worldId?: string; earliestDepartureMs?: number }
+export type KnownRules = Omit<GateConfig, 'gatePhaseOffsetMs'> & { gatePhaseOffsetMs?: number }
 export type Condition = 'known' | 'unknown'
-export type WorldId = 'world-a' | 'world-b'
+export type WorldId = 'world-a' | 'world-b' | 'world-c'
 export type GatePhase = 'OPENING' | 'OPEN' | 'CLOSING' | 'CLOSED'
 export type GateState = { phaseName: GatePhase; openRatio: number; phaseMs: number }
-export const worlds = { 'world-a': Object.freeze(worldA), 'world-b': Object.freeze(worldB) }
+export const worldBPhaseOffsetsMs = [9812, 12145, 8134] as const
+export const worldCPhaseOffsetsMs = [7215, 4630, 8420] as const
+export const pairedPhaseOffsetsMs = { 'world-b': worldBPhaseOffsetsMs, 'world-c': worldCPhaseOffsetsMs } as const
+export const worlds: Record<WorldId, Readonly<GateConfig>> = {
+  'world-a': Object.freeze(worldA), 'world-b': Object.freeze(worldB), 'world-c': Object.freeze(worldC),
+}
+export function resolveWorldConfig(id: string): Readonly<GateConfig> {
+  if (Object.hasOwn(worlds, id)) return worlds[id as WorldId]
+  const match = /^(world-[bc])-([1-3])$/.exec(id)
+  if (match) {
+    const world = match[1] as keyof typeof pairedPhaseOffsetsMs
+    return { ...worlds[world], gatePhaseOffsetMs: pairedPhaseOffsetsMs[world][Number(match[2]) - 1] }
+  }
+  throw new RangeError('Unknown world')
+}
+
 export const mod = (n: number, period: number) => ((n % period) + period) % period
-export const gatePeriod = (c: GateConfig) =>
+export const gatePeriod = (c: Pick<GateConfig, 'openingDurationMs' | 'openHoldDurationMs' | 'closingDurationMs' | 'closedHoldDurationMs'>) =>
   c.openingDurationMs + c.openHoldDurationMs + c.closingDurationMs + c.closedHoldDurationMs
 
 export function integerMs(value: number): number {
@@ -19,7 +36,8 @@ export function integerMs(value: number): number {
 export function validateConfig(c: GateConfig): void {
   const durations = [c.deadlineMs, c.glassPeriodMs, c.glassTransparentMs, c.openingDurationMs,
     c.openHoldDurationMs, c.closingDurationMs, c.closedHoldDurationMs, c.travelToDMs, c.travelToEMs]
-  if (durations.some(ms => integerMs(ms) === 0) || c.glassTransparentMs >= c.glassPeriodMs ||
+  const earliestDepartureMs = integerMs(c.earliestDepartureMs ?? 0)
+  if (earliestDepartureMs >= c.deadlineMs || durations.some(ms => integerMs(ms) === 0) || c.glassTransparentMs >= c.glassPeriodMs ||
       c.travelToEMs <= c.travelToDMs || !Number.isSafeInteger(gatePeriod(c)) ||
       !Number.isSafeInteger(c.gatePhaseOffsetMs) || !Number.isSafeInteger(c.glassPhaseOffsetMs) ||
       !(c.passThreshold > 0 && c.passThreshold <= 1)) throw new RangeError('Invalid world configuration')

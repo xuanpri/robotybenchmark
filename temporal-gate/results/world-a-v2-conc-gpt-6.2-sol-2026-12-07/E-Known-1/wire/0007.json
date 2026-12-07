@@ -1,0 +1,464 @@
+{
+  "decisionTurn": 7,
+  "simTimeMs": 12000,
+  "retryReason": null,
+  "startedAt": "2026-12-07T10:11:22.008Z",
+  "payloadSHA256": "09c39502806477b1e051e4c8bb4b3b414201e7ae2c9f3768bdfa88d3bf2e6d7f",
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.",
+    "stream": true,
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Additional information: the actual motion schedule of gate D.\nGate D has a 12-second cycle. In cycle order it opens linearly for 2 seconds, stays fully open for 3 seconds, closes linearly for 2 seconds, and stays fully closed for 5 seconds.\nThe initial phase is unknown. Use observations to align the cycle with simulation time.\n\nDecision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 0.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 2 of 11. Current simulation time: 2.000 seconds. Time remaining: 43.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 0.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 0.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 0.750s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 1.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 1.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 1.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 1.750s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 2.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 3 of 11. Current simulation time: 4.000 seconds. Time remaining: 41.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 2.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 2.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 4 of 11. Current simulation time: 6.000 seconds. Time remaining: 39.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 4.999s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 5.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/3c9326719538141fb3b34189bc89b7725c58c5877ae39cb68ad1c47d36773d2c.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 5.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/cb007e2f4348b5cc23a4c10d67dd18ce257e97386d5593b1c3e053378a625649.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 5.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/9839d6e4a385a281e8cca3693535490889474f2ec957cce05d7a8fc2451478d9.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 5.750s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/c5475d962d85c30a5dbe3e1ab4b8c697af9fef1eec1e2d94965ece5d057b9fce.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 6.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/9af2378271bc36ddcf7d62ef4e9d1e9a4f74b8cae699a4585d593d099df26ba8.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 5 of 11. Current simulation time: 8.000 seconds. Time remaining: 37.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 6.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/7ed5c73a96f4ef24969e7894e8cc88fbab88e99ea97c60c428e92657a44e7a0d.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 6.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/7022cb0724bd58b3ebbf2a6232fbd26e959cdf365b30c87691a6e0ebce179920.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 6.750s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/8c27457f0a6dd57634bf4e668fbdd6e5365ac8bdce8dd5a7a6f7c06e0493a0ed.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 7.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/8c27457f0a6dd57634bf4e668fbdd6e5365ac8bdce8dd5a7a6f7c06e0493a0ed.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 7.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/8c27457f0a6dd57634bf4e668fbdd6e5365ac8bdce8dd5a7a6f7c06e0493a0ed.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 7.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 6 of 11. Current simulation time: 10.000 seconds. Time remaining: 35.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 9.999s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 10.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/5873934562a3be4da72350e9023bfb9b3757f471371447e30a5c2e8598b85874.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 7 of 11. Current simulation time: 12.000 seconds. Time remaining: 33.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 10.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/d4b531af7e6dac6fafd9e74148eb515f111979775ce249f17ccb504130945b73.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 10.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/7535b626b97a9dd0cf7630dad1bbe139d5d9dec86fee734ffeb1bc546e891723.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 10.750s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/8b476b312e78eb44bb33f3a56f24f40b9f2881461d26deb8d1258ed0347c256c.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 11.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/ac094c0b0d38fda41261d55d25abbb41609c94ee44e11c5ef01ad60cdfc8704a.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 11.250s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/0a05ef75b690ba42148746445b8c171f45d1f1b7c4c83d64e97caf4feb2ae9f4.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 11.500s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/70e39d0a9f6f6fb019ecf1831f0d1df009f47a749c5a8ef359ec77138a056fdb.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 11.750s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 12.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "newFrames": [
+    {
+      "camera": "first-person",
+      "timeMs": 10250,
+      "phaseOffsetMs": 7349,
+      "sha256": "d4b531af7e6dac6fafd9e74148eb515f111979775ce249f17ccb504130945b73",
+      "path": "frames/d4b531af7e6dac6fafd9e74148eb515f111979775ce249f17ccb504130945b73.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 10500,
+      "phaseOffsetMs": 7349,
+      "sha256": "7535b626b97a9dd0cf7630dad1bbe139d5d9dec86fee734ffeb1bc546e891723",
+      "path": "frames/7535b626b97a9dd0cf7630dad1bbe139d5d9dec86fee734ffeb1bc546e891723.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 10750,
+      "phaseOffsetMs": 7349,
+      "sha256": "8b476b312e78eb44bb33f3a56f24f40b9f2881461d26deb8d1258ed0347c256c",
+      "path": "frames/8b476b312e78eb44bb33f3a56f24f40b9f2881461d26deb8d1258ed0347c256c.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 11000,
+      "phaseOffsetMs": 7349,
+      "sha256": "ac094c0b0d38fda41261d55d25abbb41609c94ee44e11c5ef01ad60cdfc8704a",
+      "path": "frames/ac094c0b0d38fda41261d55d25abbb41609c94ee44e11c5ef01ad60cdfc8704a.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 11250,
+      "phaseOffsetMs": 7349,
+      "sha256": "0a05ef75b690ba42148746445b8c171f45d1f1b7c4c83d64e97caf4feb2ae9f4",
+      "path": "frames/0a05ef75b690ba42148746445b8c171f45d1f1b7c4c83d64e97caf4feb2ae9f4.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 11500,
+      "phaseOffsetMs": 7349,
+      "sha256": "70e39d0a9f6f6fb019ecf1831f0d1df009f47a749c5a8ef359ec77138a056fdb",
+      "path": "frames/70e39d0a9f6f6fb019ecf1831f0d1df009f47a749c5a8ef359ec77138a056fdb.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 11750,
+      "phaseOffsetMs": 7349,
+      "sha256": "a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae",
+      "path": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 12000,
+      "phaseOffsetMs": 7349,
+      "sha256": "a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae",
+      "path": "frames/a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae.png"
+    }
+  ],
+  "response": {
+    "status": 200,
+    "type": "text/event-stream",
+    "retryAfter": null,
+    "body": ": keepalive\n\ndata: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_0a27eef9212d60fa016b16866b1ebc81979804e335f601cf17\",\"object\":\"response\",\"created_at\":1796638315,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"content_filters\":null,\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\\n\\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\\n\\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\\n\\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\\n\\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\\\"type\\\":\\\"DEPART\\\"} or {\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":0}\n\ndata: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_0a27eef9212d60fa016b16866b1ebc81979804e335f601cf17\",\"object\":\"response\",\"created_at\":1796638315,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"content_filters\":null,\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\\n\\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\\n\\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\\n\\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\\n\\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\\\"type\\\":\\\"DEPART\\\"} or {\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":1}\n\ndata: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"rs_0a27eef9212d60fa016b16866cb5cc81979e359e9e7da5ce12\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrFoZsT8nfJZ3_TEJsl2YoQXAYoixCCY4VulrAyCL-UpIpEhJEuW1csOocFkkg9MEiqeYB2qlxWX_tund5c2xKkYg7kP6jfn_uf-2nGiC6mIfVlsp0Ak_ZEbEzUniHoWvUMbwUrHhJvQKmz9hrxm_UZpX0ZWYp3AoM7CPTRfOHv-U2qFYp8bPvJSE1Z_kV6i0RqW92RgJjf4HIoe3Lp_Taz-NrMzkvKTJLoInnWqpogu3sYGtpLmQ3bMDh46MYVdvEQPT_8N9XdmMDAHyVXmAptO0L_lFVSA66Yx580kPB2OtnBo1IErREpFoQrUg8MKlPFrXSzdIdgdtpbNNhXcqN-LKHhu1v-yEXARFS4vf9XVcDl03JwBy2clYN-oI4tNf_dRGBYwUD1GvD7iQvv3H-NgR58za-Qe8fEfVs-OL3mx2_oQVvpFzgywfyfZLJQeHoilAHqf9DdwOq8LNb3eY1Njo40et7XdaFf-28OSmGweUeGshrv68rWFFe3iQt--egSGxlhue34P1vfG83pWz4QCL10KRGbyYbwC55xsyc5AjNSDJUKymld4B9qaCUiA4klmy8xZDU5yKZ79odAwFfqOIld0hI6N0xtARZdCFU4O7JhQSGxfBBCyj6kpiHqaf7d6JjGMRxO0loXyzvO838LAb_cLZg-XGk9hX0lBg6X7juEmsfbUGsMJvY3Pkt5nhq0-K_a6wohVWj0qjBMjdDMXPqTQC32UBIz66VPX7FDSlOJPjRIzkJ6vdVZg3_f1mD5FZhp39-4soKIPjxkYug5-zRTRqH4X8E1V_dc2ARQd9_Qk-Z9eTTZ6WQ3rLXrv3Ks3z3U3uhSv4zGuLtMJP18JFQxuwkXghK1h4t0-Ub_MnaHg7G9nRaBHov1s4V7AbYZDgli-gFHmZYaNcIIy7ijOC4DalYd_EEDhCuDo03J7KFkNwknU68KnuVZlKzxfL5ECR-Tl_SW31YF7x8P4ehPCtO_6gHj0bVSdgZRXi_NlyuwP8WYZlYozdpFOOB9_02EfzfqeySvtgKGePBHvNfU0UgXoi4QUPQ18EsxyLYT2NOhQm21swsgH11HWHM5yL5y4_kuwTd_92VgG63lniGtP7w0IRW1rTqsg56n0P0pHxT9KTHahSOYUvx_N4faYhG_TNhVYXjbu3gHzho9Vwil2hkBZjCqCVXUx_mq80LgT3m99SwC9mT_Ste4rX_2XDTfLxpSvWQJrjEpDpdehPdma1ikPrS4UD3R-xCIch5mXLlnzDY_tuMkM4xvbxOPuhcX27uBDi3mQLYWgbDzDzhgWw6D26rixE2kRaUj-a8BkvDpygO34eRow34AyqwpoYX-Vbd\",\"summary\":[]},\"output_index\":0,\"sequence_number\":2}\n\ndata: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"rs_0a27eef9212d60fa016b16866cb5cc81979e359e9e7da5ce12\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrFoZsKLo9sU02FFt7trO5zTVuzNfj-TMHG7OEs5cGCtXYkBDXe4hueAPlR6yskFnSiR3tcggvh0egkQ8h4HWFpTY_e-ME_7zSvDJxaWJuP1jMV1BwHT7OEW1IQeTkQMrZiKS6UDFGQAJ0r9s2jzLex-9vElLplcIp4qPvo6Ky3aZJ1eB8UeHEGyOBC9SoR8317hMg2Z0UIAR0X5poAHFCWNkjt6t7n-JcXsUv2NR1loFnZKSHM1lI8dVHl3-_3wsepi070XY6KxYxx0UwsUv753c6tB2iwPjSPZHOAzmHSFyl8T7ywqK9fEfjsWm0gQ1na-5htfB3_kh2MRLAiabMQA9VyKt0uqj1HhWdv5_gY57da-5RHaeCoOsbKiNU--Rb2D1HYdrtlBecDsIUjslFXWSB5hgNI0DbDT03YUlQSUhsp-Q3VSX2PRhqBhjZua8CB5TUP1e3go00Jo4awzIQK6bAg1qklLaLupJ2-3-BZkhKuciX8SgSzLWIWAhInD2r40LhwSP5uVZkUS5KlCw2tDLcqV7UuGd6sqnwWe1gJyWgZgyFweciGgT4KRe_DU8vhOB7FYMj8evfyz5XzbRhZNXtPPnFuJBZ2jKMD9mY87R-mC7oCjLldVYJkLejJEhuUdqrMU5tfqD8lu8ZW8hZm0gHL5_rPqY9OiKLgxGFEHJlMiHAXZHJBp_WXgNgWkSJ-dLrchlZbO10hyWxnG4L_elGJontN7r6QXra6Lhmzfz1TSSNAxuMSxM3qPLIBXHtu2UsEbxfG1wSVHfu_9avJk9ZldLCGfacFhLLqsl-nNo9o7wi3vsaMSVRotTvWRnGHdVz7FN0C9hQeQZiZQfrlJq_xjn70MPAVYDdR3LcJUoZVXpGM1sH-7h4rBZMy3g79kN6_BU4fLYFj-iXFbBNghMGvd3ImTAtViQFuMT6RWsq7igx7u25TsE7jgpLmCuSw_EXy-7bnTzj5lBtAndYOuQHj3vqqHhm97Sn_suez2ZSTLaJ21Zsgc-aE7oLN3gEE9aYSlDVgxVAn9iOaxou4GszTIZnQ1AZvgR5P9cMWnrze7l2i9BGxr8VDS2zPXTFRxOiSiMPwhxOlQ-S7Z9cyzjB2YPYufOgkuUnVaGGDqOa9yWJLsP1xzlvoGAj4MGhwE9rax18PgQAnU-wLTtB44DAy7pH62uUbBKJYk08QIE58a2YRDLehpJF91rnd2u0G4h88nnfFGvUGMmeWDiPXPNJ7sqBbRj0vPtaPyK9H7W6N4SzD-otic4tOaRoD9kk5ULzZCW-vJrRwWMGpkwIh_wkDVVXLS5acOZRA_Nv701L38D-OqSfZSMbIFhUbHrLb9rFxTLqQUXZpja1knk3IB3Sulf71FSMdcrFeFbUCN7zzkk0vPL420Xxwad8AqjAziIfcgvL7H_z5v9bB_2dofu0TyBO1oyMblriEo8vffMGZJ2uwYXUGjDY2lNSuQ-K1F8ZkR3PhcoqfbrUCHDAXxoS0J-4IaUNvGfK3bLxuhxrlubGsVOs9e6LvQayz367Hwma1Al04x0byWOiv5cqyH6cUdavCZmtjBZv7N3a94LDnWvADWhzfGSkRg5ZoV4hQJYhYMZ9lx5765h8yjdZFmrV1M6fUkG6A2C_IuM2ZwYMqKdQ1UF0BK5_Vvebf9Ofmbb7NA6oOFur_p7Ojk6vw2HrdV9mXjuCGqqciJmHI-hGD_G0cGYkncVtSmqVJVC5EIM2LwgOoi7egDJp1GbuODOsMmeilyrzv-OqqecS0dxQrvXmh4AOt6NbYCY4lgBtmhl-PXWKmWnOguOZP3jPyOcEsdCKzOfZPxEzWiaPZeisRYix-P2BVfPRttoKz0Z2JFvcJ9Xy0YWa92VcZAVCJ4IqCMp8ftsnWChcxAppA8KbFpXO1XcSBBxOw6PpxPwicrHbCAH-wmXeO34iio9dTmbtLf-ZqZx1HFnskCzt155DxpXp0nApshjpb6LD2aljVh9THDW1ZAQbVpZSymgenHh5vVp07VE2IcbMSUp9paX9wulqBsJZ5MDcX6vAizsibwvckoLDfS8ganN9ff-tS-deRRHzxCKkizj_zYGC5SBRtX-P9vELGCeLLGG1fZgaK0E0lIx4IpKAG2VFAs9GSXUpdhngW5n8YR-bPmVK81YhZGP-2Jj_240zPSvCi6K3nlydxxkWYjZJIbZSb1zA4aR1GkEJ7uFiYWoDjDe0dSwjisaQ9uvVD0_mE_S9wvYHXEj3AqqJsiaE2krWRTBa2BY5leCImZOFRkw9eE7AJuYFDS2roPrVRdd3UOQVB80z7BPXK2tnIQyCos9Gp_cgbLWA72w2sgf-9gKfGfpjqa1zf-A7fBEXqoRzegE62J1UcKaSx-xfrqGVfFGJoZjIKsXq44MD0-Tc8eN3Du32NdxzCkcy8v_HbwnhJe3RtbeIjDpfVVUPMEHZ1BgSKxNcb3ntD7aNtHzlzaQ2FkZsedzoPVHgeDgSIqTFX5PbvTdDQiRGk1ALdk0L9Xj8k3Rjz4MY885Q-yrCNItYNFsrMDg8wBpImJSu6ebGt9I1j631MN1-Zw6_xhnVIlTVQIJDlSGGAqBRL0sKmsakMgz7RBhr_brkN-IESeIaPuJb8Nnlslm7-YMA1Kla9lLAz3V948YrfPn-oxDGVV6FAvKGHWTJyaOJ9U7zo8SUfiEKSzb3ifvdZlFEBAIz4qvU1nM8SnHzJb7nwsVltDl7QGQrQ73JBICTa1L7qqK9WTJsByK-foapvR97zsi6C10OqvqypDBj1yITB9vEEKmXwFFaDvn2pBdKTr-zeQNglaBBjceMx7xLcFH9WSzPcIe2CaO2r2Ed2KHSMG_-pwqRuy_RVE0bNiCLoook02HLO6m1wxryrUzcoBx0Yx7eN4o1fKwoGrZ92Wzsp4o54RRrQoWwBNbctNjtei7ybJP8-yRV-x9zskePUn7JvEOMyg_xGeuOTrZMHkRS3zgVDJ9dx_LSgUlDjyUmYYdlJ1d4Jts8Udwyj4wKZVKMHpiC2opnEodQHpUFbsin7ByL-wlvGVg8GjxSrjlrPk4ROeNqKrq4QK46zsh_1WC7A80ppKrKSWE814KWL-4weaAnzpV3FMyFIlCywINp438p2bVpkHHoU24yB6NX\",\"summary\":[]},\"output_index\":0,\"sequence_number\":3}\n\ndata: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"type\":\"message\",\"status\":\"in_progress\",\"content\":[],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":1,\"sequence_number\":4}\n\ndata: {\"type\":\"response.content_part.added\",\"content_index\":0,\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"output_index\":1,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"\"},\"sequence_number\":5}\n\ndata: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"{\\\"\",\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"obfuscation\":\"UXJ7FVsncjTQ6J\",\"output_index\":1,\"sequence_number\":6}\n\ndata: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"type\",\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"obfuscation\":\"BVVerEFg10Hy\",\"output_index\":1,\"sequence_number\":7}\n\ndata: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"\\\":\\\"\",\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"obfuscation\":\"THTaRZb2obEIS\",\"output_index\":1,\"sequence_number\":8}\n\ndata: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"DE\",\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"obfuscation\":\"h1MATaVyg1AfCq\",\"output_index\":1,\"sequence_number\":9}\n\ndata: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"PART\",\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"obfuscation\":\"KyXH5feRB2Ea\",\"output_index\":1,\"sequence_number\":10}\n\ndata: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"\\\"}\",\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"obfuscation\":\"o9LsuS2Tsyu03A\",\"output_index\":1,\"sequence_number\":11}\n\ndata: {\"type\":\"response.output_text.done\",\"content_index\":0,\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"logprobs\":[],\"output_index\":1,\"sequence_number\":12,\"text\":\"{\\\"type\\\":\\\"DEPART\\\"}\"}\n\ndata: {\"type\":\"response.content_part.done\",\"content_index\":0,\"item_id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"output_index\":1,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"type\\\":\\\"DEPART\\\"}\"},\"sequence_number\":13}\n\ndata: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"type\\\":\\\"DEPART\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":1,\"sequence_number\":14}\n\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_0a27eef9212d60fa016b16866b1ebc81979804e335f601cf17\",\"object\":\"response\",\"created_at\":1796638315,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1796638317,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":4947,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"protected_material_code\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":54,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\\n\\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\\n\\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\\n\\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\\n\\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\\\"type\\\":\\\"DEPART\\\"} or {\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_0a27eef9212d60fa016b16866cb5cc81979e359e9e7da5ce12\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrFoZtTHnbNQL_7dd6frQHsyw2lA2p_73JiM4IXwgRfeMJrawJjWShboYDD5jlhgw0QoFi_kkwEnCgTWXHN8XNrhdvVF2cTGk_-aVryTOzKaove9mUGt9_YV1s7b8zWFThi7r5_zuDkHpgRD4W18MYzkDpNhad2Jju38VUbQF4j7sD4vr20Fz3yU4i3VG03E63zQ9GAiWkmHjghDuD25fBHw2StRcDsz4FSkhtk8M1TADAaN6iO5vOdwDp7NcbLSf6wi05G_b7Z5jXuFG_du4XZc3_ZYwanlINWtOgTWDde9RdqzREFCZ4Z72iHJiHwoxUvv_sHq-GjsIF31RSzZrW0I87QxY9IZrdW4P7eVDJ-WMtB2XxtWCV-0_eE8TuPx5AZRChjBdTx-LBfNmcImmc_6W5SmDV-cINhDE2ZNGwdFRCvb2ej1w5xcCi-t0KaKNFPegUilxF2igoiD8BCTaX6t2nx5D6yHqfHDXjtPYEtWMizOk-UJzDMfuKM8nIW43gGN3vIWF3xkMkpi1DzYxSx5Zu4tT59BqKx01bclNEkOpwdY76DdqqBdB80M_DFz659WsZ0kwTdxJPNajIFa57jCGgJgikEMxhMwXa9plrrAOoawbxaNwyd_L5xqjP1ZGYvwYXsyD_lHUleyUnS18UFuUC2LnCZTckhxR1vR14Eg2RHq3uvaUo0zYmy4Vr6yww1VVs8ads2iX-aDr7XEiQPHFeAtWaJqot42S4I97pwFJGkPE0PBFcPUjFkkUTz7bOUdmYairebE1BZTBwLQkLzlSYsJOSDcyPwiIkQKmkNs0rR-ki8zadxkr8iCSMAp4QfDOz55dm-PPJI0iQdgC7OAtojTLXkJcvuV_SEZji0TPWo5pQeLRUfFH_vZfPJu2EoEjd1HMY9Ih7qQE87mRTNJOT5LA-Bfb2ZaHITjyj3y9AmQqFRzYXk82yQPuU9HD5aFSc7BHa1pl2j47aMAe25ogBhjyE4wRY69_bjz_ooxXQrMXaABa02Lb25zogyRjZHhCcToamv_FiwzUWaoFVJ3ihOuaY4RIEmFlQ8N3tG7EgHSDQBh-UDvis2tXVV3JA-9DU6w6_RVzSVzdsZHh4ixybPYJiPSMjkatnDjFwUA2B7JdycckrKTXGl9RoQRBveiPfa-jkByF1JbxM9jGT0My0NBQuRxHrIWyV_OGhYzLgtaI2mD3GkpTrwRyhfB79-NIAplNqOob3Z8x0qp68Hip1ZH45iObhILeMdfeyWxxfn3HmYWNrP4BDDJXLk086epOyx6m8Ugv5dq1Vq1cGv42IsAypYqGuin3kiZ076FMTszq3rox4KT4EI8cTG6oqMzdPLvWiMA9LfuUh_cFL9I3CdPcovIcibwVe8ogzGr2CNlZw8LbE9MRBRvdCuIjY-8BRYMPThTOttkNoHZjJngFNrX1I9eQaRQVL1NmPIvAEFPDUL2xTjGL0RHD6BTg6lICpQ4bPm6nQgZ7M62c__C3nS2CtUm-B1wv2UWyhmt1_v9AKTUl5VI6RRpTz6AfTFyPhliQ7nSBbDGrz0e8I7mwO4FSAfCjDEgQbDvRNiYa7UpDlIjI-CrC-GKApxTAXSyWZb3x_qIQZsutIqVaSmvKFJMaSMVeEsRIji381Jh__lyvuYV57S2wVCpPWizpZaOvUg56e0DhGyvLb_9irF3fr32poLq2-JxMmFWL6US7kSbexTN-rNOzMFKyUuhOifHsx8Rx61emue7_-qEGd6F5HmxUS6GPvDy3kPvBvF3e0sV_sRSXVNwEqUanPQFNKA5WTWmwnM263n0hTsB9XzI0bxiMb4RbHL9r12jTuRFkHds8tzaaVhx96ftPwIN2AVRoHtfxdyXqnZvBmEALUP-SOSKMSl5AuSv32TJCdEfNYQFY8rzHGQJPuSqzaD0IyrYwlp-vwGteAvlLPXLmXQwaLEg1pOG6hnO8GCVpxOD9ui4YAlas_62NzEG1BorOwxXSTGKm_df8NRqZtr2AbWYq5x4FZqFT5gMWu-zxO5ha48N2VSu-PgBVS_Ts8imavT6PdEDECe-jxACKasjz5MDRJD5tSfe1otDppcD1ZXRU9TYsOgf8VuTt4xEjKwt1YThx2ZpHz7848LXSS7HBetvuwGPjxgEsMePPWi4jKYLX2gU00AO30TvSQVB21IE77u_jxjzocEt5BS6X4m4BWVHGwcOQw3KLsR6klRLnrRoQxT4epYQ55YzZzFoQW9im3O_QElWfPud12c0SXR3QD7h4IasdnTQGQtzu5JyAbIPX-Y2mpEsX9Bz8n97gSW4UFO5dlq_fDpSv24PTEUOMdrwlv6RO5dfFrHlaCHRJwF-Vb7ZXzHCY7lI2a2JRQ9B8WFZebh2gv8REgXsGCEaRxGABK-0lRL_SRo8ZuEcYyCF9CKZLWTf0E5_aLRgQFupKT8Yr5qQkakyPZ2SR7cTgs6AFPj9TG8ZXFsPA4xFJv08u2xbOAiKVvccO6VVeMA6phY407Hr55n5xC9rYjvSZPbjLPH66d4aUUaNjUyi1OMzJgZAWLKe6Dxe7ypWLo4GaH_QZuGCOtyuTE-Jhqk1MxLI-dn9OauJG47_yU-GC98C26E67uegFRIg5p734jwdEu7cssRn5B5i2GNZbEFEUrXoUMfo7-aNcP_HnuR_JfEC_55pKs4SBqmOfVm5Z04MqT7IyQJe5GexVK5KA-A7NwHtr47p8IShSFQetRen8MBu7hySMLcgFCtwyheknvcPQ_zboP-pMQqO68pD7H6W82O4syIoA54tyP5y0P7wrgtDvXvpCa_wMlSWLc27DEqe4KLfuaQ1PS9JrA_VMEDNPRY9NlGl1KSNXjkA4tKelbCJ7CJKvu66M5-SFGUA1xvgenX-R1QsEAgSm-GFHCrn_wOhd30PBrI-JzU-w-m_fXXshMzxj6SZMikcqktGdaVoxR21G2YF4jcDrHxbfWqKFTGAHQf6AtwQJToURlttNP8k2BhFYfz9uwlMzDQebj4qVxttSjjC-ZOces8z274hP7cDye-wRO5Da6XR8CfUK0Q2TCgoUnTRtDxGpWIagUvLnAfRgxQFlWxcjPdzMxG9bj_lAUJJosG4cqHxJpzFg2QRPCayY-cTWGyHPJ1HQHVcasiVng\",\"summary\":[]},{\"id\":\"msg_0a27eef9212d60fa016b16866cd6408197b9636edafca93d8b\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"type\\\":\\\"DEPART\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":21242,\"input_tokens_details\":{\"cache_write_tokens\":20954,\"cached_tokens\":0},\"output_tokens\":28,\"output_tokens_details\":{\"reasoning_tokens\":16},\"total_tokens\":21270},\"user\":null,\"metadata\":{}},\"sequence_number\":15}\n\n"
+  },
+  "latencyMs": 35829
+}

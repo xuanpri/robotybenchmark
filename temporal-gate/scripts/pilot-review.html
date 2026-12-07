@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal Gate · API 输入审阅</title>
+<style>
+:root { color-scheme: dark; font: 15px/1.65 system-ui,sans-serif; color: #e8f0f5; background: #0b131d; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(1120px, 100% - 32px); margin: 36px auto 64px; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; margin: 4px 0 14px; }
+h2 { font-size: 17px; margin: 0 0 11px; }
+p { margin: 0 0 12px; }
+a { color: #88e2d4; }
+.meta, .sub, .small { color: #b1c0cc; }
+.meta { color: #8ce2d4; font: 12px ui-monospace,monospace; }
+.small { font-size: 13px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; margin-top: 14px; align-items: start; }
+.panel { background: #121e29; border: 1px solid #283b49; border-radius: 9px; padding: 14px; min-width: 0; }
+.toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+button { appearance: none; border: 1px solid #415867; border-radius: 5px; padding: 5px 11px; color: inherit; background: #182735; font: inherit; cursor: pointer; }
+button[aria-pressed=true] { color: #0a2426; background: #8be0d3; border-color: #8be0d3; }
+button:focus-visible, summary:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #9bf3e9; outline-offset: 2px; }
+pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #e0ebf2; font: inherit; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: #a8e8e2; }
+details pre { margin-top: 8px; }
+figure { margin: 0; }
+img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #0a141c; }
+figcaption { margin-top: 6px; color: #a4d9d3; font-variant-numeric: tabular-nums; }
+.slider { display: flex; gap: 8px; align-items: center; margin-top: 9px; }
+.slider input { flex: 1; min-width: 5rem; }
+[hidden] { display: none !important; }
+ol { padding-left: 19px; margin: 6px 0 0; }
+@media (max-width: 700px) { .grid { grid-template-columns: 1fr; } main { margin-top: 20px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="meta">WORLD A · 仅审阅输入</span>
+    <h1>Temporal Gate 六组输入审阅</h1>
+    <p class="sub">T / P / E 三种观测模态，各分已知规律与未知规律。每组 3 次，共 18 次。每轮六组配对使用同一个隐藏初始相位，三轮使用三个随机相位。</p>
+  </header>
+  <section class="panel" aria-labelledby="common-title">
+    <h2 id="common-title">六组逐字相同的系统提示</h2>
+    <pre id="common"></pre>
+  </section>
+  <div class="grid">
+    <section class="panel" aria-labelledby="condition-title">
+      <h2 id="condition-title">选一组检查实际输入</h2>
+      <div class="toolbar" id="conditions" role="group" aria-label="实验组"></div>
+      <div class="toolbar" id="turns" role="group" aria-label="请求示例">
+        <button type="button" data-turn="firstRequest" aria-pressed="true">首轮 · 0.000 s</button>
+        <button type="button" data-turn="closingWindow" aria-pressed="false">观察窗转暗</button>
+        <button type="button" data-turn="reopeningWindow" aria-pressed="false">观察窗重新开启</button>
+      </div>
+      <p class="small" id="description"></p>
+      <pre id="request"></pre>
+      <details><summary>查看请求 JSON 和帧时刻顺序</summary><pre id="wire"></pre></details>
+      <p class="small">WAIT 示例只展示新追加的消息。正式运行时同次试验会保留先前的消息和动作，不同次试验从空上下文开始。</p>
+    </section>
+    <section class="panel" aria-labelledby="image-title">
+      <h2 id="image-title">模型收到的原始截图</h2>
+      <p id="none" class="sub"></p>
+      <figure id="fig" hidden>
+        <img id="still" alt="">
+        <figcaption id="caption"></figcaption>
+        <div class="slider" id="slider" hidden>
+          <input type="range" id="scrub" min="1" max="10" value="1" aria-label="截图帧序号">
+        </div>
+        <p><a id="original" class="small" href="">打开该 PNG 原图</a></p>
+      </figure>
+    </section>
+  </div>
+  <section class="panel" style="margin-top:14px" aria-labelledby="calibration-title">
+    <h2 id="calibration-title">门框行程刻度 · 离线校准截图</h2>
+    <p class="small">以下链接用于检查几何分辨率，不额外发送给 Agent。第一视角和全景均使用同一行程标尺。</p>
+    <div class="toolbar" id="calibration"></div>
+  </section>
+  <section class="panel" style="margin-top:14px" aria-labelledby="protocol-title">
+    <h2 id="protocol-title">正式试跑口径</h2>
+    <ol>
+      <li>模型推理、传输、解析回复和截图渲染期间，仿真时钟冻结。合法 WAIT 推进对应仿真毫秒，DEPART 提交后才推进在途时间。另记 API 实际耗时。</li>
+      <li>WAIT 是 100 ms 的整数倍，范围 500–2,000 ms。每局最多 11 个决策轮，包括 DEPART。这样满步长等待到最后一次决策时，累计 49 张图片，低于网关 50 张上限。</li>
+      <li>全景与第一视角使用同一套 Limited 可见性规则。透明时每 250 ms 采样；不透明的首末毫秒各保留一帧。每帧有独立英文时间标签，图像无时间水印、HUD 或研究线框。T 组在同一批采样时刻接收合法的文本门状态。</li>
+      <li>出发时最后一次决策就结束。模型不会在途中接受新观察或修改动作。研究者日志保存 D 与 E 到达时刻的真实开合度。在 D 记录到最近可通过窗口的有符号偏差和窗口内裕度，在 E 记录截至任务时限的余量。轮次用尽、接口错误和物理失败分别统计。</li>
+      <li>18 次统一使用 gpt-6.2-sol，直连 https://home.conc.tech:9999。所有发送给模型的文字均使用英文。</li>
+    </ol>
+    <p><a href="./input-manifest.json">请求清单、截图路径和 SHA-256</a></p>
+  </section>
+</main>
+<script>
+const manifest = /* INPUT_MANIFEST */;
+const $ = id => document.getElementById(id)
+let picked = 'T-Known'
+let turn = 'firstRequest'
+let frameIndex = 0
+let shots = []
+$('common').textContent = manifest.conditions['T-Known'].firstRequest.messages[0].content
+for (const shot of manifest.calibration) {
+  const link = document.createElement('a')
+  link.href = shot.path
+  link.textContent = (shot.camera === 'overview' ? '全景' : '第一视角') + ' ' + shot.percent + '%'
+  $('calibration').append(link)
+}
+for (const id of Object.keys(manifest.conditions)) {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = id
+  button.dataset.condition = id
+  $('conditions').append(button)
+  button.onclick = () => { picked = id; refresh() }
+}
+for (const button of $('turns').querySelectorAll('button')) {
+  button.onclick = () => { turn = button.dataset.turn; refresh() }
+}
+function showFrame() {
+  const shot = shots[frameIndex]
+  if (!shot) return
+  $('still').src = shot.path
+  $('still').alt = (shot.camera === 'overview' ? '固定全景' : '固定 Agent 第一视角') + ' 原始画面'
+  $('original').href = shot.path
+  $('caption').textContent = (shot.timeMs / 1000).toFixed(3) + ' s · ' + (frameIndex + 1) + ' / ' + shots.length + ' · 960 × 540'
+  $('scrub').value = frameIndex + 1
+}
+function refresh() {
+  const group = manifest.conditions[picked]
+  const request = group[turn]
+  const content = request.messages.at(-1).content
+  const cameraName = { overview: '固定全景', 'first-person': '固定 Agent 第一视角' }
+  $('description').textContent = '统一提示' + (group.rules ? ' + D 门规律' : '') +
+    (group.camera ? ' + ' + cameraName[group.camera] : '') + ' · 独立运行 3 次'
+  $('request').textContent = typeof content === 'string' ? content : content[0].text
+  $('wire').textContent = JSON.stringify(request, null, 2)
+  const paths = typeof content === 'string' ? [] :
+    content.filter(part => part.type === 'image_url').map(part => part.image_url.url)
+  shots = paths.map(path => manifest.frames.find(frame => frame.path === path))
+  frameIndex = 0
+  $('fig').hidden = shots.length === 0
+  $('slider').hidden = shots.length < 2
+  $('none').hidden = shots.length > 0
+  $('none').textContent = '该组接收与视觉组同频的文本状态，没有图片。'
+  $('scrub').max = shots.length
+  showFrame()
+  for (const button of $('conditions').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.condition === picked))
+  }
+  for (const button of $('turns').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.turn === turn))
+  }
+}
+$('scrub').oninput = () => { frameIndex = Number($('scrub').value) - 1; showFrame() }
+refresh()
+</script>
+</body>
+</html>

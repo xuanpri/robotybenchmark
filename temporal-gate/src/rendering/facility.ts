@@ -295,6 +295,28 @@ export function createFacility(scene: T.Scene) {
   box(gate, aqua, [4.33, .048, .045], [0, 5.53, .69])
   textPlate(gate, 'D / HYDRAULIC GATE', 'VERTICAL SECURITY ASSEMBLY', 4.43, [0, 4.84, .66], 0, '#ffc17b')
   const gateLift = aperture.height
+  const gaugeBase = 3.0
+  const gauge = new T.Group()
+  const gaugeCarriage = new T.Group()
+  gate.add(gauge)
+  gauge.add(gaugeCarriage)
+  for (const side of [-1, 1]) {
+    const x = side * 2.85
+    box(gauge, dark, [.52, gateLift + .46, .20], [x, gaugeBase + gateLift / 2, .98], true)
+    box(gauge, pale, [.07, gateLift + .23, .06], [x + side * .12, gaugeBase + gateLift / 2, 1.11])
+    for (let quarter = 0; quarter <= 4; quarter++) {
+      box(gauge, ice, [.40, .055, .055], [x, gaugeBase + gateLift * quarter / 4, 1.13])
+    }
+    box(gaugeCarriage, amber, [.58, .19, .18], [x, gaugeBase, 1.26])
+  }
+  const opticalScreen = new T.Group()
+  gate.add(opticalScreen)
+  opticalScreen.visible = false
+  box(opticalScreen, rubber, [6.65, 7.35, 2.75], [0, 3.56, .16], true)
+  for (let x = -3; x <= 3; x += .6) {
+    box(opticalScreen, steel, [.035, 7.05, .04], [x, 3.56, 1.55])
+  }
+  textPlate(opticalScreen, 'D / OPTICAL SCREEN', 'OBSERVATION SHIELDED', 4.9, [0, 3.7, 1.57], 0, '#ffc17b')
   for (let i = 0; i < 7; i++) {
     const y = (i + .5) * .5
     box(door, i % 2 === 0 ? steel : panel, [aperture.width, .5, .25], [0, y, 0], true)
@@ -379,12 +401,14 @@ export function createFacility(scene: T.Scene) {
 
   function displayGate(ratio: number | undefined) {
     door.position.y = gateLift * (ratio ?? .34)
+    gaugeCarriage.visible = ratio !== undefined
+    gaugeCarriage.position.y = gateLift * (ratio ?? 0)
     stateLamp.emissive.copy(ratio === undefined ? neutralLamp : gateLights[ratio === 1 ? 1 : 0].emissive)
     stateLamp.emissiveIntensity = ratio === undefined ? .45 : 1.65
     doorSignal.emissive.setHex(ratio === undefined ? 0x627581 : 0xd39a59)
   }
 
-  function section(debug: boolean) {
+  function section(debug: boolean, guides: boolean, panorama: boolean) {
     for (const item of cutaway) {
       if (item.material !== cover && item.material !== cutCover) {
         item.visible = !debug
@@ -398,9 +422,9 @@ export function createFacility(scene: T.Scene) {
     for (const child of room.children) {
       if (child.position.z === 14.7 || (child.position.x > 6 && child.position.y > deck)) child.visible = !debug
     }
-    collision.visible = debug
-    agent.visible = debug
-    routeLine.visible = debug
+    collision.visible = debug && guides
+    agent.visible = debug || panorama
+    routeLine.visible = debug && guides
   }
 
   function effects(result: string | null, age: number, gateProgress: number, debug: boolean) {
@@ -425,5 +449,5 @@ export function createFacility(scene: T.Scene) {
     marker.rotation.y = result === 'SUCCESS' ? age * .0016 : 0
   }
 
-  return { agent, physicalGlass, displayGate, section, effects, solidOccluders, glassMesh }
+  return { agent, physicalGlass, displayGate, opticalScreen, section, effects, solidOccluders, glassMesh }
 }

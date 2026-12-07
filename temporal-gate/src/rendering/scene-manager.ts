@@ -31,7 +31,7 @@ export class SceneManager {
   #width = 0
   #height = 0
 
-  constructor(private readonly host: HTMLElement) {
+  constructor(private readonly host: HTMLElement, private readonly options: { researchGuides?: boolean } = {}) {
     const renderer = this.#renderer
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = T.PCFShadowMap
@@ -75,12 +75,13 @@ export class SceneManager {
     this.#composer.setSize(width, height)
   }
 
-  #apply(snapshot: RenderSnapshot, age: number) {
+  #apply(snapshot: RenderSnapshot, age: number, panorama = false) {
     const debug = snapshot.mode === 'debug'
     const f = this.#facility
-    f.section(debug)
+    f.section(debug, debug && (this.options.researchGuides ?? true), panorama)
     f.physicalGlass(snapshot.glass === 'TRANSPARENT')
     f.displayGate(snapshot.gateRenderState === 'HIDDEN' ? undefined : snapshot.openRatio)
+    f.opticalScreen.visible = panorama && snapshot.gateRenderState === 'HIDDEN'
     f.effects(snapshot.result, age, snapshot.gateProgress, debug)
     f.agent.position.copy(positionAlongRoute(snapshot.travelProgress, snapshot.gateProgress))
     this.#controls.enabled = debug
@@ -148,15 +149,26 @@ export class SceneManager {
   }
 
   captureFixed(snapshot: Limited): string {
+    return this.#capture(snapshot, false)
+  }
+
+  capturePanorama(snapshot: Limited): string {
+    return this.#capture(snapshot, true)
+  }
+
+  #capture(snapshot: Limited, panorama: boolean): string {
     this.#size(CAPTURE_WIDTH, CAPTURE_HEIGHT)
-    this.#fixed.aspect = CAPTURE_WIDTH / CAPTURE_HEIGHT
-    this.#fixed.updateProjectionMatrix()
-    this.#apply(snapshot, 0)
-    this.#aim(this.#fixed, snapshot, 0, false)
-    this.#pass.camera = this.#fixed
+    const camera = panorama ? this.#debug : this.#fixed
+    camera.aspect = CAPTURE_WIDTH / CAPTURE_HEIGHT
+    camera.updateProjectionMatrix()
+    this.#apply(snapshot, 0, panorama)
+    if (!panorama) this.#aim(camera, snapshot, 0, false)
+    this.#pass.camera = camera
     this.#composer.render()
     const frame = this.#renderer.domElement.toDataURL('image/png')
     if (this.#last) {
+      this.#debug.aspect = this.#width / this.#height
+      this.#debug.updateProjectionMatrix()
       this.#size(this.#width, this.#height)
       this.render(this.#last, this.#lastAge)
     }

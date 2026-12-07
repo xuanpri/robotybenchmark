@@ -1,6 +1,6 @@
 import './style.css'
 import { Simulator, type Observation, type Sample } from '../core/simulator'
-import { gatePeriod, worlds, type Condition, type GateConfig, type WorldId } from '../core/world'
+import { gatePeriod, resolveWorldConfig, type Condition } from '../core/world'
 import { SceneManager } from '../rendering/scene-manager'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
@@ -12,7 +12,7 @@ const history = el('history')
 const seconds = (ms: number, places = 2) => (ms / 1000).toFixed(places)
 const timeLabel = (ms: number | null) => ms === null ? '—' : seconds(ms, 3) + ' s'
 
-let sim = new Simulator(world.value, worlds[world.value as WorldId], condition.value as Condition)
+let sim = new Simulator(world.value, resolveWorldConfig(world.value), condition.value as Condition)
 let scene: SceneManager | undefined
 try {
   scene = new SceneManager(viewport)
@@ -43,7 +43,7 @@ function tick(now: number) {
 }
 
 function reset() {
-  sim = new Simulator(world.value, worlds[world.value as WorldId], condition.value as Condition)
+  sim = new Simulator(world.value, resolveWorldConfig(world.value), condition.value as Condition)
   historyIndex = 0
   lastHistory = undefined
   history.innerHTML = '<p>Visible observations appear after Start.</p>'
@@ -60,14 +60,15 @@ function showRules(o: Observation) {
     ['Deadline', timeLabel(c.deadlineMs)], ['Travel to D', timeLabel(c.travelToDMs)],
     ['Travel to E', timeLabel(c.travelToEMs)], ['Pass threshold', Math.round(c.passThreshold * 100) + '%'],
   ]
-  if (o.condition === 'known') {
-    const cfg = c as GateConfig
+  if (c.earliestDepartureMs !== undefined) rows.push(['Departure unlock', timeLabel(c.earliestDepartureMs)])
+  if ('glassPeriodMs' in c) {
+    const cfg = c
     rows.push(
       ['B period / clear', seconds(cfg.glassPeriodMs, 1) + ' / ' + seconds(cfg.glassTransparentMs, 1) + ' s'],
       ['B phase offset', timeLabel(cfg.glassPhaseOffsetMs)], ['D period', timeLabel(gatePeriod(cfg))],
       ['D open / hold', seconds(cfg.openingDurationMs, 1) + ' / ' + seconds(cfg.openHoldDurationMs, 1) + ' s'],
       ['D close / locked', seconds(cfg.closingDurationMs, 1) + ' / ' + seconds(cfg.closedHoldDurationMs, 1) + ' s'],
-      ['D phase offset', timeLabel(cfg.gatePhaseOffsetMs)],
+      ['D phase offset', cfg.gatePhaseOffsetMs === undefined ? 'Unknown' : timeLabel(cfg.gatePhaseOffsetMs)],
     )
   }
   el('rules').replaceChildren(...rows.flatMap(([key, value]) => {
@@ -142,7 +143,7 @@ function showHud(o: Observation) {
   el('research-data').hidden = !debug
   el('research-log').hidden = !debug
   el('research-data').textContent = debug
-    ? 'Phase ' + timeLabel(debug.phaseMs ?? null) + ' / ' + timeLabel(idle ? null : gatePeriod(worlds[world.value as WorldId])) +
+    ? 'Phase ' + timeLabel(debug.phaseMs ?? null) + ' / ' + timeLabel(idle ? null : gatePeriod(resolveWorldConfig(world.value))) +
       '\nD ETA ' + timeLabel(debug.arriveDAtMs) + '   E ETA ' + timeLabel(debug.arriveEAtMs) +
       (debug.gateAudit ? '\nD audit ' + (debug.gateAudit.openRatio * 100).toFixed(2) + '% · ' +
         (debug.gateAudit.passed ? 'PASS' : 'BLOCKED') : '') : ''
@@ -157,7 +158,9 @@ function showHud(o: Observation) {
     status.dataset.alert = String(o.result !== null && o.result !== 'SUCCESS')
   }
   btn('start').disabled = !idle
-  btn('depart').disabled = o.stage !== 'observe' || paused
+  btn('depart').disabled = !sim.canDepart || paused
+  btn('depart').title = o.stage === 'observe' && !sim.canDepart
+    ? 'Departure unlocks at ' + timeLabel(o.rules.earliestDepartureMs ?? 0) : ''
   btn('pause').hidden = !debug
   btn('pause').disabled = idle || o.stage === 'terminal'
   btn('pause').textContent = paused ? 'Resume' : 'Pause'

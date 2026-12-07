@@ -1,6 +1,6 @@
 import './play.css'
 import { Simulator } from '../core/simulator'
-import { worlds, type WorldId } from '../core/world'
+import { resolveWorldConfig } from '../core/world'
 import { SceneManager } from '../rendering/scene-manager'
 
 const root = document.getElementById('temporal-gate-play')!
@@ -21,8 +21,7 @@ const phases = { HIDDEN: '闸门不可见', OPENING: '闸门开启中', OPEN: '�
 const timeText = (ms: number) => (ms / 1000).toFixed(2).padStart(5, '0') + ' s'
 
 function createRun() {
-  const id = world.value as WorldId
-  return new Simulator(id, worlds[id], 'unknown')
+  return new Simulator(world.value, resolveWorldConfig(world.value), 'unknown')
 }
 
 function play(scene: SceneManager) {
@@ -44,6 +43,7 @@ function play(scene: SceneManager) {
 
   function paint(now: number) {
     const sample = sim.observe()
+    const rules = sample.rules
     const snapshot = sim.snapshot(mode)
     scene.render(snapshot, endedAt === null ? 0 : now - endedAt)
     const research = mode === 'debug'
@@ -56,15 +56,16 @@ function play(scene: SceneManager) {
       : sample.gate === 'HIDDEN' ? null : sample.gate.openPercent
     show(gate, phases[phase] + (opening === null ? '' : ' · ' + (research ? '' : '约 ') + opening + '%'))
     show(status, sample.result === 'SUCCESS' ? '通行成功 · 抵达终点 ' + timeText(sample.timeMs) :
-      sample.result === 'COLLISION' ? '通行失败 · 抵达时闸门开合度不足 80%。' :
-      sample.result === 'TIMEOUT' ? '通行失败 · 45 秒时限已用完。' :
+      sample.result === 'COLLISION' ? `通行失败 · 抵达时闸门开合度不足 ${Math.round(rules.passThreshold * 100)}%。` :
+      sample.result === 'TIMEOUT' ? `通行失败 · ${rules.deadlineMs / 1000} 秒时限已用完。` :
       sample.stage === 'transit' ? '沿固定通道推进中。全景可拖拽旋转，滚轮或双指缩放。' :
       sample.stage === 'approach' ? '已通过闸门，正在前往终点。' :
+      sample.stage === 'observe' && !sim.canDepart ? `观察中 · ${timeText(rules.earliestDepartureMs ?? 0)} 解锁出发。` :
       research ? '拖拽旋转，滚轮或双指缩放。' :
       idle ? '点击开始观察，然后选择出发时机。' :
-        '拖拽环顾，在合适的时机出发。7 秒后审核闸门，10 秒后抵达终点。')
+        `拖拽环顾，在合适的时机出发。${rules.travelToDMs / 1000} 秒后审核闸门，${rules.travelToEMs / 1000} 秒后抵达终点。`)
     start.disabled = !idle
-    depart.disabled = sample.stage !== 'observe'
+    depart.disabled = !sim.canDepart
     world.disabled = !idle
     limited.setAttribute('aria-pressed', String(!research))
     debug.setAttribute('aria-pressed', String(research))

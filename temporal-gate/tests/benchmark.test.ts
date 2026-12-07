@@ -28,17 +28,19 @@ describe('integer clock and analytic dynamics', () => {
       [7000, 'CLOSED', 0], [11999, 'CLOSED', 0], [12000, 'OPENING', 0],
     ] as const
     expect(gatePeriod(a)).toBe(12000)
-    expect(gatePeriod(b)).toBe(10000)
+    expect(gatePeriod(b)).toBe(13000)
     for (const [time, phaseName, openRatio] of boundaries) {
       expect(computeGateState(time, a)).toEqual({ phaseName, openRatio, phaseMs: time % 12000 })
     }
-    expect(computeGateState(0, b)).toEqual({ phaseName: 'OPEN', openRatio: 1, phaseMs: 2000 })
+    expect(computeGateState(0, b)).toEqual({ phaseName: 'OPENING', openRatio: 0, phaseMs: 0 })
     expect(computeGateState(0, { ...a, gatePhaseOffsetMs: -1 }).phaseMs).toBe(11999)
     expect([0, 2499, 2500, 4999, 5000].map(t => glassAt(t, a))).toEqual([true, true, false, false, true])
-    expect(glassAt(0, { ...b, glassPhaseOffsetMs: -1 })).toBe(false)
+    expect([0, 3499, 3500, 5999, 6000, 9499, 9500, 11999, 12000].map(t => glassAt(t, b)))
+      .toEqual([false, false, true, true, false, false, true, true, false])
   })
 
-  it.each([a, b])('exposes each gate transition through a clear shield within the observation budget', config => {
+  it('exposes each World A gate transition through a clear shield within its observation budget', () => {
+    const config = a
     const seen = new Set<string>()
     for (let t = 1; t < config.deadlineMs; t++) {
       const previous = computeGateState(t - 1, config).phaseName
@@ -92,8 +94,8 @@ describe('render and agent boundaries', () => {
     const sa = new Simulator('a', a, 'unknown')
     const sb = new Simulator('b', b, 'unknown')
     sa.advanceBy(333)
-    expect(sa.observe()).toEqual(sb.observe())
-    expect(sa.snapshot('limited')).toEqual(sb.snapshot('limited'))
+    expect(sa.observe().gate).toEqual(sb.observe().gate)
+    expect(sb.snapshot('limited')).toMatchObject({ timeMs: 0, glass: 'OPAQUE', gateRenderState: 'HIDDEN' })
     expect(sa.snapshot('debug')).not.toHaveProperty('phaseMs')
     expect(sa.snapshot('limited')).toMatchObject({ timeMs: 0, glass: 'OPAQUE', gateRenderState: 'HIDDEN' })
     expect(sa.snapshot('limited')).not.toHaveProperty('openRatio')
@@ -132,7 +134,8 @@ describe('render and agent boundaries', () => {
     expect(agent.step({ type: 'DEPART' }).observation).toMatchObject({ result: 'SUCCESS', timeMs: 17000 })
     expect(agent.step({ type: 'DEPART' }).observation.timeMs).toBe(17000)
     expect(JSON.parse(agent.captureFrame!()).mode).toBe('limited')
-    expect(agent.reset('world-b', 'known').rules).toEqual(b)
+    expect(agent.reset('world-b', 'known').rules).toMatchObject({ openingDurationMs: 3000, earliestDepartureMs: 3500 })
+    expect(agent.observe().rules).not.toHaveProperty('gatePhaseOffsetMs')
     expect(() => agent.reset('__proto__', 'known')).toThrow()
   })
 
@@ -141,13 +144,14 @@ describe('render and agent boundaries', () => {
     const agent = session.agent
     agent.reset('world-b', 'unknown')
     agent.step({ type: 'OBSERVE' })
-    agent.step({ type: 'WAIT', durationMs: 2200 })
+    expect(agent.step({ type: 'DEPART' }).observation).toMatchObject({ stage: 'observe', timeMs: 0 })
+    agent.step({ type: 'WAIT', durationMs: 8000 })
     agent.step({ type: 'DEPART' })
     expect(Object.keys(agent).sort()).toEqual(['observe', 'reset', 'step'])
     expect(session.exportAgentLog().actions.map(a => a.type)).toEqual(['OBSERVE', 'WAIT', 'DEPART'])
     expect(session.exportAgentLog().rules).not.toHaveProperty('gatePhaseOffsetMs')
     expect(session.exportResearcherLog().config).toEqual(b)
-    expect(session.exportResearcherLog().trace.at(-1)?.gateAudit?.openRatio).toBe(.8)
+    expect(session.exportResearcherLog().trace.at(-1)?.gateAudit?.openRatio).toBe(1)
   })
 })
 

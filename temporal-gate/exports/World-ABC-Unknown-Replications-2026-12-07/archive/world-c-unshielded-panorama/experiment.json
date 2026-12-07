@@ -1,0 +1,57 @@
+{
+  "protocolVersion": "world-c-partial-observation-v2",
+  "world": "world-c",
+  "model": "gpt-6.2-sol",
+  "base": "https://home.conc.tech:9999/v1",
+  "wireApi": "responses",
+  "transparentSampleIntervalMs": 250,
+  "maxTurns": 11,
+  "imageLimit": 50,
+  "observationWindow": {
+    "periodMs": 5000,
+    "transparentMs": 2500,
+    "phaseOffsetMs": 2500
+  },
+  "waitStepMs": 100,
+  "minWaitMs": 500,
+  "maxWaitMs": 2000,
+  "phaseOffsetsMs": [
+    7215,
+    4630,
+    8420,
+    7215,
+    4630
+  ],
+  "startAtMs": 0,
+  "trialPlan": [
+    {
+      "condition": "P-Unknown",
+      "id": "P-Unknown-1",
+      "phaseOffsetMs": 7215
+    },
+    {
+      "condition": "P-Unknown",
+      "id": "P-Unknown-2",
+      "phaseOffsetMs": 4630
+    },
+    {
+      "condition": "P-Unknown",
+      "id": "P-Unknown-3",
+      "phaseOffsetMs": 8420
+    },
+    {
+      "condition": "P-Unknown",
+      "id": "P-Unknown-4",
+      "phaseOffsetMs": 7215
+    },
+    {
+      "condition": "P-Unknown",
+      "id": "P-Unknown-5",
+      "phaseOffsetMs": 4630
+    }
+  ],
+  "prompt": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=28.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 8.000 seconds later. The gate must be at least 85% open at that instant, or you will collide. You reach E 11.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe fixed overview shows gate D at all times, including when the observation window is opaque. Screenshots are sampled every 0.500 seconds throughout the observation period. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.\n\nThe latest departure that can reach E by the deadline is t=17.000 seconds.",
+  "replicationArm": "unshielded-panorama",
+  "panoramaVisibility": "always-visible",
+  "continuousSampleIntervalMs": 500
+}

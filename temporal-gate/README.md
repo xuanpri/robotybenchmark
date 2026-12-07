@@ -41,9 +41,23 @@ npm run replay -- evidence/*.replay.json
 
 [World A](configs/world-a.json) 使用 5 s 观测窗和 12 s 液压门周期。门依次用 2 / 3 / 2 / 5 s 开启、保持、关闭和锁闭，初始相位偏移 0 s。
 
-[World B](configs/world-b.json) 使用 6 s 观测窗和 10 s 液压门周期，门的四段时长为 1.5 / 2 / 1.5 / 5 s，初始相位偏移 2 s。保留指定表格中的 6 / 10 s 对照组，周期组合每 30 s 重复。World A 按整秒基准互质，World B 的周期最大公约数为 2 s。测试逐毫秒确认两组都能在 45 s 内通过透明窗观察到四类阶段边沿，边沿前后都至少有一个透明 tick。这验证了这两组的透明窗口覆盖，完整模型可辨识性仍需在未来的 Agent 实验中单独验证。
+[World B](configs/world-b.json) 的观察窗周期为 6 s，前 3.5 s 不透明，后 2.5 s 透明。D 门每 13 s 重复一次，四阶段依次为 3 / 0.5 / 1 / 8.5 s，窗和门的组合每 78 s 重复。25 s 时限，出发后 8 s 到 D、11 s 到 E，门在到达 D 时需至少开启 90%。六组都在 3.5 s 解锁出发，最晚可在 14 s 出发。
 
-已知条件公开两个周期及其各区间、相位和任务规则。未知条件公开窗与门的周期性规则、80% 通过阈值、7 s 到 D、10 s 到 E 和 45 s 时限，具体时序依靠观察。
+使用主界面或 [离线场景](play.html) 选择 **World B · Trial 1–3**，可交互体验三个配对实例。原始 **World B** 选项使用配置文件中的基准相位。对照实验复用 `T-Known`、`T-Unknown`、`P-Known`、`P-Unknown`、`E-Known`、`E-Unknown`，每组使用相同的三局。两种实验相机在玻璃不透明时都看不到 D 门。Known 组的英文输入公开 B 窗和 D 门规律，隐藏 D 门初始相位。实验脚本通过 `--world=world-b` 选择 World B。第七组 `P-Unknown-Unshielded` 使用同样的三组相位、采样时刻和动作约束，同时让固定全景在 B 窗不透明时也能看到 D 门。
+
+以下时间为研究者真值。首末边界都按门开合度达到 90% 计入合法区间。示例出发按 100 ms 动作步长，取安全窗口中心最近的时刻。
+
+| World B 局次 | 隐藏相位 | 合法出发（秒） | 示例出发 / 抵达 E（秒） |
+| --- | ---: | ---: | ---: |
+| 1 | 9.812 s | 10.888–11.788 | 11.300 / 22.300 |
+| 2 | 12.145 s | 8.555–9.455 | 9.000 / 20.000 |
+| 3 | 8.134 s | 12.566–13.466 | 13.000 / 24.000 |
+
+三局的第二个透明窗里 D 门全程关闭。未加出发锁时，第 3 局在 0–0.466 s 也可出发通过。
+
+[World C](configs/world-c.json) 使用 5 s 观察窗，前 2.5 s 不透明。D 门每 9 s 重复，依次用 2 / 0.5 / 1 / 5.5 s 开启、保持、关闭、锁闭，85% 开合度可通过。总时限 28 s，出发后 8 s 到 D、11 s 到 E，最晚 17 s 出发。三组固定隐藏偏移依次为 7.215、4.630、8.420 s。主界面和离线场景均可选择 World C 与三局实例。
+
+通过 `--world=world-c` 运行 T-Unknown、P-Unknown、E-Unknown，每组与三个相位配对。以该批次作为 `--unshielded-panorama-from` 可追加三局无遮挡全景。受遮挡组沿用每 250 ms 的透明期采样与不透明段端点，无遮挡组全程每 500 ms 采样以保留全部历史及 50 张图片上限。
 
 `SimulationClock` 只以整数毫秒推进。浏览器将绝对单调时钟映射到任务时钟，出发沿用同一时间原点。门的运动用分段线性解析函数计算，闭区间阈值是 `openRatio >= passThreshold`。在同一毫秒内，已通过 D 且恰好抵达 E 优先判成功。恰好到 D 且超时则优先判超时。先于时限发生的碰撞立即终止。
 
@@ -69,6 +83,23 @@ console.log(initial.timeMs, observation.timeMs, samples.length, done.result)
 
 ## 日志与验收
 
+新版 World A 试跑使用 [六组英文输入审阅页](evidence/api-world-a-v2-review/review.html) 中的 T / P / E × Known / Unknown 协议。每组 3 次，三轮各抽取一个不同的毫秒相位，同一轮六组共享该相位。Known 组只收到周期和阶段时长。实际初始偏移仅进入研究者归档，每局都使用独立模型上下文。旧五组输入保留在 [历史审阅页](evidence/api-world-a-review/review.html)，旧运行目录不能用新版协议续跑。
+
+三种模态在同一仿真时刻采样。透明段每 250 ms 取样，不透明段只有首末两个采样点。每次重开时同时保留最后一个不透明毫秒（如 4.999 s）和第一个透明毫秒（如 5.000 s）。T 组收到合法状态文本；P / E 组收到“英文时刻标签、PNG”交替数组。全景和第一视角都读取 Limited 快照，全景在隐藏时还会显示实体屏蔽幕。两种机位的门框行程刻度都随同一块装甲板运动。
+
+WAIT 为 100 ms 的整数倍，每次 500–2,000 ms。每局最多 11 个决策轮，包括 DEPART；这是保留原 2 秒 WAIT 上限并遵守 50 图网关配额的最大轮数。最迟的决策时刻是 20 s，其完整视觉历史有 49 张图。若用完轮次而未抵达终态，单列为 `TURN_LIMIT`。模型等待和网关重试只消耗墙钟时间，英文请求、图片哈希、响应与耗时写入 `wire/`。
+
+DEPART 后的 `result.json` 使用 `arrivals.D`、`arrivals.E` 记录研究者真值。`arrivalErrorMs` 是实际时刻减计划时刻。D 的 `timingErrorMs` 为抵达时刻相对最近可通过窗口的有符号误差，负值是过早，正值是过晚，通过时为零。通过时另外记录离最近阈值边界的 `timingMarginMs`。E 保存截止余量和该时刻的真实开合度。未抵达的点为 `null`。这些指标能区分擦边与偏离窗口较远的失败，无法单独证明模型内部如何归纳周期。
+
+经授权才能启动实时试跑。首次用新目录，遇到可重试的明确 HTTP 网关错误可在同一目录使用 `--resume`，从已有已验收动作恢复。成功、撞门、超时和接口错误分开统计。`<provider-config.toml>` 是授权使用的本地凭证文件路径，运行器仅读取匹配主机的指定提供方字段，凭证不会写入结果目录。
+
+```bash
+node scripts/run-api-pilot.mjs <provider-config.toml> results/<run-name>
+node scripts/run-api-pilot.mjs <provider-config.toml> results/<run-name> --resume
+```
+
+全景持续可见的配对变体使用 `--unshielded-panorama-from=results/<baseline-run>`。它只运行三个 `P-Unknown` 配对局，沿用参考实验的相位、采样时刻和决策预算。遮挡期间全景仍显示门和行程指针，规则先验保持未知。变体写入新的运行目录。
+
 - **Agent 日志**保存公开规则、动作时间和合法观察。**研究日志**保存完整配置副本、动作、真实开合度轨迹、预计和实际抵达时间，以及 D 区阈值审核结果。浏览器的被动观察时间导出为 WAIT。轨迹在固定网格及事件边界取样。
 - `replay()` 使用研究日志内的配置和动作重建同一次运行。`npm run replay` 逐字段比对整条重建轨迹与归档。
 - Vitest 覆盖解析周期、整数时钟、玻璃边沿、0.79 / 0.80 门槛、同时刻事件、隐藏快照、Agent WAIT、不同帧步长和重放。
@@ -84,7 +115,7 @@ console.log(initial.timeMs, observation.timeMs, samples.length, done.result)
 | [双视角成功过程 GIF](evidence/temporal-gate-success-dual-view.gif) | 同一条 World A 成功回放的第一人称与研究全景，按仿真时间同步并排 |
 | [浏览器审计](evidence/browser-audit.json) | 像素一致性、网格射线、回放一致性及 WebGL 错误记录 |
 | [A 成功 Agent 日志](evidence/world-a-success.agent.json) · [A 成功回放](evidence/world-a-success.replay.json) · [A 碰撞回放](evidence/world-a-collision.replay.json) | World A 运行轨迹 |
-| [B 成功回放](evidence/world-b-success.replay.json) · [B 超时回放](evidence/world-b-timeout.replay.json) | World B 运行轨迹 |
+| [B 成功回放](evidence/world-b-success.replay.json) · [B 超时回放](evidence/world-b-timeout.replay.json) | 旧版 World B 的历史运行轨迹 |
 
 ## 目录
 

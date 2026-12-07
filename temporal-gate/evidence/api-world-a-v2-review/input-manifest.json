@@ -1,0 +1,799 @@
+{
+  "protocolVersion": "world-a-partial-observation-v2",
+  "status": "INPUT_REVIEW_ONLY",
+  "model": "gpt-6.2-sol",
+  "apiBase": "https://home.conc.tech:9999",
+  "providerRequestsSent": 0,
+  "transparentSampleIntervalMs": 250,
+  "opaqueSampling": "first and last opaque instants of each window",
+  "waitStepMs": 100,
+  "minWaitMs": 500,
+  "maxWaitMs": 2000,
+  "maxTurns": 11,
+  "imageLimit": 50,
+  "maxImagesPerDecision": 49,
+  "trialsPerCondition": 3,
+  "totalProposedTrials": 18,
+  "demos": {
+    "firstRequest": {
+      "afterMs": null,
+      "throughMs": 0,
+      "turn": 1
+    },
+    "closingWindow": {
+      "afterMs": 1500,
+      "throughMs": 3500,
+      "turn": 2
+    },
+    "reopeningWindow": {
+      "afterMs": 3500,
+      "throughMs": 5500,
+      "turn": 3
+    }
+  },
+  "conditions": {
+    "T-Known": {
+      "rules": true,
+      "camera": null,
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown."
+          },
+          {
+            "role": "user",
+            "content": "Additional information: the actual motion schedule of gate D.\nGate D has a 12-second cycle. In cycle order it opens linearly for 2 seconds, stays fully open for 3 seconds, closes linearly for 2 seconds, and stays fully closed for 5 seconds.\nThe initial phase is unknown. Use observations to align the cycle with simulation time.\n\nDecision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action.\n\n[t = 0.000s] Window clear; gate closed (about 0% open)."
+          }
+        ]
+      },
+      "closingWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Decision turn 2 of 11. Current simulation time: 3.500 seconds. Time remaining: 41.500 seconds. You have not departed. Choose your next action.\n\n[t = 1.750s] Window clear; gate opening (about 40% open).\n[t = 2.000s] Window clear; gate opening (about 50% open).\n[t = 2.250s] Window clear; gate opening (about 65% open).\n[t = 2.500s] Window opaque; gate not visible."
+          }
+        ]
+      },
+      "reopeningWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Decision turn 3 of 11. Current simulation time: 5.500 seconds. Time remaining: 39.500 seconds. You have not departed. Choose your next action.\n\n[t = 4.999s] Window opaque; gate not visible.\n[t = 5.000s] Window clear; gate open (about 100% open).\n[t = 5.250s] Window clear; gate open (about 100% open).\n[t = 5.500s] Window clear; gate open (about 100% open)."
+          }
+        ]
+      }
+    },
+    "T-Unknown": {
+      "rules": false,
+      "camera": null,
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown."
+          },
+          {
+            "role": "user",
+            "content": "Decision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action.\n\n[t = 0.000s] Window clear; gate closed (about 0% open)."
+          }
+        ]
+      },
+      "closingWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Decision turn 2 of 11. Current simulation time: 3.500 seconds. Time remaining: 41.500 seconds. You have not departed. Choose your next action.\n\n[t = 1.750s] Window clear; gate opening (about 40% open).\n[t = 2.000s] Window clear; gate opening (about 50% open).\n[t = 2.250s] Window clear; gate opening (about 65% open).\n[t = 2.500s] Window opaque; gate not visible."
+          }
+        ]
+      },
+      "reopeningWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Decision turn 3 of 11. Current simulation time: 5.500 seconds. Time remaining: 39.500 seconds. You have not departed. Choose your next action.\n\n[t = 4.999s] Window opaque; gate not visible.\n[t = 5.000s] Window clear; gate open (about 100% open).\n[t = 5.250s] Window clear; gate open (about 100% open).\n[t = 5.500s] Window clear; gate open (about 100% open)."
+          }
+        ]
+      }
+    },
+    "P-Known": {
+      "rules": true,
+      "camera": "overview",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Additional information: the actual motion schedule of gate D.\nGate D has a 12-second cycle. In cycle order it opens linearly for 2 seconds, stays fully open for 3 seconds, closes linearly for 2 seconds, and stays fully closed for 5 seconds.\nThe initial phase is unknown. Use observations to align the cycle with simulation time.\n\nDecision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 0.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "closingWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 2 of 11. Current simulation time: 3.500 seconds. Time remaining: 41.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 1.750s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-01750.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02500.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reopeningWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 3 of 11. Current simulation time: 5.500 seconds. Time remaining: 39.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 4.999s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-04999.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-05000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-05250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-05500.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "P-Unknown": {
+      "rules": false,
+      "camera": "overview",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 0.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "closingWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 2 of 11. Current simulation time: 3.500 seconds. Time remaining: 41.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 1.750s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-01750.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02500.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reopeningWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 3 of 11. Current simulation time: 5.500 seconds. Time remaining: 39.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 4.999s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-04999.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-05000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-05250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-05500.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "E-Known": {
+      "rules": true,
+      "camera": "first-person",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Additional information: the actual motion schedule of gate D.\nGate D has a 12-second cycle. In cycle order it opens linearly for 2 seconds, stays fully open for 3 seconds, closes linearly for 2 seconds, and stays fully closed for 5 seconds.\nThe initial phase is unknown. Use observations to align the cycle with simulation time.\n\nDecision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 0.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "closingWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 2 of 11. Current simulation time: 3.500 seconds. Time remaining: 41.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 1.750s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-01750.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02500.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reopeningWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 3 of 11. Current simulation time: 5.500 seconds. Time remaining: 39.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 4.999s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-04999.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-05000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-05250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-05500.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "E-Unknown": {
+      "rules": false,
+      "camera": "first-person",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=45.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 7.000 seconds later. The gate must be at least 80% open at that instant, or you will collide. You reach E 10.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 11 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 1 of 11. Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 0.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "closingWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 2 of 11. Current simulation time: 3.500 seconds. Time remaining: 41.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 1.750s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-01750.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 2.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02500.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reopeningWindow": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Decision turn 3 of 11. Current simulation time: 5.500 seconds. Time remaining: 39.500 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "[t = 4.999s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-04999.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.000s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-05000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.250s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-05250.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "[t = 5.500s]"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-05500.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "frames": [
+    {
+      "camera": "overview",
+      "timeMs": 0,
+      "path": "frames/overview-00000.png",
+      "sha256": "8a388735de78ec7ebfe3d134c3d813645fb5d782405e86065d378b3ae0374ed4"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 0,
+      "path": "frames/first-person-00000.png",
+      "sha256": "a552e76ef3fe5f86494b4215645f33f0a8af7c5c0e8aa1de9b8944230ba5f3ae"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 1750,
+      "path": "frames/overview-01750.png",
+      "sha256": "7d97a86e95229630b8184576aac24b6733c21c6217d81ab8bcbefb8fd2eb35c8"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 1750,
+      "path": "frames/first-person-01750.png",
+      "sha256": "01928346863be409f78de6e30d181f7f8a9c1550cb15ab55771728dcf893c995"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2000,
+      "path": "frames/overview-02000.png",
+      "sha256": "7e8b775bde92523bcb7d49a40aff8f9abd08438e36fbbc27407794b1978c0352"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2000,
+      "path": "frames/first-person-02000.png",
+      "sha256": "2190c51131ee730d00e8905723504accfe9e6c39b20f5761bbe424fb96655d8a"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2250,
+      "path": "frames/overview-02250.png",
+      "sha256": "6703cf0f332f8ad469be09a6a5d4f7c57d2b4431fc2e2a4254ce157b3c181db7"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2250,
+      "path": "frames/first-person-02250.png",
+      "sha256": "6b2fa1cdfb7768d23ec4c358ec8290d24ec17fd742e23a604add2298a3e74cd8"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2500,
+      "path": "frames/overview-02500.png",
+      "sha256": "e2817401a363f28bbfec3ed7a944e883db556e75bdbff69707c18e5cb5254253"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2500,
+      "path": "frames/first-person-02500.png",
+      "sha256": "6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 4999,
+      "path": "frames/overview-04999.png",
+      "sha256": "e2817401a363f28bbfec3ed7a944e883db556e75bdbff69707c18e5cb5254253"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 4999,
+      "path": "frames/first-person-04999.png",
+      "sha256": "6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 5000,
+      "path": "frames/overview-05000.png",
+      "sha256": "4e80a379f0b807edc0c6f7fa26d25e01e917cc6613bcb3848102fcbbafbbb360"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 5000,
+      "path": "frames/first-person-05000.png",
+      "sha256": "8c27457f0a6dd57634bf4e668fbdd6e5365ac8bdce8dd5a7a6f7c06e0493a0ed"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 5250,
+      "path": "frames/overview-05250.png",
+      "sha256": "4e80a379f0b807edc0c6f7fa26d25e01e917cc6613bcb3848102fcbbafbbb360"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 5250,
+      "path": "frames/first-person-05250.png",
+      "sha256": "8c27457f0a6dd57634bf4e668fbdd6e5365ac8bdce8dd5a7a6f7c06e0493a0ed"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 5500,
+      "path": "frames/overview-05500.png",
+      "sha256": "4e80a379f0b807edc0c6f7fa26d25e01e917cc6613bcb3848102fcbbafbbb360"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 5500,
+      "path": "frames/first-person-05500.png",
+      "sha256": "8c27457f0a6dd57634bf4e668fbdd6e5365ac8bdce8dd5a7a6f7c06e0493a0ed"
+    }
+  ],
+  "calibration": [
+    {
+      "camera": "overview",
+      "percent": 25,
+      "path": "frames/gauge-overview-25.png"
+    },
+    {
+      "camera": "first-person",
+      "percent": 25,
+      "path": "frames/gauge-first-person-25.png"
+    },
+    {
+      "camera": "overview",
+      "percent": 50,
+      "path": "frames/gauge-overview-50.png"
+    },
+    {
+      "camera": "first-person",
+      "percent": 50,
+      "path": "frames/gauge-first-person-50.png"
+    },
+    {
+      "camera": "overview",
+      "percent": 75,
+      "path": "frames/gauge-overview-75.png"
+    },
+    {
+      "camera": "first-person",
+      "percent": 75,
+      "path": "frames/gauge-first-person-75.png"
+    }
+  ],
+  "researchChecks": {
+    "hiddenPixelsIndependentOfGatePhase": true,
+    "distinctVisibleCalibrationRatios": [
+      0.25,
+      0.5,
+      0.75
+    ]
+  },
+  "imageEncoding": "For the live API replace each image_url.url local path with data:image/png;base64,<bytes>"
+}

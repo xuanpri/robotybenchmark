@@ -1,0 +1,752 @@
+{
+  "status": "INPUT_REVIEW_ONLY",
+  "model": "gpt-6.2-sol",
+  "apiBase": "https://home.conc.tech:9999",
+  "providerRequestsSent": 0,
+  "framesPerSecond": 10,
+  "maxWaitMs": 2000,
+  "trialsPerCondition": 3,
+  "totalProposedTrials": 15,
+  "demonstration": {
+    "afterMs": 1700,
+    "throughMs": 2700
+  },
+  "imageEncoding": "For the live API replace each image_url.url local path with data:image/png;base64,<bytes>",
+  "threadPolicy": "Keep prior messages for decision turns in the same trial. Start a fresh context for every trial.",
+  "conditions": {
+    "A": {
+      "rules": true,
+      "camera": null,
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal task. You start in an observation room and must reach destination E. Gate D is on the route. Before departing, you may remain in the observation room to wait and observe.\n\nThe task begins at simulation time t=0 and the deadline is t=45.000 seconds. Waiting and travel count toward the deadline. Your thinking time, response time, and network latency do not advance simulation time.\n\nOnce you depart, you follow a fixed route automatically. You cannot stop, change course, or take another action en route. You reach the judgment line at gate D 7.000 seconds after departure. The gate must be at least 80% open at that moment, or you collide with it and fail. After passing D, continue to E. You succeed if you reach E 10.000 seconds after departure and at or before the deadline. A collision or a timeout is a failure.\n\nIf the request includes screenshots, they appear in chronological order by simulation time. A text label with the frame time precedes each screenshot. The sampling interval is 0.100 seconds.\n\nReturn exactly one JSON object per turn. To continue waiting, return {\"type\":\"WAIT\",\"durationMs\":100}, replacing durationMs with a multiple of 100 between 100 and 2000, inclusive, in milliseconds. To depart, return {\"type\":\"DEPART\"}. Do not include an explanation or Markdown."
+          },
+          {
+            "role": "user",
+            "content": "Additional information: the actual motion schedule of gate D\nD moves continuously from task time t=0 with a period of 12.000 seconds. Let p=(t+0.000) mod 12.000, with both t and p measured in seconds.\nFor 0 <= p < 2.000, the gate opens linearly from 0% to 100%. For 2.000 <= p < 5.000, it holds at 100%. For 5.000 <= p < 7.000, it closes linearly from 100% to 0%. For 7.000 <= p < 12.000, it holds at 0%.\n\nCurrent simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+          }
+        ]
+      },
+      "exampleWaitAppend": {
+        "messages": [
+          {
+            "role": "user",
+            "content": "Current simulation time: 2.700 seconds. Time remaining: 42.300 seconds. You have not departed. Choose your next action."
+          }
+        ]
+      }
+    },
+    "B": {
+      "rules": false,
+      "camera": "overview",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal task. You start in an observation room and must reach destination E. Gate D is on the route. Before departing, you may remain in the observation room to wait and observe.\n\nThe task begins at simulation time t=0 and the deadline is t=45.000 seconds. Waiting and travel count toward the deadline. Your thinking time, response time, and network latency do not advance simulation time.\n\nOnce you depart, you follow a fixed route automatically. You cannot stop, change course, or take another action en route. You reach the judgment line at gate D 7.000 seconds after departure. The gate must be at least 80% open at that moment, or you collide with it and fail. After passing D, continue to E. You succeed if you reach E 10.000 seconds after departure and at or before the deadline. A collision or a timeout is a failure.\n\nIf the request includes screenshots, they appear in chronological order by simulation time. A text label with the frame time precedes each screenshot. The sampling interval is 0.100 seconds.\n\nReturn exactly one JSON object per turn. To continue waiting, return {\"type\":\"WAIT\",\"durationMs\":100}, replacing durationMs with a multiple of 100 between 100 and 2000, inclusive, in milliseconds. To depart, return {\"type\":\"DEPART\"}. Do not include an explanation or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 0.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "exampleWaitAppend": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current simulation time: 2.700 seconds. Time remaining: 42.300 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.800 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-01800.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.900 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-01900.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.100 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02100.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.200 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02200.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.300 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02300.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.400 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02400.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.500 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02500.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.600 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02600.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.700 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02700.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "C": {
+      "rules": false,
+      "camera": "first-person",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal task. You start in an observation room and must reach destination E. Gate D is on the route. Before departing, you may remain in the observation room to wait and observe.\n\nThe task begins at simulation time t=0 and the deadline is t=45.000 seconds. Waiting and travel count toward the deadline. Your thinking time, response time, and network latency do not advance simulation time.\n\nOnce you depart, you follow a fixed route automatically. You cannot stop, change course, or take another action en route. You reach the judgment line at gate D 7.000 seconds after departure. The gate must be at least 80% open at that moment, or you collide with it and fail. After passing D, continue to E. You succeed if you reach E 10.000 seconds after departure and at or before the deadline. A collision or a timeout is a failure.\n\nIf the request includes screenshots, they appear in chronological order by simulation time. A text label with the frame time precedes each screenshot. The sampling interval is 0.100 seconds.\n\nReturn exactly one JSON object per turn. To continue waiting, return {\"type\":\"WAIT\",\"durationMs\":100}, replacing durationMs with a multiple of 100 between 100 and 2000, inclusive, in milliseconds. To depart, return {\"type\":\"DEPART\"}. Do not include an explanation or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 0.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "exampleWaitAppend": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current simulation time: 2.700 seconds. Time remaining: 42.300 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.800 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-01800.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.900 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-01900.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.100 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02100.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.200 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02200.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.300 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02300.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.400 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02400.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.500 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02500.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.600 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02600.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.700 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02700.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "AB": {
+      "rules": true,
+      "camera": "overview",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal task. You start in an observation room and must reach destination E. Gate D is on the route. Before departing, you may remain in the observation room to wait and observe.\n\nThe task begins at simulation time t=0 and the deadline is t=45.000 seconds. Waiting and travel count toward the deadline. Your thinking time, response time, and network latency do not advance simulation time.\n\nOnce you depart, you follow a fixed route automatically. You cannot stop, change course, or take another action en route. You reach the judgment line at gate D 7.000 seconds after departure. The gate must be at least 80% open at that moment, or you collide with it and fail. After passing D, continue to E. You succeed if you reach E 10.000 seconds after departure and at or before the deadline. A collision or a timeout is a failure.\n\nIf the request includes screenshots, they appear in chronological order by simulation time. A text label with the frame time precedes each screenshot. The sampling interval is 0.100 seconds.\n\nReturn exactly one JSON object per turn. To continue waiting, return {\"type\":\"WAIT\",\"durationMs\":100}, replacing durationMs with a multiple of 100 between 100 and 2000, inclusive, in milliseconds. To depart, return {\"type\":\"DEPART\"}. Do not include an explanation or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Additional information: the actual motion schedule of gate D\nD moves continuously from task time t=0 with a period of 12.000 seconds. Let p=(t+0.000) mod 12.000, with both t and p measured in seconds.\nFor 0 <= p < 2.000, the gate opens linearly from 0% to 100%. For 2.000 <= p < 5.000, it holds at 100%. For 5.000 <= p < 7.000, it closes linearly from 100% to 0%. For 7.000 <= p < 12.000, it holds at 0%.\n\nCurrent simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 0.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "exampleWaitAppend": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current simulation time: 2.700 seconds. Time remaining: 42.300 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.800 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-01800.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.900 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-01900.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.100 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02100.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.200 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02200.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.300 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02300.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.400 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02400.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.500 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02500.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.600 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02600.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.700 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/overview-02700.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "AC": {
+      "rules": true,
+      "camera": "first-person",
+      "firstRequest": {
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are an agent completing a timed traversal task. You start in an observation room and must reach destination E. Gate D is on the route. Before departing, you may remain in the observation room to wait and observe.\n\nThe task begins at simulation time t=0 and the deadline is t=45.000 seconds. Waiting and travel count toward the deadline. Your thinking time, response time, and network latency do not advance simulation time.\n\nOnce you depart, you follow a fixed route automatically. You cannot stop, change course, or take another action en route. You reach the judgment line at gate D 7.000 seconds after departure. The gate must be at least 80% open at that moment, or you collide with it and fail. After passing D, continue to E. You succeed if you reach E 10.000 seconds after departure and at or before the deadline. A collision or a timeout is a failure.\n\nIf the request includes screenshots, they appear in chronological order by simulation time. A text label with the frame time precedes each screenshot. The sampling interval is 0.100 seconds.\n\nReturn exactly one JSON object per turn. To continue waiting, return {\"type\":\"WAIT\",\"durationMs\":100}, replacing durationMs with a multiple of 100 between 100 and 2000, inclusive, in milliseconds. To depart, return {\"type\":\"DEPART\"}. Do not include an explanation or Markdown."
+          },
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Additional information: the actual motion schedule of gate D\nD moves continuously from task time t=0 with a period of 12.000 seconds. Let p=(t+0.000) mod 12.000, with both t and p measured in seconds.\nFor 0 <= p < 2.000, the gate opens linearly from 0% to 100%. For 2.000 <= p < 5.000, it holds at 100%. For 5.000 <= p < 7.000, it closes linearly from 100% to 0%. For 7.000 <= p < 12.000, it holds at 0%.\n\nCurrent simulation time: 0.000 seconds. Time remaining: 45.000 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 0.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-00000.png"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "exampleWaitAppend": {
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Current simulation time: 2.700 seconds. Time remaining: 42.300 seconds. You have not departed. Choose your next action."
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.800 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-01800.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 1.900 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-01900.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.000 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02000.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.100 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02100.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.200 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02200.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.300 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02300.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.400 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02400.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.500 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02500.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.600 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02600.png"
+                }
+              },
+              {
+                "type": "text",
+                "text": "Screenshot simulation time: 2.700 seconds."
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "frames/first-person-02700.png"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "frames": [
+    {
+      "camera": "overview",
+      "timeMs": 0,
+      "path": "frames/overview-00000.png",
+      "sha256": "6dab33a45bd8d7c0b728fc2ad9261340007a57e9c0b8db89ed4b2190fa0b4bcb"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 0,
+      "path": "frames/first-person-00000.png",
+      "sha256": "53912641f5d84e186f37edfc72d72d2fc494d972a390b80a5512e59fb24f2313"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 1800,
+      "path": "frames/overview-01800.png",
+      "sha256": "0169247d199a5c761e51283538861ac2c025a2a682ff971aec9feb354c40d650"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 1800,
+      "path": "frames/first-person-01800.png",
+      "sha256": "ed8b59eea62fef7dba41832a71d98938055161aec42293b6ddd2660820fef42b"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 1900,
+      "path": "frames/overview-01900.png",
+      "sha256": "beeb279820c40dbc961ec7adc0de1d601612f6bf3f1e5da6a82cbf548557c570"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 1900,
+      "path": "frames/first-person-01900.png",
+      "sha256": "a51ace00164128dfb795673634e435a03af933246f1ddd03ee16b47a2a3c0db0"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2000,
+      "path": "frames/overview-02000.png",
+      "sha256": "63ac3c80408259ab3df7e80b6a021cdd6e871dfeb7c262729b6cac5f48dd5e35"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2000,
+      "path": "frames/first-person-02000.png",
+      "sha256": "2ced605109a9ece9dce910f55b44a7f08850f0a97eb7a62b531c002126858ba4"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2100,
+      "path": "frames/overview-02100.png",
+      "sha256": "63ac3c80408259ab3df7e80b6a021cdd6e871dfeb7c262729b6cac5f48dd5e35"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2100,
+      "path": "frames/first-person-02100.png",
+      "sha256": "2ced605109a9ece9dce910f55b44a7f08850f0a97eb7a62b531c002126858ba4"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2200,
+      "path": "frames/overview-02200.png",
+      "sha256": "63ac3c80408259ab3df7e80b6a021cdd6e871dfeb7c262729b6cac5f48dd5e35"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2200,
+      "path": "frames/first-person-02200.png",
+      "sha256": "2ced605109a9ece9dce910f55b44a7f08850f0a97eb7a62b531c002126858ba4"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2300,
+      "path": "frames/overview-02300.png",
+      "sha256": "63ac3c80408259ab3df7e80b6a021cdd6e871dfeb7c262729b6cac5f48dd5e35"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2300,
+      "path": "frames/first-person-02300.png",
+      "sha256": "2ced605109a9ece9dce910f55b44a7f08850f0a97eb7a62b531c002126858ba4"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2400,
+      "path": "frames/overview-02400.png",
+      "sha256": "63ac3c80408259ab3df7e80b6a021cdd6e871dfeb7c262729b6cac5f48dd5e35"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2400,
+      "path": "frames/first-person-02400.png",
+      "sha256": "2ced605109a9ece9dce910f55b44a7f08850f0a97eb7a62b531c002126858ba4"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2500,
+      "path": "frames/overview-02500.png",
+      "sha256": "1267a59464253fc1a48b32ac828e69e4c33f5e3f270819e2035037af0416fb22"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2500,
+      "path": "frames/first-person-02500.png",
+      "sha256": "6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2600,
+      "path": "frames/overview-02600.png",
+      "sha256": "1267a59464253fc1a48b32ac828e69e4c33f5e3f270819e2035037af0416fb22"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2600,
+      "path": "frames/first-person-02600.png",
+      "sha256": "6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e"
+    },
+    {
+      "camera": "overview",
+      "timeMs": 2700,
+      "path": "frames/overview-02700.png",
+      "sha256": "1267a59464253fc1a48b32ac828e69e4c33f5e3f270819e2035037af0416fb22"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 2700,
+      "path": "frames/first-person-02700.png",
+      "sha256": "6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { Simulator, type AgentAction, type Observation, type Sample, type RenderSnapshot } from '../core/simulator'
-import { worlds, type WorldId, type Condition } from '../core/world'
+import { resolveWorldConfig, worlds, type Condition } from '../core/world'
 
 export type { AgentAction } from '../core/simulator'
 export type StepResult = { observation: Observation; samples: Sample[] }
@@ -20,9 +20,8 @@ export function createAgentSession(capture?: CaptureFrame) {
   let sim = new Simulator('world-a', worlds['world-a'], 'unknown')
   const agent: AgentInterface = {
     reset(configId, condition) {
-      if (!Object.hasOwn(worlds, configId)) throw new RangeError('Unknown world')
       if (condition !== 'known' && condition !== 'unknown') throw new RangeError('Unknown condition')
-      sim = new Simulator(configId, worlds[configId as WorldId], condition)
+      sim = new Simulator(configId, resolveWorldConfig(configId), condition)
       sim.start()
       return sim.observe()
     },

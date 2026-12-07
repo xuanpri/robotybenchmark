@@ -1,15 +1,15 @@
 import { SimulationClock } from './clock'
 import { distanceToD, gateThroatDepth } from './route'
-import { computeGateState, glassAt, integerMs, validateConfig, type Condition, type GateConfig, type GateState } from './world'
+import { computeGateState, glassAt, integerMs, validateConfig, type Condition, type GateConfig, type GateState, type KnownRules } from './world'
 
 export type Result = 'SUCCESS' | 'COLLISION' | 'TIMEOUT'
 export type Stage = 'idle' | 'observe' | 'transit' | 'approach' | 'terminal'
 export type Glass = 'TRANSPARENT' | 'OPAQUE'
 export type VisibleGate = Pick<GateState, 'phaseName'> & { openPercent: number }
-type PublicRules = Pick<GateConfig, 'deadlineMs' | 'passThreshold' | 'travelToDMs' | 'travelToEMs'>
+type PublicRules = Pick<GateConfig, 'deadlineMs' | 'passThreshold' | 'travelToDMs' | 'travelToEMs' | 'earliestDepartureMs'>
 type Common = { timeMs: number; stage: Stage; glass: Glass | 'UNOBSERVED'; result: Result | null }
 export type Observation = Common & {
-  remainingMs: number; condition: Condition; rules: PublicRules | GateConfig
+  remainingMs: number; condition: Condition; rules: PublicRules | KnownRules
   gate: VisibleGate | 'HIDDEN'
 }
 type SnapshotBase = Common & { travelProgress: number; gateProgress: number }
@@ -54,6 +54,9 @@ export class Simulator {
 
   get timeMs() { return this.#clock.timeMs }
   get stage() { return this.#stage }
+  get canDepart() {
+    return this.#stage === 'observe' && this.timeMs >= (this.#config.earliestDepartureMs ?? 0)
+  }
   get #arriveD() { return this.#departedAt === null ? null : this.#departedAt + this.#config.travelToDMs }
   get #arriveE() { return this.#departedAt === null ? null : this.#departedAt + this.#config.travelToEMs }
 
@@ -64,7 +67,7 @@ export class Simulator {
   }
 
   depart() {
-    if (this.#stage !== 'observe') return false
+    if (!this.canDepart) return false
     this.#closePassiveWait()
     this.#actions.push({ type: 'DEPART', timeMs: this.timeMs })
     this.#departedAt = this.timeMs
@@ -149,9 +152,13 @@ export class Simulator {
     const common = this.#common()
     const gate = this.#sample(common).gate
     const publicRules = { deadlineMs: c.deadlineMs, passThreshold: c.passThreshold,
-      travelToDMs: c.travelToDMs, travelToEMs: c.travelToEMs }
+      travelToDMs: c.travelToDMs, travelToEMs: c.travelToEMs,
+      ...(c.earliestDepartureMs === undefined ? {} : { earliestDepartureMs: c.earliestDepartureMs }) }
+    const { gatePhaseOffsetMs, ...knownRules } = c
     return { ...common, gate, condition: this.#condition, remainingMs: c.deadlineMs - this.timeMs,
-      rules: this.#condition === 'known' ? { ...c } : publicRules }
+      rules: this.#condition === 'known'
+        ? (c.worldId === 'world-b' || c.worldId === 'world-c') ? knownRules : { ...c }
+        : publicRules }
   }
 
   #sample(common = this.#common()): Sample {
