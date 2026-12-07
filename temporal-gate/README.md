@@ -6,6 +6,10 @@
 
 需要 Node.js 20.19+ 和支持 WebGL 2 的浏览器。
 
+直接在浏览器打开 [play.html](play.html) 即可运行独立交互场景，无需启动本地服务。选择世界后点击「开始观察」，自行选择「出发」时机。角色按 Agent 规则沿固定路线前进。途中可用按钮或数字键 `1` / `2` 切换第一人称和全景剖面，全景支持拖拽旋转及滚轮或双指缩放。用 `npm run build:play` 可重新生成独立文件。以下命令启动带完整日志和配置的研究工作台。
+
+独立交互页面内嵌按界面用字提取的中文字体，源字体为 [Noto Sans CJK SC](https://github.com/notofonts/noto-cjk)。授权文本随页面及字体文件分发。
+
 ```bash
 cd /home/jiaxuanren/interview/temporal-gate
 # 当前服务器的 Node.js 安装位置
