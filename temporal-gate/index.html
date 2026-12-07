@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1118">
+  <title>Temporal Gate | Dynamics Lab</title>
+</head>
+<body>
+  <main id="app">
+    <header class="mast">
+      <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><span>RESEARCH FACILITY</span><strong>Dynamics Lab</strong></div></div>
+      <span class="header-separator"></span>
+      <span class="suite">BENCHMARK ENVIRONMENTS</span>
+      <span class="system"><i></i> SIMULATOR ONLINE</span>
+    </header>
+    <section class="shell">
+      <div class="intro">
+        <div><h1>Temporal Gate</h1><p>Observe the gate cycle, then time your departure through the blind corridor.</p></div>
+        <div class="views" role="group" aria-label="Camera">
+          <button id="limited" aria-pressed="true">Limited view</button>
+          <button id="debug" aria-pressed="false">Research view</button>
+        </div>
+      </div>
+      <div class="layout">
+        <div class="main-column">
+          <section class="feed card" aria-label="Facility viewport">
+            <div class="card-bar"><span><i class="signal"></i><strong>Facility feed</strong></span><span id="camera" class="mono turquoise">CAM A · FIRST PERSON</span></div>
+            <div id="viewport">
+              <div class="viewport-top">
+                <div class="feed-tag"><span id="zone-letter">A</span><div><b id="zone-name">Observation room</b><small id="zone-detail">LEVEL 02</small></div></div>
+                <div class="glass-chip mono"><i id="glass-dot"></i><span id="glass">SHIELD OPAQUE</span></div>
+              </div>
+              <div class="viewport-bottom">
+                <span id="look">DRAG TO LOOK · DOUBLE CLICK TO CENTER</span>
+                <span id="viewport-status" role="status">READY</span>
+              </div>
+            </div>
+            <div class="route" aria-label="Route">
+              <span data-zone="A"><b>A</b> Observe</span><i></i><span data-zone="C"><b>C</b> Transit</span><i></i><span data-zone="D"><b>D</b> Gate</span><i></i><span data-zone="E"><b>E</b> Arrival</span>
+            </div>
+          </section>
+          <section class="card event-card">
+            <div class="card-bar"><span><strong>Observation log</strong></span><button id="agent-log" class="text-button">Export agent log ↗</button></div>
+            <div id="history" class="history"><p>Visible observations appear after Start.</p></div>
+          </section>
+        </div>
+        <aside class="controls" aria-label="Run console">
+          <section class="card run">
+            <div class="card-bar"><span><strong>Run control</strong></span><span id="stage" class="stage mono">IDLE</span></div>
+            <div class="run-body">
+              <div class="count-label">TIME REMAINING</div>
+              <div id="remaining" class="clock">45.00<span>s</span></div>
+              <div class="meter"><i id="time-meter"></i></div>
+              <div class="time-caption"><span>Sim time</span><span id="elapsed" class="mono">00.00 s</span></div>
+              <div class="actions"><button id="start" class="primary">Start</button><button id="depart" disabled>Depart <span aria-hidden="true">→</span></button></div>
+              <div class="secondary-actions"><button id="reset">Reset</button><button id="pause" hidden>Pause</button></div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-bar"><span><strong>Gate telemetry</strong></span><span class="mono tag">D / HYDRAULIC</span></div>
+            <div class="gate-body">
+              <div class="gate-value"><div><div class="count-label">GATE STATE</div><b id="gate-state">HIDDEN</b></div><b id="ratio" class="mono">—</b></div>
+              <div class="meter gate-meter"><i id="ratio-meter"></i><b id="threshold"></b></div>
+              <p id="gate-note">Awaiting a clear line of sight.</p>
+              <div id="research-data" class="research-data" hidden></div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-bar"><span><strong>Experiment</strong></span><span class="mono tag">CONFIGURATION</span></div>
+            <div class="experiment">
+              <div class="selectors"><label>World<select id="world"><option value="world-a">World A</option><option value="world-b">World B</option></select></label>
+              <label>Dynamics<select id="condition"><option value="unknown">Unknown</option><option value="known">Known</option></select></label></div>
+              <dl id="rules"></dl>
+              <p id="condition-help"></p>
+            </div>
+          </section>
+          <section class="card result" id="result-card">
+            <div class="card-bar"><span><strong>Run result</strong></span><button id="research-log" class="text-button" hidden>Export replay ↗</button></div>
+            <div id="result" class="result-body" aria-live="polite">No result yet</div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>
