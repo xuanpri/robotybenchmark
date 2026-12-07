@@ -1,56 +1,76 @@
-"""Build a player-free Scene 1 patrol clip from frames made by the Three.js renderer."""
-import glob
-import math
+"""Make a player-free Scene 1 GIF from the existing Three.js replay render."""
 from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-SOURCE = Path("results/hybrid-A-N1-known-run-001")
+SOURCE = Path("results/scene-variants/all-30-gifs/SUCCESS-scene-1-text-overhead-run-001.gif")
 OUT = Path("results/scene-variants/scene-1/scene-1-patrol-only.gif")
 FPS, SECONDS = 10, 18
-W, H, BAR = 960, 540, 36
-paths = sorted(glob.glob(str(SOURCE / "decision-*.png")), key=lambda p:int(Path(p).stem.split('-')[-1]))
-if len(paths) < 2:
-    raise RuntimeError("Need multiple captured Three.js frames for Scene 1")
-images = [cv2.imread(p) for p in paths]
-if any(im is None for im in images):
-    raise RuntimeError("Could not read a Scene 1 Three.js capture")
-if any(im.shape != images[0].shape for im in images):
-    raise RuntimeError("Scene 1 capture dimensions differ")
+frames=[]
+source=Image.open(SOURCE)
+try:
+    while True:
+        frames.append(cv2.cvtColor(np.asarray(source.convert("RGB")),cv2.COLOR_RGB2BGR))
+        source.seek(len(frames))
+except EOFError:
+    pass
+if len(frames)<2:
+    raise RuntimeError("Source Three.js replay does not contain an animation")
 
-# Remove the teal player from the real captures; retain each original frame so
-# the robot is never duplicated by cross-fading between different positions.
-cleaned = []
-kernel = np.ones((13,13),np.uint8)
-for bgr in images:
-    hsv = cv2.cvtColor(bgr,cv2.COLOR_BGR2HSV)
-    teal = cv2.inRange(hsv,np.array([75,70,40]),np.array([105,255,255]))
-    teal = cv2.dilate(teal,kernel,iterations=1)
-    restored = cv2.inpaint(bgr,teal,8,cv2.INPAINT_TELEA)
-    rgb = cv2.cvtColor(cv2.resize(restored,(W,H-BAR*2),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB)
+# The screenshots are already rendered by the same Three.js replay pipeline as
+# Scenes 2–4, including the wall-clipped red vision cone. Locate only the teal
+# player within the arena, then restore those pixels from the temporal median.
+player_masks=[]
+robot_masks=[]
+for bgr in frames:
+    hsv=cv2.cvtColor(bgr,cv2.COLOR_BGR2HSV)
+    teal=cv2.inRange(hsv,np.array([80,75,45]),np.array([105,255,255]))
+    teal[:40,:]=0;teal[493:,:]=0
+    count,labels,stats,centroids=cv2.connectedComponentsWithStats(teal)
+    mask=np.zeros(teal.shape,dtype=np.uint8)
+    candidates=[i for i in range(1,count) if 25<=stats[i,cv2.CC_STAT_AREA]<=3000]
+    if candidates:
+        idx=max(candidates,key=lambda i:stats[i,cv2.CC_STAT_AREA])
+        x,y=centroids[idx]
+        cv2.ellipse(mask,(round(x),round(y)),(20,25),0,0,360,255,-1)
+        mask=cv2.bitwise_or(mask,teal)
+    r1=cv2.inRange(hsv,np.array([0,95,35]),np.array([14,255,255]))
+    r2=cv2.inRange(hsv,np.array([168,95,35]),np.array([180,255,255]))
+    red=cv2.bitwise_or(r1,r2)
+    mask[red>0]=0
+    player_masks.append(mask>0)
+    robot_masks.append(red>0)
+
+stack=np.stack(frames)
+mask_stack=np.stack(player_masks)
+background=np.median(stack,axis=0).astype(np.uint8)
+cleaned=[]
+for i,bgr in enumerate(frames):
+    frame=bgr.copy()
+    mask=player_masks[i]
+    frame[mask]=background[mask]
+    frame[robot_masks[i]]=bgr[robot_masks[i]]
+    rgb=cv2.cvtColor(frame,cv2.COLOR_BGR2RGB)
     cleaned.append(Image.fromarray(rgb))
 
 font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',12)
 bold=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',14)
-frames=[]
+output=[]
 for tick in range(FPS*SECONDS):
-    p=tick/(FPS*SECONDS-1)*(len(cleaned)-1)
-    index=min(round(p),len(cleaned)-1)
-    arena=cleaned[index]
-    canvas=Image.new('RGB',(W,H),'#20232a')
-    canvas.paste(arena,(0,BAR))
+    index=round(tick/(FPS*SECONDS-1)*(len(cleaned)-1))
+    canvas=cleaned[index].copy()
     draw=ImageDraw.Draw(canvas)
-    draw.rectangle((0,0,W,BAR),fill='#131a20')
-    draw.text((22,10),'Scene survey',font=bold,fill='#f2f3f4')
-    draw.text((300,11),'SCENE 1 / N1 / simulation time',font=font,fill='#d1d5d8')
-    draw.text((878,11),f'{tick/FPS:04.1f} s',font=font,fill='#d1d5d8')
-    draw.rectangle((0,H-BAR,W,H),fill='#131a20')
-    draw.text((22,H-BAR+10),'R1  ·  fixed patrol  ·  wall-clipped vision  ·  no player',font=font,fill='#e8ecee')
-    frames.append(canvas)
+    draw.rectangle((0,0,960,40),fill='#131a20')
+    draw.text((22,11),'Scene survey',font=bold,fill='#f2f3f4')
+    draw.text((300,12),'SCENE 1 / N1 / simulation time',font=font,fill='#d1d5d8')
+    draw.text((878,12),f'{tick/FPS:04.1f} s',font=font,fill='#d1d5d8')
+    draw.rectangle((0,493,960,540),fill='#131a20')
+    draw.text((22,508),'R1  ·  fixed patrol  ·  wall-clipped vision  ·  no player',font=font,fill='#e8ecee')
+    output.append(canvas)
 
 OUT.parent.mkdir(parents=True,exist_ok=True)
-palette=frames[0].quantize(colors=224,method=Image.Quantize.MEDIANCUT)
-frames=[im.quantize(palette=palette,dither=Image.Dither.NONE) for im in frames]
-frames[0].save(OUT,save_all=True,append_images=frames[1:],duration=100,loop=0,optimize=False,disposal=2)
-print(f'{OUT}: {len(frames)} frames from {len(images)} original Three.js captures, {FPS} fps, {W}x{H}')
+palette=output[0].quantize(colors=224,method=Image.Quantize.MEDIANCUT)
+output=[im.quantize(palette=palette,dither=Image.Dither.NONE) for im in output]
+output[0].save(OUT,save_all=True,append_images=output[1:],duration=100,loop=0,optimize=False,disposal=2)
+print(f"{OUT}: {len(output)} frames from {len(frames)} Three.js replay frames, {FPS} fps, 960x540")

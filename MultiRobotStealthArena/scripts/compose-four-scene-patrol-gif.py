@@ -85,7 +85,7 @@ metadata = {
         "scene3": "scene-3/scene-3-robot-motion.mp4",
         "scene4": "scene-4/scene-4-random-patrol.mp4",
     },
-    "scene1_note": "Uses actual Scene 1 frames captured by the same Three.js renderer as the original experiments; the teal player is removed and the robot patrol remains.",
+    "scene1_note": "Uses frames from a Scene 1 experiment replay rendered by the same Three.js pipeline as Scenes 2–4; the teal player is removed while the robot and wall-clipped vision cone remain.",
 }
 OUT.with_suffix(".gif.json").write_text(json.dumps(metadata, indent=2) + "\n")
 print(f"{OUT}: {len(frames)} frames, {FPS} fps, {PANE_W * 2}x{(PANE_H + HEADER) * 2}")

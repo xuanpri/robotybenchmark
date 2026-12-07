@@ -77,4 +77,4 @@ The first resume attempt paused on `unknown_inflight` receipts to protect agains
 
 ## Four-scene motion montage
 
-[Four-scene robot patrol GIF](four-scenes-robot-patrol.gif) combines Scene 1–4 in a synchronized 2×2 layout at 10 fps. Scene 1 now uses actual captures from the same Three.js renderer as the original experiments; the teal player is removed while the robot patrol remains. Scenes 2–4 use their existing patrol-motion demos. The Scene 1 standalone GIF is [here](scene-1/scene-1-patrol-only.gif), and the source details are in [GIF metadata](four-scenes-robot-patrol.gif.json).
+[Four-scene robot patrol GIF](four-scenes-robot-patrol.gif) combines Scene 1–4 in a synchronized 2×2 layout at 10 fps. Scene 1 now uses frames from an experiment replay rendered by the same Three.js pipeline as Scenes 2–4; the teal player is removed while the robot and its wall-clipped vision cone remain. Scenes 2–4 use their existing patrol-motion demos. The Scene 1 standalone GIF is [here](scene-1/scene-1-patrol-only.gif), and the source details are in [GIF metadata](four-scenes-robot-patrol.gif.json).
