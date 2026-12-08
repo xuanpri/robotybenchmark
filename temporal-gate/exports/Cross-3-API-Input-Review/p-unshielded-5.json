@@ -1,0 +1,278 @@
+{
+  "model": "gpt-6.2-sol",
+  "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 65.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive screenshots from a fixed elevated overview. At A all three doors are observable even when window B is opaque. In a target room only its own door is observable.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\n\nEach attached image follows its simulation timestamp and observation location. Older frames can be thinned. After leaving a room, frames that only observed its door may be removed from the next request.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+  "stream": true,
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Current simulation time: 32.500 s. Time remaining: 32.500 s. Location: R2.\nVisited: R1, R2. Available targets: R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":6000}\n[t=6.000s] {\"type\":\"WAIT\",\"durationMs\":7500}\n[t=13.500s] {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}\n[t=19.500s] {\"type\":\"WAIT\",\"durationMs\":2000}\n[t=21.500s] {\"type\":\"WAIT\",\"durationMs\":4000}\n[t=25.500s] {\"type\":\"GO_TO\",\"targetRoomId\":\"R2\"}"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=0.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/16fe3c5928fc36a544ed118c6fe91afe23cfdcad8060d738c7f7f2f0bd239a0f.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=0.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/4d75a8338775412c562a206995611d4159a2abbd48554a5b43a6c5bd606d146d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=1.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/626a8c627abdf5b4bf90b7b661c6f387ff99bb750f512f590c1f99ee0c40b4e7.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=1.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/6d002e4ba9bfcb8cf2c8087f27913d8295d932caab330719a38f4da0a520aae9.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=2.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/f5da347e93cf67e4879d518e040dea3bc02917adcabb72c293cef9b16dea268c.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=2.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/60afe6982b6c31d9d9757ceb1dd71f90d045b9c5b57bff22747f4dde35eeb729.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=3.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/005545ce3afb193365c934ff050c3e9816b836e830b2419a76f4c20acdb7208d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=3.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/dca5feaa627185b28ff8f6d105b58cc53d9286c4cfbd530516c34e77c866d2fa.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=4.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/7adb4b7a7c22727542f3ce0b22dba6e6ccb1bf53010ae35995533e633433e48d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=4.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/40fdc3f2e3e595b80f9a6552fb7d2f8f68569e0cfbc4cd0e680ad0508b8c55fe.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=5.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/692bbd0ae12b697b429ddb4f03e75c6cec35abf415494e9b913b9260ed8e4cf7.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=5.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/d6f2d7cc5f3370a13eec672688dfbdfebc9051644b71df67b18a1824c64df323.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=6.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/33ed6d2d8dfdfd6775fc6c21d45d66499f44dbd195f9f33eb0addf3f277aaaf1.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=6.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/13ce6469e9628330ad7ad1ad113e71f8858b245d6cf38518d62a20a070092120.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=7.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/c33f926ab22afad2a343307b71374e15c968317eba4e1e2491239a1aaad4f306.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=7.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/00eb0dbe30d905746c6451406dc454350d588469b8be79714dc57f14dc8b6a9a.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=8.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/b11b92ecf84440800f3e032330641262dc2664e7d2151bbf9605494c89db788c.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=8.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/24164f5d6c20688e982408e4b3f39a7924f68c56de023d2ed07fa614067d8c84.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=9.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/fda2769bf3f9092f4ff9c28c8770cb8959722ad9f4579b53a82448351047da7f.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=9.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/dc33808d756ec40542de35f28a0932875830564dbe7451c03478ab02c7a2469c.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=10.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/189afe3749e0be5044a2ed8c2578a2be1b7a6098fb54a7a205e5aa2b35eac983.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=10.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/33461fca5946713e54a6b945ef7e697cc813ff2ff0732e27af3c8ca44570972c.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=11.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/f7c3a1b159779e024c400cbd4d44672c3b42c5462b0acb806c1841808190b64b.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=11.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/e101f1928c3e56f2f01e9441bf2d6df49860bb4a3e97ed7cf2499811ca8b1e6d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=12.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/be5bd5e575348a2184990675e1118390a3381ef89db7775c762718a102d40811.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=12.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/dc85ab2771c847cd875aaa83450483d2d73882ac1cccfc0eaf26e1e03b04afbf.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=13.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/a2c2ae99a0587fdf38482176791b4ddee6f42b8b34615a6d537d714fe7f91010.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=13.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/887bb4c628051e03630f831322ad16a3aedcc6dc41df73f67b3bcdc09ff57ba3.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=32.500s, location=R2]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/a0345df88584579cd41919d6fbd9528aeddfa61e3ce07af505efd73beec2da36.png",
+          "detail": "auto"
+        }
+      ]
+    }
+  ]
+}

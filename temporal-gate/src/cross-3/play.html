@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Temporal Gate / Cross-3 验证回放</title>
+<style>
+:root{background:#0d151d;color:#e2edf2;font:15px/1.55 system-ui,sans-serif;--line:#2d4657;--mint:#a3e4d6;--muted:#a7becb}
+*{box-sizing:border-box}body{margin:0}main{max-width:1440px;margin:auto;padding:22px clamp(14px,3vw,36px) 52px}
+h1{font:700 clamp(26px,4vw,44px)/1.1 system-ui;margin:0 0 8px;letter-spacing:-.04em}p,h2{margin:0}
+header>p,p small{color:var(--muted)}.camera-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 0}
+figure{margin:0}figcaption{font-size:13px;color:var(--mint);padding:4px 0}figure div{background:#101b25;border:1px solid var(--line);border-radius:6px;overflow:hidden}canvas{display:block;width:100%;height:auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:13px}label{display:inline-flex;gap:6px;align-items:center}
+button,select,input[type=number]{border:1px solid #365665;background:#172733;color:#e3edf1;border-radius:4px;padding:6px 10px;font:inherit}
+button{cursor:pointer}button:disabled{opacity:.46;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+input[type=number]{width:86px}input[type=range]{width:100%;accent-color:var(--mint);margin-top:14px}#elapsed,#route{font-variant-numeric:tabular-nums}
+#status{color:var(--mint)}#rooms{display:inline-flex;gap:5px}#rooms span{border:1px solid var(--line);padding:2px 7px;border-radius:3px}
+#rooms span[data-visited=true]{background:#1d513b;color:#b8ffda;border-color:#448962}
+.readings{color:var(--muted);font:13px/1.4 ui-monospace,monospace}
+table{border-collapse:collapse;min-width:320px;width:100%;max-width:760px;font-variant-numeric:tabular-nums;margin-top:6px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}h2{font-size:16px;margin-top:17px}a{color:var(--mint)}
+@media(max-width:680px){.camera-grid{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><h1>Cross-3 通关验证</h1><p>三进两出 · 验证路线按先观察至少 12 秒求解。两视角共用同一仿真时钟。</p>
+<p><a href="seed-1-first-person.gif">第一人称 GIF</a> · <a href="seed-1-panorama.gif">研究者全景 GIF</a> · <a href="validation.json">校验日志</a></p></header>
+<div class="controls">
+<label>相位预设 <select id="seed" aria-label="相位预设"></select></label>
+<button id="play" type="button">播放验证路线</button>
+<button id="manual" type="button">手动开始</button>
+<span id="route"></span><output id="elapsed">0.000 s</output>
+</div>
+<input id="seek" aria-label="回放时刻" type="range" min="0" max="47000" step="100" value="0">
+<div class="camera-grid">
+<figure><figcaption>第一人称 · Agent 观测</figcaption><div id="first"></div></figure>
+<figure><figcaption>全景 · 研究者剖视</figcaption><div id="panorama"></div></figure>
+</div>
+<div class="controls"><span id="status"></span><div id="rooms" aria-label="访问进度"></div><span class="readings" id="gate-readings"></span></div>
+<div class="controls">
+<label>等待毫秒 <input id="wait-ms" type="number" min="100" max="65000" step="100" value="500"></label><button id="wait" type="button">WAIT</button>
+<button type="button" data-room="R1">前往 R1</button><button type="button" data-room="R2">前往 R2</button><button type="button" data-room="R3">前往 R3</button>
+</div>
+<h2>门口审计</h2>
+<table><thead><tr><th>时刻</th><th>判定</th><th>门</th><th>开度</th><th>结果</th></tr></thead><tbody id="audits"></tbody></table>
+</main><script type="module" src="./play.ts"></script></body></html>

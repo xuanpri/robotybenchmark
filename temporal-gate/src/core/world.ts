@@ -4,7 +4,7 @@ import worldC from '../../configs/world-c.json'
 import worldM1 from '../../configs/world-m1.json'
 import worldM2 from '../../configs/world-m2.json'
 
-export type GateConfig = typeof worldA & { worldId?: string; earliestDepartureMs?: number }
+export type GateConfig = typeof worldA & { worldId?: string; topology?: 'single-gate'; earliestDepartureMs?: number }
 export type KnownRules = Omit<GateConfig, 'gatePhaseOffsetMs'> & { gatePhaseOffsetMs?: number }
 export type Condition = 'known' | 'unknown'
 export type WorldId = 'world-a' | 'world-b' | 'world-c' | 'world-m1' | 'world-m2'

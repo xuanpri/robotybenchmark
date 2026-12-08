@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Temporal Gate / Cross-3 美术预览</title>
+<style>
+:root{font:15px/1.5 system-ui,sans-serif;color:#e0edf2;background:#0d151d;--line:#29404e;--ink:#9eb4c3;--cyan:#87dcda}
+*{box-sizing:border-box}body{margin:0}main{max-width:1430px;margin:0 auto;padding:24px clamp(14px,3vw,40px) 30px}
+p,h1{margin:0}h1{font-size:clamp(28px,5vw,53px);font-weight:720;line-height:1.03;letter-spacing:-.055em}
+.kicker{font:600 11px/1.4 ui-monospace,monospace;color:var(--cyan);letter-spacing:.14em;margin-bottom:8px}
+header p{margin-top:8px;color:var(--ink)}
+nav,.controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}button{font:inherit;font-size:13px;background:#172630;color:#dcebf2;border:1px solid #36515f;padding:6px 12px;border-radius:4px;cursor:pointer}
+button:hover{border-color:#80b5ba}button[aria-pressed=true]{border-color:#529d9c;background:#244e51;color:#cbfffa}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid #a5eff0;outline-offset:3px}
+figure{margin:10px 0 0}#stage{width:100%;aspect-ratio:16/9;background:#101b25;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%}#stage[data-mode=overview] canvas{cursor:grab}#stage[data-mode=overview] canvas:active{cursor:grabbing}
+figcaption{margin-top:6px;color:var(--ink);font-size:13px}
+#legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}
+.gate{display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:5px;padding:8px 12px;border-top:2px solid var(--accent);background:#14222c}
+.gate label{font:600 13px ui-monospace,monospace;color:var(--accent)}.gate output{font:13px ui-monospace,monospace;color:#daeaf1}
+.gate input{width:100%;margin:0;grid-column:span 2;accent-color:var(--accent)}
+@media(max-width:640px){#stage{aspect-ratio:4/3}main{padding-top:16px}.gate{padding:6px}}
+</style>
+</head>
+<body><main>
+<header><div class="kicker">DYNAMICS LAB / TEMPORAL GATE</div><h1>Cross-3</h1><p>三门十字场景 · 美术预览</p></header>
+<nav aria-label="机位">
+<button data-view="overview" type="button" aria-pressed="true">全景</button>
+<button data-view="observe" type="button" aria-pressed="false">A 观察室</button>
+<button data-view="stair" type="button" aria-pressed="false">C 封闭通道</button>
+<button data-view="R1" type="button" aria-pressed="false">R1 室内</button>
+<button data-view="R2" type="button" aria-pressed="false">R2 室内</button>
+<button data-view="R3" type="button" aria-pressed="false">R3 室内</button>
+</nav>
+<figure><div id="stage"></div><figcaption id="status">加载场景</figcaption></figure>
+<div class="controls">
+<button id="cutaway" type="button" aria-pressed="true">全景剖视</button>
+<button id="glass" type="button" aria-pressed="true">B 窗透明</button>
+<button id="visited" type="button" aria-pressed="false">R1 已访信标示例</button>
+<button id="animate" type="button" aria-pressed="false">播放美术演示</button>
+</div>
+<div id="legend" aria-label="门开度美术调节">
+<div class="gate" style="--accent:#9ee9ff"><label for="d1">D1 / R1</label><output for="d1">39%</output><input type="range" id="d1" data-aperture min="0" max="100" step="1"></div>
+<div class="gate" style="--accent:#ffca88"><label for="d2">D2 / R2</label><output for="d2">70%</output><input type="range" id="d2" data-aperture min="0" max="100" step="1"></div>
+<div class="gate" style="--accent:#d7baff"><label for="d3">D3 / R3</label><output for="d3">95%</output><input type="range" id="d3" data-aperture min="0" max="100" step="1"></div>
+</div>
+</main><script type="module" src="./preview.ts"></script></body></html>

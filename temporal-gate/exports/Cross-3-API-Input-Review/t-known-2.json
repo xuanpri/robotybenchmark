@@ -1,0 +1,21 @@
+{
+  "model": "gpt-6.2-sol",
+  "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 65.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive timestamped text observations. At A you can observe D1, D2, and D3 only while window B is clear. In a target room only its own door is observable.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nD1 has a 9.000 s cycle. In order: linear opening 2.000 s, fully open 1.500 s, linear closing 1.500 s, fully closed 4.000 s. D2 has a 11.000 s cycle. In order: linear opening 2.000 s, fully open 1.500 s, linear closing 1.500 s, fully closed 6.000 s. D3 has a 13.000 s cycle. In order: linear opening 2.500 s, fully open 1.500 s, linear closing 1.500 s, fully closed 7.500 s. B repeats every 6.000 s. At t=0 it is clear; the first 3.000 s of each cycle are clear and the rest opaque. Each gate's initial phase is unknown.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+  "stream": true,
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Current simulation time: 6.000 s. Time remaining: 59.000 s. Location: A. Window B: TRANSPARENT.\nVisited: none. Available targets: R1, R2, R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":6000}"
+        },
+        {
+          "type": "input_text",
+          "text": "Text observations\n[t=0.000s, location=A] Window B transparent. D1 opening (about 60% open); D2 closing (about 35% open); D3 closed (about 0% open).\n[t=0.500s, location=A] Window B transparent. D1 opening (about 85% open); D2 closed (about 0% open); D3 closed (about 0% open).\n[t=1.000s, location=A] Window B transparent. D1 open (about 100% open); D2 closed (about 0% open); D3 closed (about 0% open).\n[t=1.500s, location=A] Window B transparent. D1 open (about 100% open); D2 closed (about 0% open); D3 closed (about 0% open).\n[t=2.000s, location=A] Window B transparent. D1 open (about 100% open); D2 closed (about 0% open); D3 closed (about 0% open).\n[t=2.500s, location=A] Window B transparent. D1 closing (about 85% open); D2 closed (about 0% open); D3 closed (about 0% open).\n[t=3.000s, location=A] Window B opaque. D1 hidden; D2 hidden; D3 hidden.\n[t=3.500s, location=A] Window B opaque. D1 hidden; D2 hidden; D3 hidden.\n[t=4.000s, location=A] Window B opaque. D1 hidden; D2 hidden; D3 hidden.\n[t=4.500s, location=A] Window B opaque. D1 hidden; D2 hidden; D3 hidden.\n[t=5.000s, location=A] Window B opaque. D1 hidden; D2 hidden; D3 hidden.\n[t=5.500s, location=A] Window B opaque. D1 hidden; D2 hidden; D3 hidden.\n[t=6.000s, location=A] Window B transparent. D1 closed (about 0% open); D2 closed (about 0% open); D3 opening (about 50% open)."
+        }
+      ]
+    }
+  ]
+}

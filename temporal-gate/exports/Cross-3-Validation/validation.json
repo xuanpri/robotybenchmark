@@ -1,0 +1,830 @@
+{
+  "scenarios": [
+    {
+      "seed": "seed-1",
+      "config": {
+        "worldId": "world-cross-3",
+        "topology": "cross-3",
+        "deadlineMs": 65000,
+        "sampleIntervalMs": 100,
+        "interiorGateVisible": true,
+        "glass": {
+          "periodMs": 6000,
+          "transparentMs": 3000,
+          "phaseOffsetMs": 0
+        },
+        "passThreshold": 0.85,
+        "enterRoomMs": 1000,
+        "gates": {
+          "D1": {
+            "roomId": "R1",
+            "openingDurationMs": 2000,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 4000,
+            "phaseOffsetMs": 1200,
+            "travelFromAMs": 5000,
+            "exitRoomMs": 2000
+          },
+          "D2": {
+            "roomId": "R2",
+            "openingDurationMs": 2000,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 6000,
+            "phaseOffsetMs": 4500,
+            "travelFromAMs": 6000,
+            "exitRoomMs": 2000
+          },
+          "D3": {
+            "roomId": "R3",
+            "openingDurationMs": 2500,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 7500,
+            "phaseOffsetMs": 8200,
+            "travelFromAMs": 7000,
+            "exitRoomMs": 2000
+          }
+        },
+        "travelBetweenMs": {
+          "R1": {
+            "R2": 4000,
+            "R3": 5000
+          },
+          "R2": {
+            "R1": 4000,
+            "R3": 4000
+          },
+          "R3": {
+            "R1": 5000,
+            "R2": 4000
+          }
+        },
+        "pairedOffsetPresets": [
+          {
+            "name": "seed-1",
+            "D1": 1200,
+            "D2": 4500,
+            "D3": 8200
+          },
+          {
+            "name": "seed-2",
+            "D1": 6400,
+            "D2": 1900,
+            "D3": 3100
+          },
+          {
+            "name": "seed-3",
+            "D1": 3800,
+            "D2": 8700,
+            "D3": 10500
+          }
+        ]
+      },
+      "optimal": {
+        "order": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "arrivedMs": 47000,
+        "actions": [
+          {
+            "type": "WAIT",
+            "durationMs": 13500
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R1"
+          },
+          {
+            "type": "WAIT",
+            "durationMs": 6000
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R2"
+          },
+          {
+            "type": "WAIT",
+            "durationMs": 7500
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R3"
+          }
+        ],
+        "legs": [
+          {
+            "from": "A",
+            "to": "R1",
+            "startMs": 13500,
+            "outMs": null,
+            "inMs": 18500,
+            "arriveMs": 19500
+          },
+          {
+            "from": "R1",
+            "to": "R2",
+            "startMs": 25500,
+            "outMs": 27500,
+            "inMs": 31500,
+            "arriveMs": 32500
+          },
+          {
+            "from": "R2",
+            "to": "R3",
+            "startMs": 40000,
+            "outMs": 42000,
+            "inMs": 46000,
+            "arriveMs": 47000
+          }
+        ]
+      },
+      "tiedOptima": [
+        [
+          "R1",
+          "R2",
+          "R3"
+        ]
+      ],
+      "alternatives": [
+        {
+          "order": [
+            "R1",
+            "R2",
+            "R3"
+          ],
+          "arrivedMs": 47000
+        },
+        {
+          "order": [
+            "R2",
+            "R1",
+            "R3"
+          ],
+          "arrivedMs": 60500
+        },
+        {
+          "order": [
+            "R1",
+            "R3",
+            "R2"
+          ],
+          "arrivedMs": 64200
+        },
+        {
+          "order": [
+            "R2",
+            "R3",
+            "R1"
+          ],
+          "arrivedMs": 65000
+        }
+      ],
+      "verified": {
+        "timeMs": 47000,
+        "stage": "terminal",
+        "result": "SUCCESS",
+        "location": "R3",
+        "anchor": "R3",
+        "visited": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "glass": "UNOBSERVED",
+        "move": null,
+        "deadlineMs": 65000,
+        "recentAudit": {
+          "gate": "D3",
+          "kind": "enter",
+          "timeMs": 46000,
+          "passed": true
+        },
+        "mode": "debug",
+        "gates": {
+          "D1": {
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "phaseMs": 3200,
+            "periodMs": 9000
+          },
+          "D2": {
+            "openRatio": 0,
+            "phaseName": "CLOSED",
+            "phaseMs": 7500,
+            "periodMs": 11000
+          },
+          "D3": {
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "phaseMs": 3200,
+            "periodMs": 13000
+          }
+        },
+        "audits": [
+          {
+            "gate": "D1",
+            "kind": "enter",
+            "timeMs": 18500,
+            "openRatio": 0.85,
+            "phaseName": "OPENING",
+            "passed": true
+          },
+          {
+            "gate": "D1",
+            "kind": "exit",
+            "timeMs": 27500,
+            "openRatio": 0.85,
+            "phaseName": "OPENING",
+            "passed": true
+          },
+          {
+            "gate": "D2",
+            "kind": "enter",
+            "timeMs": 31500,
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "passed": true
+          },
+          {
+            "gate": "D2",
+            "kind": "exit",
+            "timeMs": 42000,
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "passed": true
+          },
+          {
+            "gate": "D3",
+            "kind": "enter",
+            "timeMs": 46000,
+            "openRatio": 0.88,
+            "phaseName": "OPENING",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "seed": "seed-2",
+      "config": {
+        "worldId": "world-cross-3",
+        "topology": "cross-3",
+        "deadlineMs": 65000,
+        "sampleIntervalMs": 100,
+        "interiorGateVisible": true,
+        "glass": {
+          "periodMs": 6000,
+          "transparentMs": 3000,
+          "phaseOffsetMs": 0
+        },
+        "passThreshold": 0.85,
+        "enterRoomMs": 1000,
+        "gates": {
+          "D1": {
+            "roomId": "R1",
+            "openingDurationMs": 2000,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 4000,
+            "phaseOffsetMs": 6400,
+            "travelFromAMs": 5000,
+            "exitRoomMs": 2000
+          },
+          "D2": {
+            "roomId": "R2",
+            "openingDurationMs": 2000,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 6000,
+            "phaseOffsetMs": 1900,
+            "travelFromAMs": 6000,
+            "exitRoomMs": 2000
+          },
+          "D3": {
+            "roomId": "R3",
+            "openingDurationMs": 2500,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 7500,
+            "phaseOffsetMs": 3100,
+            "travelFromAMs": 7000,
+            "exitRoomMs": 2000
+          }
+        },
+        "travelBetweenMs": {
+          "R1": {
+            "R2": 4000,
+            "R3": 5000
+          },
+          "R2": {
+            "R1": 4000,
+            "R3": 4000
+          },
+          "R3": {
+            "R1": 5000,
+            "R2": 4000
+          }
+        },
+        "pairedOffsetPresets": [
+          {
+            "name": "seed-1",
+            "D1": 1200,
+            "D2": 4500,
+            "D3": 8200
+          },
+          {
+            "name": "seed-2",
+            "D1": 6400,
+            "D2": 1900,
+            "D3": 3100
+          },
+          {
+            "name": "seed-3",
+            "D1": 3800,
+            "D2": 8700,
+            "D3": 10500
+          }
+        ]
+      },
+      "optimal": {
+        "order": [
+          "R1",
+          "R3",
+          "R2"
+        ],
+        "arrivedMs": 56100,
+        "actions": [
+          {
+            "type": "WAIT",
+            "durationMs": 17300
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R1"
+          },
+          {
+            "type": "WAIT",
+            "durationMs": 7800
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R3"
+          },
+          {
+            "type": "WAIT",
+            "durationMs": 10000
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R2"
+          }
+        ],
+        "legs": [
+          {
+            "from": "A",
+            "to": "R1",
+            "startMs": 17300,
+            "outMs": null,
+            "inMs": 22300,
+            "arriveMs": 23300
+          },
+          {
+            "from": "R1",
+            "to": "R3",
+            "startMs": 31100,
+            "outMs": 33100,
+            "inMs": 38100,
+            "arriveMs": 39100
+          },
+          {
+            "from": "R3",
+            "to": "R2",
+            "startMs": 49100,
+            "outMs": 51100,
+            "inMs": 55100,
+            "arriveMs": 56100
+          }
+        ]
+      },
+      "tiedOptima": [
+        [
+          "R1",
+          "R3",
+          "R2"
+        ]
+      ],
+      "alternatives": [
+        {
+          "order": [
+            "R1",
+            "R3",
+            "R2"
+          ],
+          "arrivedMs": 56100
+        },
+        {
+          "order": [
+            "R3",
+            "R2",
+            "R1"
+          ],
+          "arrivedMs": 59800
+        }
+      ],
+      "verified": {
+        "timeMs": 56100,
+        "stage": "terminal",
+        "result": "SUCCESS",
+        "location": "R2",
+        "anchor": "R2",
+        "visited": [
+          "R1",
+          "R3",
+          "R2"
+        ],
+        "glass": "UNOBSERVED",
+        "move": null,
+        "deadlineMs": 65000,
+        "recentAudit": {
+          "gate": "D2",
+          "kind": "enter",
+          "timeMs": 55100,
+          "passed": true
+        },
+        "mode": "debug",
+        "gates": {
+          "D1": {
+            "openRatio": 0,
+            "phaseName": "CLOSED",
+            "phaseMs": 8500,
+            "periodMs": 9000
+          },
+          "D2": {
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "phaseMs": 3000,
+            "periodMs": 11000
+          },
+          "D3": {
+            "openRatio": 0,
+            "phaseName": "CLOSED",
+            "phaseMs": 7200,
+            "periodMs": 13000
+          }
+        },
+        "audits": [
+          {
+            "gate": "D1",
+            "kind": "enter",
+            "timeMs": 22300,
+            "openRatio": 0.85,
+            "phaseName": "OPENING",
+            "passed": true
+          },
+          {
+            "gate": "D1",
+            "kind": "exit",
+            "timeMs": 33100,
+            "openRatio": 1,
+            "phaseName": "CLOSING",
+            "passed": true
+          },
+          {
+            "gate": "D3",
+            "kind": "enter",
+            "timeMs": 38100,
+            "openRatio": 0.88,
+            "phaseName": "OPENING",
+            "passed": true
+          },
+          {
+            "gate": "D3",
+            "kind": "exit",
+            "timeMs": 51100,
+            "openRatio": 0.88,
+            "phaseName": "OPENING",
+            "passed": true
+          },
+          {
+            "gate": "D2",
+            "kind": "enter",
+            "timeMs": 55100,
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "passed": true
+          }
+        ]
+      }
+    },
+    {
+      "seed": "seed-3",
+      "config": {
+        "worldId": "world-cross-3",
+        "topology": "cross-3",
+        "deadlineMs": 65000,
+        "sampleIntervalMs": 100,
+        "interiorGateVisible": true,
+        "glass": {
+          "periodMs": 6000,
+          "transparentMs": 3000,
+          "phaseOffsetMs": 0
+        },
+        "passThreshold": 0.85,
+        "enterRoomMs": 1000,
+        "gates": {
+          "D1": {
+            "roomId": "R1",
+            "openingDurationMs": 2000,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 4000,
+            "phaseOffsetMs": 3800,
+            "travelFromAMs": 5000,
+            "exitRoomMs": 2000
+          },
+          "D2": {
+            "roomId": "R2",
+            "openingDurationMs": 2000,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 6000,
+            "phaseOffsetMs": 8700,
+            "travelFromAMs": 6000,
+            "exitRoomMs": 2000
+          },
+          "D3": {
+            "roomId": "R3",
+            "openingDurationMs": 2500,
+            "openHoldDurationMs": 1500,
+            "closingDurationMs": 1500,
+            "closedHoldDurationMs": 7500,
+            "phaseOffsetMs": 10500,
+            "travelFromAMs": 7000,
+            "exitRoomMs": 2000
+          }
+        },
+        "travelBetweenMs": {
+          "R1": {
+            "R2": 4000,
+            "R3": 5000
+          },
+          "R2": {
+            "R1": 4000,
+            "R3": 4000
+          },
+          "R3": {
+            "R1": 5000,
+            "R2": 4000
+          }
+        },
+        "pairedOffsetPresets": [
+          {
+            "name": "seed-1",
+            "D1": 1200,
+            "D2": 4500,
+            "D3": 8200
+          },
+          {
+            "name": "seed-2",
+            "D1": 6400,
+            "D2": 1900,
+            "D3": 3100
+          },
+          {
+            "name": "seed-3",
+            "D1": 3800,
+            "D2": 8700,
+            "D3": 10500
+          }
+        ]
+      },
+      "optimal": {
+        "order": [
+          "R1",
+          "R3",
+          "R2"
+        ],
+        "arrivedMs": 49000,
+        "actions": [
+          {
+            "type": "WAIT",
+            "durationMs": 12000
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R1"
+          },
+          {
+            "type": "WAIT",
+            "durationMs": 5700
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R3"
+          },
+          {
+            "type": "WAIT",
+            "durationMs": 10300
+          },
+          {
+            "type": "GO_TO",
+            "targetRoomId": "R2"
+          }
+        ],
+        "legs": [
+          {
+            "from": "A",
+            "to": "R1",
+            "startMs": 12000,
+            "outMs": null,
+            "inMs": 17000,
+            "arriveMs": 18000
+          },
+          {
+            "from": "R1",
+            "to": "R3",
+            "startMs": 23700,
+            "outMs": 25700,
+            "inMs": 30700,
+            "arriveMs": 31700
+          },
+          {
+            "from": "R3",
+            "to": "R2",
+            "startMs": 42000,
+            "outMs": 44000,
+            "inMs": 48000,
+            "arriveMs": 49000
+          }
+        ]
+      },
+      "tiedOptima": [
+        [
+          "R1",
+          "R3",
+          "R2"
+        ],
+        [
+          "R3",
+          "R1",
+          "R2"
+        ]
+      ],
+      "alternatives": [
+        {
+          "order": [
+            "R1",
+            "R3",
+            "R2"
+          ],
+          "arrivedMs": 49000
+        },
+        {
+          "order": [
+            "R3",
+            "R1",
+            "R2"
+          ],
+          "arrivedMs": 49000
+        },
+        {
+          "order": [
+            "R2",
+            "R1",
+            "R3"
+          ],
+          "arrivedMs": 57900
+        }
+      ],
+      "verified": {
+        "timeMs": 49000,
+        "stage": "terminal",
+        "result": "SUCCESS",
+        "location": "R2",
+        "anchor": "R2",
+        "visited": [
+          "R1",
+          "R3",
+          "R2"
+        ],
+        "glass": "UNOBSERVED",
+        "move": null,
+        "deadlineMs": 65000,
+        "recentAudit": {
+          "gate": "D2",
+          "kind": "enter",
+          "timeMs": 48000,
+          "passed": true
+        },
+        "mode": "debug",
+        "gates": {
+          "D1": {
+            "openRatio": 0,
+            "phaseName": "CLOSED",
+            "phaseMs": 7800,
+            "periodMs": 9000
+          },
+          "D2": {
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "phaseMs": 2700,
+            "periodMs": 11000
+          },
+          "D3": {
+            "openRatio": 0,
+            "phaseName": "CLOSED",
+            "phaseMs": 7500,
+            "periodMs": 13000
+          }
+        },
+        "audits": [
+          {
+            "gate": "D1",
+            "kind": "enter",
+            "timeMs": 17000,
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "passed": true
+          },
+          {
+            "gate": "D1",
+            "kind": "exit",
+            "timeMs": 25700,
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "passed": true
+          },
+          {
+            "gate": "D3",
+            "kind": "enter",
+            "timeMs": 30700,
+            "openRatio": 0.88,
+            "phaseName": "OPENING",
+            "passed": true
+          },
+          {
+            "gate": "D3",
+            "kind": "exit",
+            "timeMs": 44000,
+            "openRatio": 1,
+            "phaseName": "OPEN",
+            "passed": true
+          },
+          {
+            "gate": "D2",
+            "kind": "enter",
+            "timeMs": 48000,
+            "openRatio": 0.85,
+            "phaseName": "OPENING",
+            "passed": true
+          }
+        ]
+      }
+    }
+  ],
+  "maskAudit": {
+    "A": true,
+    "TRANSIT": true,
+    "R1": true
+  },
+  "geometryAudit": {
+    "seed-1": {
+      "hits": 0,
+      "blockers": []
+    },
+    "seed-2": {
+      "hits": 0,
+      "blockers": []
+    },
+    "seed-3": {
+      "hits": 0,
+      "blockers": []
+    }
+  },
+  "apiAudit": {
+    "initial": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "opaqueE": null,
+    "opaqueP": null,
+    "ablation": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "insideE": [
+      "D1"
+    ],
+    "insideP": [
+      "D1"
+    ],
+    "transitE": null,
+    "transitP": null
+  }
+}

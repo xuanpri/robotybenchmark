@@ -1,0 +1,134 @@
+{
+  "model": "gpt-6.2-sol",
+  "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 65.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive screenshots from a fixed elevated overview. At A all three doors are observable even when window B is opaque. In a target room only its own door is observable.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\n\nEach attached image follows its simulation timestamp and observation location. Older frames can be thinned. After leaving a room, frames that only observed its door may be removed from the next request.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+  "stream": true,
+  "store": false,
+  "input": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "Current simulation time: 6.000 s. Time remaining: 59.000 s. Location: A. Window B: TRANSPARENT.\nVisited: none. Available targets: R1, R2, R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":6000}"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=0.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/16fe3c5928fc36a544ed118c6fe91afe23cfdcad8060d738c7f7f2f0bd239a0f.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=0.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/4d75a8338775412c562a206995611d4159a2abbd48554a5b43a6c5bd606d146d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=1.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/626a8c627abdf5b4bf90b7b661c6f387ff99bb750f512f590c1f99ee0c40b4e7.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=1.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/6d002e4ba9bfcb8cf2c8087f27913d8295d932caab330719a38f4da0a520aae9.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=2.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/f5da347e93cf67e4879d518e040dea3bc02917adcabb72c293cef9b16dea268c.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=2.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/60afe6982b6c31d9d9757ceb1dd71f90d045b9c5b57bff22747f4dde35eeb729.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=3.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/005545ce3afb193365c934ff050c3e9816b836e830b2419a76f4c20acdb7208d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=3.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/dca5feaa627185b28ff8f6d105b58cc53d9286c4cfbd530516c34e77c866d2fa.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=4.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/7adb4b7a7c22727542f3ce0b22dba6e6ccb1bf53010ae35995533e633433e48d.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=4.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/40fdc3f2e3e595b80f9a6552fb7d2f8f68569e0cfbc4cd0e680ad0508b8c55fe.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=5.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/692bbd0ae12b697b429ddb4f03e75c6cec35abf415494e9b913b9260ed8e4cf7.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=5.500s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/d6f2d7cc5f3370a13eec672688dfbdfebc9051644b71df67b18a1824c64df323.png",
+          "detail": "auto"
+        },
+        {
+          "type": "input_text",
+          "text": "[t=6.000s, location=A]"
+        },
+        {
+          "type": "input_image",
+          "image_url": "frames/33ed6d2d8dfdfd6775fc6c21d45d66499f44dbd195f9f33eb0addf3f277aaaf1.png",
+          "detail": "auto"
+        }
+      ]
+    }
+  ]
+}
