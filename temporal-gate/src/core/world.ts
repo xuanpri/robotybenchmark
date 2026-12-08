@@ -1,25 +1,33 @@
 import worldA from '../../configs/world-a.json'
 import worldB from '../../configs/world-b.json'
 import worldC from '../../configs/world-c.json'
+import worldM1 from '../../configs/world-m1.json'
+import worldM2 from '../../configs/world-m2.json'
 
 export type GateConfig = typeof worldA & { worldId?: string; earliestDepartureMs?: number }
 export type KnownRules = Omit<GateConfig, 'gatePhaseOffsetMs'> & { gatePhaseOffsetMs?: number }
 export type Condition = 'known' | 'unknown'
-export type WorldId = 'world-a' | 'world-b' | 'world-c'
+export type WorldId = 'world-a' | 'world-b' | 'world-c' | 'world-m1' | 'world-m2'
 export type GatePhase = 'OPENING' | 'OPEN' | 'CLOSING' | 'CLOSED'
 export type GateState = { phaseName: GatePhase; openRatio: number; phaseMs: number }
 export const worldBPhaseOffsetsMs = [9812, 12145, 8134] as const
 export const worldCPhaseOffsetsMs = [7215, 4630, 8420] as const
-export const pairedPhaseOffsetsMs = { 'world-b': worldBPhaseOffsetsMs, 'world-c': worldCPhaseOffsetsMs } as const
+export const pairedPhaseOffsetsMs = {
+  'world-b': worldBPhaseOffsetsMs, 'world-c': worldCPhaseOffsetsMs,
+  'world-m1': [1600, 670, 10630, 9700, 8830, 7910, 7140, 6370],
+  'world-m2': [800, 9900, 9000, 8100, 7300, 6600, 6000, 5300],
+} as const
 export const worlds: Record<WorldId, Readonly<GateConfig>> = {
   'world-a': Object.freeze(worldA), 'world-b': Object.freeze(worldB), 'world-c': Object.freeze(worldC),
+  'world-m1': Object.freeze(worldM1), 'world-m2': Object.freeze(worldM2),
 }
 export function resolveWorldConfig(id: string): Readonly<GateConfig> {
   if (Object.hasOwn(worlds, id)) return worlds[id as WorldId]
-  const match = /^(world-[bc])-([1-3])$/.exec(id)
+  const match = /^(world-(?:[bc]|m[12]))-([1-8])$/.exec(id)
   if (match) {
     const world = match[1] as keyof typeof pairedPhaseOffsetsMs
-    return { ...worlds[world], gatePhaseOffsetMs: pairedPhaseOffsetsMs[world][Number(match[2]) - 1] }
+    const gatePhaseOffsetMs = pairedPhaseOffsetsMs[world][Number(match[2]) - 1]
+    if (gatePhaseOffsetMs !== undefined) return { ...worlds[world], gatePhaseOffsetMs }
   }
   throw new RangeError('Unknown world')
 }

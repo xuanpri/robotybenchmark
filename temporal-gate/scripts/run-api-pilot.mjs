@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 import { build } from 'vite'
 
-const model = 'gpt-6.2-sol'
+const modelArg = process.argv.find(arg => arg.startsWith('--model='))?.slice('--model='.length)
 const base = 'https://home.conc.tech:9999/v1'
 const configPath = process.argv[2]
 const outputPath = process.argv[3]
@@ -25,7 +25,7 @@ const panoramaArg = process.argv.find(arg => arg.startsWith(panoramaFlag))?.slic
 const transientStatuses = [429, 502, 503, 504]
 const retryDelaysMs = [8000, 20000, 45000]
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-if (!configPath || !outputPath) throw new Error('Usage: node scripts/run-api-pilot.mjs <credential TOML path> <new results directory> [--world=world-a|world-b|world-c]')
+if (!configPath || !outputPath) throw new Error('Usage: node scripts/run-api-pilot.mjs <credential TOML path> <new results directory> [--world=world-a|world-b|world-c|world-m1|world-m2]')
 
 const readCredential = `
 import sys, tomllib
@@ -109,9 +109,9 @@ function readResponse(wire) {
     decoded = JSON.parse(wire.body)
   }
   if (!decoded || decoded.status !== 'completed' || !decoded.id) throw new Error('response_not_completed')
-  if (decoded.model !== model && !new RegExp('^gpt-6\\.2-sol-\\d{4}-\\d{2}-\\d{2}$').test(decoded.model)) {
-    throw new Error('response_model_mismatch')
-  }
+  const datedModel = typeof decoded.model === 'string' && decoded.model.startsWith(model + '-') &&
+    /^\d{4}-\d{2}-\d{2}$/.test(decoded.model.slice(model.length + 1))
+  if (decoded.model !== model && !datedModel) throw new Error('response_model_mismatch')
   const content = (decoded.output ?? []).flatMap(item => item.type === 'message' && item.role === 'assistant' ? item.content : [])
   if (content.some(part => part.type === 'refusal')) throw new Error('model_refusal')
   return { id: decoded.id, model: decoded.model, usage: decoded.usage ?? null,
@@ -132,7 +132,12 @@ function transientReason(response) {
     const tail = events.at(-1)?.split(/\r?\n/).filter(line => line.startsWith('data:'))
       .map(line => line.slice(5).trim()).join('\n')
     if (tail && tail !== '[DONE]') {
-      try { JSON.parse(tail) }
+      try {
+        const event = JSON.parse(tail)
+        const failure = event.response?.error
+        if (event.type === 'response.failed' && failure?.code === 'upstream_error' &&
+            /temporarily unavailable/i.test(failure.message ?? '')) return 'upstream_temporarily_unavailable'
+      }
       catch (error) {
         if (error instanceof SyntaxError) return 'truncated_sse_event'
         throw error
@@ -149,6 +154,9 @@ const frameCode = getChunk(await build({ configFile: false, logLevel: 'error',
   build: { write: false, lib: { entry: 'scripts/pilot-review-frames.ts', name: 'PilotFrame', formats: ['iife'] } } }))
 
 const priorExperiment = resume ? await readJson(resolve(root, 'experiment.json')) : null
+const model = modelArg ?? priorExperiment?.model ?? 'gpt-6.2-sol'
+assert(['gpt-6.2-sol', 'gpt-6.2-astra'].includes(model), 'Unsupported experiment model')
+if (priorExperiment) assert.equal(priorExperiment.model, model, 'Resume must use the archived model')
 const world = worldArg ?? priorExperiment?.world ?? 'world-a'
 const worldProtocol = protocol.pilotWorld(world)
 if (priorExperiment && (priorExperiment.world !== world || priorExperiment.protocolVersion !== worldProtocol.version)) {
@@ -161,6 +169,8 @@ if (replicationArm !== undefined) {
   assert(!pairedBaseline, 'A replication arm uses its own explicit shared phase plan')
 }
 assert(replicationArm || offsetsArg === undefined, 'An explicit phase plan needs a replication arm')
+const middleWorld = world === 'world-m1' || world === 'world-m2'
+if (middleWorld) assert(replicationArm, 'World M1 and M2 require an explicit observation arm')
 const alwaysVisible = pairedBaseline || replicationArm === 'unshielded-panorama'
 const panoramaVisibility = alwaysVisible ? 'always-visible' : 'window-limited'
 const baselineExperiment = pairedBaseline ? await readJson(resolve(pairedBaseline, 'experiment.json')) : null
@@ -170,8 +180,8 @@ if (baselineExperiment) {
   assert.equal(baselineExperiment.model, model)
   assert.equal(baselineExperiment.base, base)
   assert.equal(baselineExperiment.panoramaVisibility ?? 'window-limited', 'window-limited')
-  assert.equal(baselineExperiment.transparentSampleIntervalMs, protocol.sampleIntervalMs)
-  assert.equal(baselineExperiment.maxTurns, protocol.maxTurns)
+  assert.equal(baselineExperiment.transparentSampleIntervalMs, worldProtocol.transparentSampleIntervalMs)
+  assert.equal(baselineExperiment.maxTurns, worldProtocol.maxTurns)
   assert.equal(baselineExperiment.imageLimit, protocol.modelImageLimit)
   assert.equal(baselineExperiment.waitStepMs, protocol.waitStepMs)
   assert.equal(baselineExperiment.minWaitMs, protocol.minWaitMs)
@@ -191,6 +201,7 @@ if (replicationArm) {
   assert(phaseOffsetsMs?.length, 'Missing replication phase plan')
   assert(phaseOffsetsMs.every(value => Number.isSafeInteger(value) && value >= 0 && value < worldProtocol.phasePeriodMs),
     'Replication phase is outside the gate cycle')
+  if (middleWorld) assert.deepEqual(phaseOffsetsMs, [...worldProtocol.fixedPhaseOffsetsMs])
   conditions = [replicationArm === 'first-person' ? 'E-Unknown' : 'P-Unknown']
 } else {
   const offsets = new Set(priorExperiment?.phaseOffsetsMs ?? baselineExperiment?.phaseOffsetsMs ?? worldProtocol.fixedPhaseOffsetsMs ?? [])
@@ -207,13 +218,13 @@ if (scope?.some(condition => !conditions.includes(condition))) {
 }
 await mkdir(resolve(root, '..'), { recursive: true })
 const experiment = { protocolVersion: worldProtocol.version, world, model, base, wireApi: 'responses',
-  transparentSampleIntervalMs: protocol.sampleIntervalMs, maxTurns: protocol.maxTurns, imageLimit: protocol.modelImageLimit,
+  transparentSampleIntervalMs: worldProtocol.transparentSampleIntervalMs, maxTurns: worldProtocol.maxTurns, imageLimit: protocol.modelImageLimit,
   observationWindow: worldProtocol.observationWindow, waitStepMs: protocol.waitStepMs,
   minWaitMs: protocol.minWaitMs, maxWaitMs: protocol.maxWaitMs,
   phaseOffsetsMs, startAtMs: 0, trialPlan: plans, prompt: protocol.pilotPrompt(panoramaVisibility, world),
   ...(pairedBaseline && { panoramaVisibility, pairedBaseline }),
   ...(replicationArm && { replicationArm, panoramaVisibility }),
-  ...(world === 'world-c' && alwaysVisible && { continuousSampleIntervalMs: protocol.worldCUnshieldedSampleIntervalMs }) }
+  ...(alwaysVisible && worldProtocol.continuousSampleIntervalMs !== undefined && { continuousSampleIntervalMs: worldProtocol.continuousSampleIntervalMs }) }
 if (resume) assert.deepEqual(priorExperiment, experiment)
 else {
   await mkdir(root, { mode: 0o700 })
@@ -399,7 +410,7 @@ async function trial({ condition, id, phaseOffsetMs }) {
       afterMs = timeMs
     }
     if (prior) assert.equal(sim.timeMs, prior.simTimeMs, 'Resumed clock differs from archived clock')
-    while (sim.stage === 'observe' && actions.length < protocol.maxTurns) {
+    while (sim.stage === 'observe' && actions.length < worldProtocol.maxTurns) {
       if (transportBlocked) throw new Error(transportBlocked)
       const timeMs = sim.timeMs
       const turn = actions.length + 1
@@ -482,7 +493,7 @@ try {
   await page.setContent('<div id="frame-host" style="width:960px;height:540px"></div><div id="agent-host" style="width:960px;height:540px"></div>')
   await page.addScriptTag({ content: frameCode })
   await page.evaluate(worldId => { window.frameAt = PilotFrame.createCameraCapture(worldId) }, world)
-  console.log(world, '· gpt-6.2-sol ·', plans.length, 'trials planned · English requests · paired observation schedules')
+  console.log(world, '·', model, '·', plans.length, 'trials planned · English requests · paired observation schedules')
   const queue = plans.filter(plan => (!retryDeniedTrial || plan.id === retryDeniedTrial) &&
     (!scope || scope.includes(plan.condition)) &&
     (!saved.has(plan.id) || isRetryable(saved.get(plan.id))))

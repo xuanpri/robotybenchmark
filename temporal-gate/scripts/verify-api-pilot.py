@@ -10,7 +10,9 @@ import sys
 root = Path(sys.argv[1])
 experiment = json.loads((root / 'experiment.json').read_text())
 world_c = experiment.get('world') == 'world-c'
-v2 = experiment.get('protocolVersion') in ('world-a-partial-observation-v2', 'world-b-partial-observation-v2', 'world-c-partial-observation-v2')
+middle_world = experiment.get('world') in ('world-m1', 'world-m2')
+v2 = experiment.get('protocolVersion') in tuple(f'world-{w}-partial-observation-v2' for w in ('a', 'b', 'c', 'm1', 'm2'))
+continuous_sample_ms = experiment.get('continuousSampleIntervalMs')
 unshielded = experiment.get('panoramaVisibility') == 'always-visible'
 planned = {trial['id']: trial['condition'] for trial in experiment['trialPlan']}
 replication_arm = experiment.get('replicationArm')
@@ -26,14 +28,14 @@ if unshielded:
     if not replication_arm:
         baseline = json.loads((Path(experiment['pairedBaseline']) / 'experiment.json').read_text())
         assert baseline['phaseOffsetsMs'] == experiment['phaseOffsetsMs']
-    if world_c:
-        assert experiment['continuousSampleIntervalMs'] == 500
+    if world_c or middle_world:
+        assert continuous_sample_ms == 500
         assert 'at all times' in experiment['prompt']
     elif not replication_arm:
         assert experiment['prompt'] == baseline['prompt'].replace('Gate evidence is available only while it is clear.',
             'The fixed overview shows gate D even when the observation window is opaque.')
 if v2:
-    assert experiment['transparentSampleIntervalMs'] == 250
+    assert experiment['transparentSampleIntervalMs'] == (500 if middle_world else 250)
 else:
     assert experiment['framesPerSecond'] == 10
 prompt = experiment['prompt']
@@ -52,8 +54,8 @@ if v2:
 
 
 def v2_times(through_ms):
-    if world_c and unshielded:
-        return list(range(0, through_ms + 1, experiment['continuousSampleIntervalMs']))
+    if unshielded and continuous_sample_ms is not None:
+        return list(range(0, through_ms + 1, continuous_sample_ms))
     times = [0]
     for t in range(1, through_ms + 1):
         if clear(t):

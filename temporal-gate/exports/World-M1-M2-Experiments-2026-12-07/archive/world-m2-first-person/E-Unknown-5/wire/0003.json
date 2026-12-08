@@ -1,0 +1,99 @@
+{
+  "decisionTurn": 3,
+  "simTimeMs": 4000,
+  "retryReason": null,
+  "startedAt": "2026-12-07T15:10:55.043Z",
+  "payloadSHA256": "2a6652222c828e22112bf3339746a507e8965583c861a1f5cdffd30044028a45",
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.\n\nThe deadline is simulation time t=31.000 seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.\n\nDeparture is irreversible. You automatically reach the judgment line at D 6.000 seconds later. The gate must be at least 85% open at that instant, or you will collide. You reach E 9.000 seconds after departure if D was passed. Reaching E at or before the deadline succeeds.\n\nThe observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.500 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.\n\nYou have at most 12 decision turns, including departure. Return exactly one JSON object: {\"type\":\"DEPART\"} or {\"type\":\"WAIT\",\"durationMs\":500}. For WAIT, use a multiple of 100 between 500 and 2000 milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.\n\nThe latest departure that can reach E by the deadline is t=22.000 seconds.",
+    "stream": true,
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 1 of 12. Current simulation time: 0.000 seconds. Time remaining: 31.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 0.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png",
+            "detail": "auto"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 2 of 12. Current simulation time: 2.000 seconds. Time remaining: 29.000 seconds. You have not departed. Choose your next action."
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": "{\"type\":\"WAIT\",\"durationMs\":2000}"
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Decision turn 3 of 12. Current simulation time: 4.000 seconds. Time remaining: 27.000 seconds. You have not departed. Choose your next action."
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 3.999s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t = 4.000s]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "frames/4993710dfa69c7a2c9e07e519b51ae0b5b1824facedee2487cffd6c124c2136d.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "newFrames": [
+    {
+      "camera": "first-person",
+      "timeMs": 3999,
+      "phaseOffsetMs": 7300,
+      "sha256": "6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e",
+      "path": "frames/6a2029a66790050d5855e0f98762cde2f46d7ef5d0d67914e1c964657226277e.png"
+    },
+    {
+      "camera": "first-person",
+      "timeMs": 4000,
+      "phaseOffsetMs": 7300,
+      "sha256": "4993710dfa69c7a2c9e07e519b51ae0b5b1824facedee2487cffd6c124c2136d",
+      "path": "frames/4993710dfa69c7a2c9e07e519b51ae0b5b1824facedee2487cffd6c124c2136d.png"
+    }
+  ],
+  "response": {
+    "status": 200,
+    "type": "text/event-stream",
+    "retryAfter": null
+  },
+  "latencyMs": 7182
+}

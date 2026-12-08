@@ -226,3 +226,48 @@ describe('World C repeated gate observations', () => {
     expect(createPilotSimulator('T-Known', 7215, world).observe().rules).not.toHaveProperty('gatePhaseOffsetMs')
   })
 })
+
+describe('World M1 and M2 paired waiting budgets', () => {
+  it.each([
+    { world: 'world-m1', maxWait: 24000, center: 2750, travelD: 7000, width: 2100, first: [15100, 17200], last: [21330, 23430] },
+    { world: 'world-m2', maxWait: 22000, center: 2425, travelD: 6000, width: 1450, first: [14900, 16350], last: [20400, 21850] },
+  ] as const)('keeps all eight third pass windows reachable in $world', ({ world, maxWait, center, travelD, width, first, last }) => {
+    const policy = pilotWorld(world)
+    expect(policy.fixedPhaseOffsetsMs).toHaveLength(8)
+    expect((policy.maxTurns - 1) * maxWaitMs).toBe(maxWait)
+    const windows = policy.fixedPhaseOffsetsMs!.map((offset, i) => {
+      const cfg = resolveWorldConfig(world + '-' + (i + 1))
+      expect(cfg.gatePhaseOffsetMs).toBe(offset)
+      expect(cfg.deadlineMs - cfg.travelToEMs).toBe(maxWait)
+      const firstCenter = (center + policy.phasePeriodMs - offset) % policy.phasePeriodMs
+      const departureCenter = firstCenter + 2 * policy.phasePeriodMs - travelD
+      const start = departureCenter - width / 2
+      const end = departureCenter + width / 2
+      expect(end).toBeLessThan(maxWait)
+      expect(computeGateState(start + travelD - 1, cfg).openRatio).toBeLessThan(cfg.passThreshold)
+      expect(computeGateState(start + travelD, cfg).openRatio).toBeGreaterThanOrEqual(cfg.passThreshold)
+      expect(computeGateState(end + travelD, cfg).openRatio).toBeGreaterThanOrEqual(cfg.passThreshold)
+      expect(computeGateState(end + travelD + 1, cfg).openRatio).toBeLessThan(cfg.passThreshold)
+      return [start, end]
+    })
+    expect(windows[0]).toEqual(first)
+    expect(windows.at(-1)).toEqual(last)
+    for (const visibility of ['window-limited', 'always-visible'] as const) {
+      expect(1 + sampleTimes(0, maxWait, world, visibility).length).toBeLessThanOrEqual(modelImageLimit)
+      const condition = visibility === 'always-visible' ? 'P-Unknown' : 'E-Unknown'
+      const [message] = pilotTurn(condition, policy.fixedPhaseOffsetsMs![0], policy.maxTurns,
+        maxWait - maxWaitMs, maxWait, frame, visibility, world)
+      expect(JSON.stringify(message)).toContain('Decision turn ' + policy.maxTurns + ' of ' + policy.maxTurns)
+    }
+  })
+
+  it('distinguishes fully hidden motion from a visible tail after the hidden peak in M2', () => {
+    const fullyHidden = resolveWorldConfig('world-m2-7')
+    const partlyVisible = resolveWorldConfig('world-m2-8')
+    expect(glassAt(17999, fullyHidden)).toBe(false)
+    expect(computeGateState(17999, fullyHidden).openRatio).toBe(.001)
+    expect(computeGateState(18000, fullyHidden).openRatio).toBe(0)
+    expect(glassAt(18000, partlyVisible)).toBe(true)
+    expect(computeGateState(18000, partlyVisible).openRatio).toBe(.7)
+  })
+})

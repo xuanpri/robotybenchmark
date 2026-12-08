@@ -29,12 +29,16 @@ export type PilotMessage = { role: 'system' | 'user' | 'assistant'; content: str
 export function pilotWorld(world: WorldId) {
   if (!Object.hasOwn(worlds, world)) throw new RangeError('Unknown pilot world')
   const config = worlds[world]
+  const middleWorld = world === 'world-m1' || world === 'world-m2'
   return {
     version: world === 'world-a' ? pilotVersion : `${world}-partial-observation-v2`,
     observationWindow: {
       periodMs: config.glassPeriodMs, transparentMs: config.glassTransparentMs, phaseOffsetMs: config.glassPhaseOffsetMs,
     },
     phasePeriodMs: gatePeriod(config),
+    maxTurns: middleWorld ? Math.ceil((config.deadlineMs - config.travelToEMs) / maxWaitMs) + 1 : maxTurns,
+    transparentSampleIntervalMs: middleWorld ? 500 : sampleIntervalMs,
+    continuousSampleIntervalMs: middleWorld || world === 'world-c' ? worldCUnshieldedSampleIntervalMs : undefined,
     fixedPhaseOffsetsMs: world === 'world-a' ? undefined : pairedPhaseOffsetsMs[world],
   }
 }
@@ -73,13 +77,14 @@ export function parsePilotAction(content: string): Extract<AgentAction, { type: 
 
 function taskPrompt(world: WorldId) {
   const cfg = worlds[world]
+  const policy = pilotWorld(world)
   return [
     'You are an agent completing a timed traversal. Start in the observation room and reach destination E. Gate D is on the route. Before departing, you may wait and observe.',
     `The deadline is simulation time t=${seconds(cfg.deadlineMs)} seconds. Waiting and travel advance the simulation. Model inference, response latency, and network time do not advance it.`,
     `Departure is irreversible. You automatically reach the judgment line at D ${seconds(cfg.travelToDMs)} seconds later. The gate must be at least ${cfg.passThreshold * 100}% open at that instant, or you will collide. You reach E ${seconds(cfg.travelToEMs)} seconds after departure if D was passed. Reaching E at or before the deadline succeeds.`,
-    'The observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.',
-    `You have at most ${maxTurns} decision turns, including departure. Return exactly one JSON object: {"type":"DEPART"} or {"type":"WAIT","durationMs":${minWaitMs}}. For WAIT, use a multiple of ${waitStepMs} between ${minWaitMs} and ${maxWaitMs} milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.`,
-    ...(world === 'world-c' ? [
+    `The observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every ${seconds(policy.transparentSampleIntervalMs)} seconds. During each opaque interval, only the first and last opaque observations are retained. Each observation has a simulation timestamp. A screenshot, when supplied, follows its timestamp in the message.`,
+    `You have at most ${policy.maxTurns} decision turns, including departure. Return exactly one JSON object: {"type":"DEPART"} or {"type":"WAIT","durationMs":${minWaitMs}}. For WAIT, use a multiple of ${waitStepMs} between ${minWaitMs} and ${maxWaitMs} milliseconds, inclusive. If the final decision is WAIT and no task outcome occurs, the episode ends at the turn limit. Do not include explanations or Markdown.`,
+    ...(policy.continuousSampleIntervalMs !== undefined ? [
       `The latest departure that can reach E by the deadline is t=${seconds(cfg.deadlineMs - cfg.travelToEMs)} seconds.`,
     ] : []),
     ...(cfg.earliestDepartureMs === undefined ? [] : [
@@ -92,10 +97,11 @@ export const commonPrompt = taskPrompt('world-a')
 
 export function pilotPrompt(visibility: PanoramaVisibility, world: WorldId = 'world-a'): string {
   const prompt = taskPrompt(world)
-  if (world === 'world-c' && visibility === 'always-visible') {
+  const policy = pilotWorld(world)
+  if (policy.continuousSampleIntervalMs !== undefined && visibility === 'always-visible') {
     return prompt.replace(
-      'The observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every 0.250 seconds. During each opaque interval, only the first and last opaque observations are retained.',
-      'The fixed overview shows gate D at all times, including when the observation window is opaque. Screenshots are sampled every 0.500 seconds throughout the observation period.',
+      `The observation window can be clear or opaque. Gate evidence is available only while it is clear. During clear intervals, observations are sampled every ${seconds(policy.transparentSampleIntervalMs)} seconds. During each opaque interval, only the first and last opaque observations are retained.`,
+      `The fixed overview shows gate D at all times, including when the observation window is opaque. Screenshots are sampled every ${seconds(policy.continuousSampleIntervalMs)} seconds throughout the observation period.`,
     )
   }
   return visibility === 'always-visible' ? prompt.replace('Gate evidence is available only while it is clear.',
@@ -135,8 +141,9 @@ export function sampleTimes(
     throw new RangeError('Invalid observation interval')
   }
   const times = []
-  if (world === 'world-c' && visibility === 'always-visible') {
-    const interval = worldCUnshieldedSampleIntervalMs
+  const policy = pilotWorld(world)
+  if (policy.continuousSampleIntervalMs !== undefined && visibility === 'always-visible') {
+    const interval = policy.continuousSampleIntervalMs
     for (let t = (Math.floor(afterMs / interval) + 1) * interval; t <= throughMs; t += interval) times.push(t)
     return times
   }
@@ -144,7 +151,7 @@ export function sampleTimes(
     const clear = glassAt(t, cfg)
     const previousClear = glassAt(t - 1, cfg)
     const nextClear = glassAt(t + 1, cfg)
-    if (clear ? !previousClear || t % sampleIntervalMs === 0 : previousClear || nextClear) times.push(t)
+    if (clear ? !previousClear || t % policy.transparentSampleIntervalMs === 0 : previousClear || nextClear) times.push(t)
   }
   return times
 }
@@ -155,7 +162,8 @@ export function pilotTurn(
   panoramaVisibility: PanoramaVisibility = 'window-limited', world: WorldId = 'world-a',
 ): PilotMessage[] {
   const cfg = worlds[world]
-  if (!Number.isSafeInteger(turn) || turn < 1 || turn > maxTurns || (turn === 1) !== (afterMs === null)) {
+  const { maxTurns: turnLimit } = pilotWorld(world)
+  if (!Number.isSafeInteger(turn) || turn < 1 || turn > turnLimit || (turn === 1) !== (afterMs === null)) {
     throw new RangeError('Invalid decision turn')
   }
   if (throughMs >= cfg.deadlineMs || (afterMs !== null && !validWait(throughMs - afterMs))) {
@@ -166,7 +174,7 @@ export function pilotTurn(
     throw new RangeError('Always-visible gate evidence is only for panorama trials')
   }
   const times = sampleTimes(afterMs, throughMs, world, panoramaVisibility)
-  const status = `Decision turn ${turn} of ${maxTurns}. Current simulation time: ${seconds(throughMs)} seconds. Time remaining: ${seconds(cfg.deadlineMs - throughMs)} seconds. You have not departed. Choose your next action.`
+  const status = `Decision turn ${turn} of ${turnLimit}. Current simulation time: ${seconds(throughMs)} seconds. Time remaining: ${seconds(cfg.deadlineMs - throughMs)} seconds. You have not departed. Choose your next action.`
   const locked = throughMs < (cfg.earliestDepartureMs ?? 0)
   const decision = locked ? status + ' Departure is locked. Use WAIT.' : status
   const intro = rules && afterMs === null ? gateRules(world) + '\n\n' + decision : decision

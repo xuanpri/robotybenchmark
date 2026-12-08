@@ -59,6 +59,10 @@ npm run replay -- evidence/*.replay.json
 
 通过 `--world=world-c` 运行 T-Unknown、P-Unknown、E-Unknown，每组与三个相位配对。以该批次作为 `--unshielded-panorama-from` 可追加三局无遮挡全景。受遮挡组沿用每 250 ms 的透明期采样与不透明段端点，无遮挡组全程每 500 ms 采样以保留全部历史及 50 张图片上限。
 
+[World M1](configs/world-m1.json) 和 [World M2](configs/world-m2.json) 为独立的中间难度世界，各有八个可选配对相位。两世界的开门周期为 11 s、10 s，通过阈值均为 85%。M1 的任务时限为 34 s，出发后 7 s 到 D、10 s 到 E；M2 的任务时限为 31 s，出发后 6 s 到 D、9 s 到 E。两世界分别允许 13、12 次决策，最后一次决策可到 24 s、22 s。
+
+M1、M2 的两种视觉观测都以 500 ms 为周期采样。遮挡第一人称在透明时可见 D 门，不透明段保留首末帧。无遮挡全景在整个等待阶段可见 D 门。往期报告中 9 s 门周期、28 s 时限对应 World C。
+
 `SimulationClock` 只以整数毫秒推进。浏览器将绝对单调时钟映射到任务时钟，出发沿用同一时间原点。门的运动用分段线性解析函数计算，闭区间阈值是 `openRatio >= passThreshold`。在同一毫秒内，已通过 D 且恰好抵达 E 优先判成功。恰好到 D 且超时则优先判超时。先于时限发生的碰撞立即终止。
 
 ## Agent 接口与隔离

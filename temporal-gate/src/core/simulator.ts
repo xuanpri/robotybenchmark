@@ -157,7 +157,7 @@ export class Simulator {
     const { gatePhaseOffsetMs, ...knownRules } = c
     return { ...common, gate, condition: this.#condition, remainingMs: c.deadlineMs - this.timeMs,
       rules: this.#condition === 'known'
-        ? (c.worldId === 'world-b' || c.worldId === 'world-c') ? knownRules : { ...c }
+        ? c.worldId && c.worldId !== 'world-a' ? knownRules : { ...c }
         : publicRules }
   }
 
