@@ -40,7 +40,9 @@ try {
   assert(fixture.sourceHiddenOnMap)
   await writeFile(new URL('03-visible-flame.png', evidence), Buffer.from(fixture.visibleFire.split(',')[1], 'base64'))
 
-  await page.goto(preview.href)
+  const compact = new URL(preview)
+  compact.searchParams.set('layout', 'service-annex')
+  await page.goto(compact.href)
   await page.waitForFunction(() => Boolean(window.fireSmokeEscape))
   await page.screenshot({ path: fileURLToPath(new URL('01-service-annex.png', evidence)), fullPage: true })
   const observation = await page.evaluate(() => window.fireSmokeEscape.observe())
@@ -101,8 +103,58 @@ try {
     windowOpen: true, wind: { toward: 'west', strength: 1 }, openDoors: ['D2'],
   })
   await page.screenshot({ path: fileURLToPath(new URL('06-airflow-window.png', evidence)), fullPage: true })
+
+  await page.goto(preview.href)
+  await page.waitForFunction(() => Boolean(window.fireSmokeEscape))
+  assert.equal(await page.locator('#map-title').innerText(), '3D smoke overview')
+  const firstContour = await page.evaluate(() => window.fireSmokeEscape.observe())
+  assert.match(firstContour.messages[0].content, /3D cutaway/)
+  async function smokePixels(observation) {
+    return page.evaluate(async frames => {
+      const samples = []
+      for (const [i, frame] of frames.entries()) {
+        const image = new Image()
+        image.src = frame.image_url.url
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = image.width
+        canvas.height = image.height
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(image, 0, 0)
+        samples.push([...ctx.getImageData(38, i === 0 ? 40 : 70, 1, 1).data])
+      }
+      return { localView: samples[0], overview: samples[1] }
+    }, observation.messages[1].content.slice(0, 2))
+  }
+  const initialColor = await smokePixels(firstContour)
+  assert.deepEqual(initialColor.localView, initialColor.overview)
+  assert(fixture.actualHaze.slice(0, 3).some((channel, i) => Math.abs(channel - fixture.alteredHaze[i]) > 20),
+    `Changing only remote smoke should change distant haze: ${fixture.actualHaze} vs ${fixture.alteredHaze}`)
+  for (const [index, action] of fixture.expandedActions.entries()) {
+    await page.evaluate(decision => window.fireSmokeEscape.decide(JSON.stringify(decision)), {
+      action, ...(index === 3 ? { prediction: { source_room: 'R4', spread_interval: 3 } } : {}),
+    })
+    if (index === 11) {
+      const observation = await page.evaluate(() => window.fireSmokeEscape.observe())
+      const telemetry = JSON.parse(observation.messages[1].content[2].text)
+      assert.equal(telemetry.step, 12)
+      assert.equal(telemetry.current.smokePpm, 337)
+      const currentColor = await smokePixels(observation)
+      assert.deepEqual(currentColor.localView, [233, 141, 85, 255])
+      assert.deepEqual(currentColor.localView, currentColor.overview)
+      assert.notDeepEqual(currentColor.localView, initialColor.localView)
+      assert.notEqual(observation.messages[1].content[1].image_url.url, firstContour.messages[1].content[1].image_url.url)
+      await page.screenshot({ path: fileURLToPath(new URL('07-expanded-dual-view.png', evidence)), fullPage: true })
+      const names = ['08-model-first-person.png', '09-model-smoke-overview.png']
+      for (const [i, name] of names.entries()) {
+        const asset = observation.messages[1].content[i].image_url.url
+        await writeFile(new URL(name, evidence), Buffer.from(asset.split(',')[1], 'base64'))
+      }
+    }
+  }
+  assert.equal(await page.evaluate(() => window.fireSmokeEscape.metrics().escape_success), true)
   assert.deepEqual(errors, [])
-  console.log('Headless WebGL passed: fire occlusion, 2-image observations, map ablation, probe, smoke failure, and escape.')
+  console.log('Headless WebGL passed: fire occlusion, synchronized smoke colors, map ablation, probe, smoke failure, and escape.')
 } finally {
   await browser.close()
 }

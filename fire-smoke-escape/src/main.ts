@@ -1,9 +1,11 @@
 import './style.css'
 import { drawFloorplan } from './floorplan'
 import { templates } from './layout'
+import { createSmokeOverview } from './overview'
 import { agentRequest, disclosedRule, episodeMetrics, parseDecision, telemetry, type Prediction } from './protocol'
-import { createCanonical, createScenario, createVentilated } from './scenario'
+import { createCanonical, createExpanded, createScenario, createVentilated } from './scenario'
 import { createEscapeScene } from './scene'
+import { sampleSmokeField } from './smoke-contours'
 import { burningAt, initialState, step, type Action, type Mode } from './simulator'
 import { ventilationAt } from './ventilation'
 
@@ -11,6 +13,7 @@ const query = new URLSearchParams(location.search)
 const get = <E extends HTMLElement>(id: string) => document.getElementById(id) as E
 const view = get('view')
 const map = get<HTMLCanvasElement>('map')
+const overviewMount = get('overview')
 const layoutSelect = get<HTMLSelectElement>('layout')
 const mode = get<HTMLSelectElement>('mode')
 const show = get<HTMLInputElement>('show-agent')
@@ -18,16 +21,19 @@ const rules = get('rules')
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-action]')]
 const modeValue = () => mode.value as Mode
 
+layoutSelect.add(new Option('Concourse & Service Galleries', 'concourse'))
 for (const [i, template] of templates.entries()) layoutSelect.add(new Option(template.name, String(i)))
 layoutSelect.add(new Option('Switchgear Wing · Airflow', 'airflow'))
 const seed = query.get('seed')
 if (seed !== null) layoutSelect.add(new Option(`Seed ${seed}`, 'seed', true, true))
 if (query.get('layout') === 'airflow') layoutSelect.value = 'airflow'
+if (query.get('layout') === 'service-annex') layoutSelect.value = '0'
 mode.value = query.get('mode') === 'oracle' ? 'oracle' : 'induced'
 show.checked = query.get('showAgentOnMap') !== 'false'
 
 function makeWorld() {
   const options = { mode: modeValue(), showAgentOnMap: show.checked }
+  if (layoutSelect.value === 'concourse') return createExpanded(options)
   if (layoutSelect.value === 'airflow') return createVentilated(options)
   return layoutSelect.value === 'seed'
     ? createScenario(Number(seed), options)
@@ -37,15 +43,21 @@ function makeWorld() {
 let world = makeWorld()
 let state = initialState(world)
 let scene = createEscapeScene(world.layout, view, world.ventilation)
+let overview = world.layout.zones ? createSmokeOverview(world.layout, overviewMount) : undefined
+let smokeField: ReturnType<typeof sampleSmokeField> | undefined
 let prediction: Prediction | undefined
 const airflow = () => world.ventilation ? ventilationAt(world.ventilation, state.step) : undefined
 const frame = () => ({
   ...state, ppm: state.smokePpm, burning: burningAt(world, state.step), escaped: state.outcome === 'escaped',
-  airflow: airflow(),
+  airflow: airflow(), smokeField,
 })
 
 function refresh() {
   get('location').textContent = world.layout.name
+  get('map-title').textContent = overview ? '3D smoke overview' : 'Floorplan'
+  map.hidden = Boolean(overview)
+  overviewMount.hidden = !overview
+  get('console').classList.toggle('expanded', Boolean(overview))
   get('heading').textContent = ['NORTH', 'EAST', 'SOUTH', 'WEST'][state.heading]
   get('step').textContent = 'STEP ' + String(state.step).padStart(2, '0')
   get('ppm').textContent = state.smokePpm.toFixed(Number.isInteger(state.smokePpm) ? 0 : 1)
@@ -68,9 +80,11 @@ function refresh() {
     get('airflow-wind').textContent = air.wind ? `Toward ${air.wind.toward} · ${air.wind.strength}` : 'Still air'
     get('airflow-doors').textContent = air.openDoors.join(', ') || 'None'
   }
+  smokeField = overview ? sampleSmokeField(world, state.step) : undefined
   scene.paint(frame())
-  drawFloorplan(map, world.layout, show.checked ? state : undefined, world.ventilation && air
-    ? { ...air, window: world.ventilation.window } : undefined)
+  if (overview) overview.paint(world, state, air?.openDoors, smokeField)
+  else drawFloorplan(map, world.layout, show.checked ? state : undefined, world.ventilation && air
+      ? { ...air, window: world.ventilation.window } : undefined)
 }
 
 function reset(changeScene = false) {
@@ -79,7 +93,9 @@ function reset(changeScene = false) {
   prediction = undefined
   if (changeScene) {
     scene.dispose()
+    overview?.dispose()
     scene = createEscapeScene(world.layout, view, world.ventilation)
+    overview = world.layout.zones ? createSmokeOverview(world.layout, overviewMount) : undefined
   }
   refresh()
 }
@@ -115,10 +131,10 @@ show.onchange = () => {
 const interfaceApi = {
   observe() {
     scene.paint(frame())
-    return agentRequest(world, state, {
-      firstPerson: scene.canvas.toDataURL('image/png'),
-      floorplan: map.toDataURL('image/png'),
-    })
+    const firstPerson = scene.canvas.toDataURL('image/png')
+    return agentRequest(world, state, overview
+      ? { firstPerson, smokeOverview: overview.canvas.toDataURL('image/png') }
+      : { firstPerson, floorplan: map.toDataURL('image/png') })
   },
   decide(raw: string) {
     if (state.outcome !== 'running') throw new Error('The episode already ended')

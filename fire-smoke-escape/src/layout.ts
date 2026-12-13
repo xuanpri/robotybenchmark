@@ -11,6 +11,7 @@ export type Layout = {
   grid: readonly (readonly Tile[])[]
   rooms: readonly Room[]
   doors: readonly Door[]
+  zones?: readonly { name: string; position: Point }[]
   exits: Record<ExitId, Point>
   spawn: Point
   heading: Heading

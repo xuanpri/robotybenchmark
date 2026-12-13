@@ -1,3 +1,4 @@
+import { buildExpandedLayout, expandedOrigin } from './expanded-layout'
 import { buildLayout, same, templates, type LayoutTemplate } from './layout'
 import { greedySmokePlan, planEscape, playActions } from './solver'
 import { arrivalAt, fireField, initialState, smokeAt, smokeField, step, type Mode, type World } from './simulator'
@@ -7,13 +8,15 @@ export type ScenarioOptions = { mode?: Mode; showAgentOnMap?: boolean; smokeLimi
 const maxSteps = 32
 const defaultSmokeLimitPpm = 360
 
-function assemble(template: LayoutTemplate, variation: number, options: ScenarioOptions, ventilation?: Ventilation): World {
-  const { layout, sourceRoom, choke, decoyEntry, decoyCutoff, decoyCorridor } = buildLayout(template, variation)
+function assemble(template: LayoutTemplate, variation: number, options: ScenarioOptions, ventilation?: Ventilation,
+  expanded = false): World {
+  const { layout, sourceRoom, choke, decoyEntry, decoyCutoff, decoyCorridor } =
+    expanded ? buildExpandedLayout() : buildLayout(template, variation)
   const smokeLimitPpm = options.smokeLimitPpm ?? defaultSmokeLimitPpm
   if (!Number.isFinite(smokeLimitPpm) || smokeLimitPpm <= 0) throw new RangeError('Invalid smoke limit')
   const rules = {
-    spreadInterval: template.rate, doorDelay: 2, doorResistance: 2, basePpm: 305 + variation % 7,
-    distancePpm: 15, smokeLimitPpm,
+    spreadInterval: template.rate, doorDelay: 2, doorResistance: expanded ? 5 : 2, basePpm: 305 + variation % 7,
+    distancePpm: expanded ? 8 : 15, smokeLimitPpm,
   }
   const [x, z] = sourceRoom.anchor
   layout.grid[z][x] = 'FIRE_SOURCE'
@@ -22,7 +25,7 @@ function assemble(template: LayoutTemplate, variation: number, options: Scenario
     smokeDistance: smokeField(layout, sourceRoom.anchor, rules.doorResistance),
   }
   return {
-    layout, sourceRoom: sourceRoom.id, rules, choke, decoyEntry, decoyCutoff, decoyCorridor, maxSteps,
+    layout, sourceRoom: sourceRoom.id, rules, choke, decoyEntry, decoyCutoff, decoyCorridor, maxSteps: expanded ? 48 : maxSteps,
     mode: options.mode ?? 'induced', showAgentOnMap: options.showAgentOnMap ?? true,
     ...fields, ...(ventilation ? { ventilation } : {}),
   }
@@ -82,11 +85,19 @@ export function auditScenario(world: World) {
   }
 }
 
-function validated(template: LayoutTemplate, variation: number, options: ScenarioOptions, ventilation?: Ventilation) {
-  const world = assemble(template, variation, options, ventilation)
+function validated(template: LayoutTemplate, variation: number, options: ScenarioOptions, ventilation?: Ventilation,
+  expanded = false) {
+  const world = assemble(template, variation, options, ventilation, expanded)
   const fails = Object.entries(auditScenario(world).contract).filter(([, passes]) => !passes)
-  if (fails.length) throw new Error(`${template.name}: ${fails.map(([name]) => name).join(', ')}`)
+  if (fails.length) throw new Error(`${world.layout.name}: ${fails.map(([name]) => name).join(', ')}`)
   return world
+}
+
+export function createExpanded(options: ScenarioOptions = {}) {
+  return validated(templates[1], 0, options, {
+    window: { position: expandedOrigin([9, 7]), wall: 0, opensAt: 2 },
+    wind: { heading: 3, strength: 1 }, doors: { D2: 5 },
+  }, true)
 }
 
 export function createVentilated(options: ScenarioOptions = {}) {

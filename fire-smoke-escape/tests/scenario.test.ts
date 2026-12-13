@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { key, offset, same, templates, tileAt, type Layout } from '../src/layout'
 import { agentRequest, episodeMetrics, parseDecision, runEpisode, telemetry } from '../src/protocol'
-import { auditScenario, createCanonical, createScenario, createVentilated } from '../src/scenario'
+import { auditScenario, createCanonical, createExpanded, createScenario, createVentilated } from '../src/scenario'
 import { planEscape, playActions } from '../src/solver'
+import { contourSegments, fieldDetail, sampleSmokeField } from '../src/smoke-contours'
 import { arrivalAt, burningAt, initialState, smokeAt, step } from '../src/simulator'
 import { ventilatedFields } from '../src/ventilation'
 
@@ -71,6 +72,26 @@ describe('fire and smoke', () => {
 })
 
 describe('egress calibration', () => {
+  it('calibrates the expanded concourse and keeps the 3D smoke field continuous through passages', () => {
+    const world = createExpanded()
+    const audit = auditScenario(world)
+    expect(Object.values(audit.contract).every(Boolean)).toBe(true)
+    expect(audit.oracle.arrival).toBe(40)
+    expect(audit.oraclePeakSmokePpm).toBe(339)
+    expect(world.layout.zones).toHaveLength(5)
+    const field = sampleSmokeField(world, 11)
+    const [x, z] = world.layout.spawn
+    const first = field.get(key([x, z]))!
+    const next = field.get(key([x + 1, z]))!
+    const middle = fieldDetail / 2
+    const row = middle * (fieldDetail + 1)
+    expect(field.size).toBeGreaterThan(300)
+    expect(field.has(key([0, 0]))).toBe(false)
+    expect(first[row + middle]).toBe(smokeAt(world, world.layout.spawn, 11))
+    expect(first[row + fieldDetail]).toBe(next[row])
+    expect(contourSegments(world.layout, field, [360])[0].length).toBeGreaterThan(0)
+  })
+
   it('validates each canonical template and ten reproducible random seeds', () => {
     const seeds = [31, 167, 225, 388, 503, 610, 744, 857, 923, 1024]
     const variants = [...templates.keys()].map(index => createCanonical(index)).concat(seeds.map(seed => createScenario(seed)))

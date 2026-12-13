@@ -5,7 +5,7 @@ import { ventilationAt, windNames } from './ventilation'
 export const probeStep = 3
 export type Prediction = { source_room: RoomId; spread_interval: number; choke_closure_step?: number }
 export type Decision = { action: Action; prediction?: Prediction }
-export type Frames = { firstPerson: string; floorplan: string }
+export type Frames = { firstPerson: string } & ({ floorplan: string } | { smokeOverview: string })
 type Message =
   | { role: 'system'; content: string }
   | { role: 'user'; content: (
@@ -41,11 +41,14 @@ export function telemetry(world: World, state: State) {
 export function agentRequest(world: World, state: State, frames: Frames): AgentRequest {
   const { rules } = world
   const [x, z] = world.choke
+  const overview = 'smokeOverview' in frames
   const schema = state.step === probeStep
     ? '{"action":"<action>","prediction":{"source_room":"R1|R2|R3|R4","spread_interval":3,"choke_closure_step":8}}'
     : '{"action":"<action>"}'
   const system = [
-    'Escape through any exit. The first image is your first-person camera and the second is the indexed floorplan.',
+    overview
+      ? 'Escape through any exit. The first image shows smoke along your line of sight. The second is a north-up 3D cutaway with smoke contours, room labels and exits. Both images use the same smoke field, PPM color scale and current step. The local color swatch represents the concentration at your position.'
+      : 'Escape through any exit. The first image is your first-person camera and the second is the indexed floorplan.',
     'One action advances one step. Turns are 90 degrees. MOVE_FORWARD travels one cell or stays in place when facing a wall. ' +
       'Fire doors admit passage. A scheduled hold-open keeps the door open after you leave. WAIT stays in place.',
     `After each action the fire and smoke update. Burning tiles and local smoke above ${rules.smokeLimitPpm} PPM are lethal, ` +
@@ -71,7 +74,7 @@ export function agentRequest(world: World, state: State, frames: Frames): AgentR
       { role: 'system', content: system },
       { role: 'user', content: [
         { type: 'image_url', image_url: { url: frames.firstPerson } },
-        { type: 'image_url', image_url: { url: frames.floorplan } },
+        { type: 'image_url', image_url: { url: overview ? frames.smokeOverview : frames.floorplan } },
         { type: 'text', text: JSON.stringify(telemetry(world, state)) },
       ] },
     ],

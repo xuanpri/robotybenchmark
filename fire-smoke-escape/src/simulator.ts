@@ -131,7 +131,7 @@ export function step(world: World, state: State, action: Action): State {
     else if (time === world.maxSteps) outcome = 'timeout'
   }
   const enteredDecoy = state.enteredDecoy || same(pose.position, world.decoyEntry)
-  const cutOff = enteredDecoy && arrivalAt(world, world.decoyCutoff) <= time &&
+  const cutOff = enteredDecoy && hazardAt(world, world.decoyCutoff, time) !== null &&
     world.decoyCorridor.some(point => same(point, pose.position))
   return {
     ...reading, history: [...state.history.slice(-3), reading], outcome,

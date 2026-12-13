@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { directions, key, neighbors, offset, same, tileAt, type Heading, type Layout, type Point } from './layout'
+import { drawLocalSmoke, smokeRgb } from './smoke-palette'
+import { createSmokeVolume } from './smoke-volume'
 import type { Ventilation, ventilationAt } from './ventilation'
 
 const cell = 2.3
@@ -18,12 +20,15 @@ const lamp = new T.MeshBasicMaterial({ color: 0xe7eadc })
 const led = new T.MeshBasicMaterial({ color: 0xee623c })
 const floors = [0x454c46, 0x4a514b, 0x515750, 0x414a44].map(color =>
   new T.MeshStandardMaterial({ color, metalness: .12, roughness: .82 }))
+const sharedMaterials = new Set<T.Material>([concrete, ceramic, green, steel, black, fireDoor,
+  rubber, orange, strip, lamp, led, ...floors])
 
 type Vector = [number, number, number]
 export type SceneFrame = {
   position: Point; heading: Heading; ppm: number; step: number; burning: readonly Point[]
   escaped?: boolean
   airflow?: ReturnType<typeof ventilationAt>
+  smokeField?: ReadonlyMap<string, Float32Array>
 }
 
 function box(parent: T.Object3D, material: T.Material, size: Vector, position: Vector) {
@@ -202,16 +207,24 @@ function createFireMaterial() {
 }
 
 export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilation?: Ventilation) {
+  const colorMatched = layout.zones !== undefined
   const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
   renderer.setSize(1088, 694, false)
   renderer.setClearColor(0x242a27)
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.22
-  parent?.append(renderer.domElement)
+  const canvas = colorMatched ? document.createElement('canvas') : renderer.domElement
+  if (colorMatched) {
+    canvas.width = renderer.domElement.width
+    canvas.height = renderer.domElement.height
+  }
+  const image = colorMatched ? canvas.getContext('2d')! : undefined
+  parent?.append(canvas)
   const scene = new T.Scene()
   const fog = new T.FogExp2(0x666b62, .032)
-  scene.fog = fog
+  const volume = colorMatched ? createSmokeVolume(layout, cell) : undefined
+  if (!volume) scene.fog = fog
   scene.add(new T.HemisphereLight(0xe4eae6, 0x77716a, 2.0))
   const sunlight = new T.DirectionalLight(0xffecce, 1.07)
   sunlight.position.set(12, 18, -7)
@@ -243,7 +256,9 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
         continue
       }
       scene.add(root)
-      box(root, floors[(x * 11 + z * 7) % floors.length], [cell - .015, .08, cell - .015], [0, -.045, 0])
+      const floor = layout.zones ? floors[1] : floors[(x * 11 + z * 7) % floors.length]
+      const surface = layout.zones ? cell : cell - .015
+      box(root, floor, [surface, .08, surface], [0, -.045, 0])
       box(root, wall, [cell, .12, cell], [0, ceiling + .06, 0])
       const room = layout.rooms.find(entry => same(entry.anchor, point))
       directions.forEach((dir, index) => {
@@ -297,13 +312,14 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
   aerosolCanvas.width = aerosolCanvas.height = 64
   const dust = aerosolCanvas.getContext('2d')!
   const halo = dust.createRadialGradient(32, 32, 0, 32, 32, 32)
-  halo.addColorStop(0, 'rgba(224,221,199,0.55)')
-  halo.addColorStop(.28, 'rgba(216,219,206,0.16)')
-  halo.addColorStop(1, 'rgba(202,209,194,0)')
+  halo.addColorStop(0, colorMatched ? 'rgba(255,255,255,0.55)' : 'rgba(224,221,199,0.55)')
+  halo.addColorStop(.28, colorMatched ? 'rgba(255,255,255,0.16)' : 'rgba(216,219,206,0.16)')
+  halo.addColorStop(1, colorMatched ? 'rgba(255,255,255,0)' : 'rgba(202,209,194,0)')
   dust.fillStyle = halo
   dust.fillRect(0, 0, 64, 64)
   const aerosol = new T.SpriteMaterial({
     map: new T.CanvasTexture(aerosolCanvas), transparent: true, depthWrite: false, opacity: 0,
+    toneMapped: !colorMatched,
   })
   const particles = Array.from({ length: 20 }, (_, i) => {
     const sprite = new T.Sprite(aerosol)
@@ -313,6 +329,20 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
     return sprite
   })
 
+  if (volume) {
+    const converted = new Map<T.Material, T.Material>()
+    scene.traverse(object => {
+      if (!(object instanceof T.Mesh) || !(object.material instanceof T.Material)) return
+      const original = object.material
+      let shaded = converted.get(original)
+      if (!shaded) {
+        shaded = volume.material(sharedMaterials.has(original) ? original.clone() : original)
+        converted.set(original, shaded)
+      }
+      object.material = shaded
+    })
+  }
+
   function paint(frame: SceneFrame, time = frame.step * .37) {
     const [x, z] = frame.position
     const [dx, dz] = directions[frame.heading]
@@ -320,6 +350,11 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
     camera.position.set(x * cell - dx * setback, 1.62, z * cell - dz * setback)
     camera.lookAt(x * cell + dx * 5, 1.57, z * cell + dz * 5)
     camera.updateMatrixWorld()
+    if (colorMatched) {
+      const [r, g, b] = smokeRgb(frame.ppm)
+      aerosol.color.setRGB(r / 255, g / 255, b / 255, T.SRGBColorSpace)
+    }
+    if (frame.smokeField) volume?.paint(frame.smokeField)
     fog.density = .009 + Math.min(frame.ppm, 500) * .0002
     aerosol.opacity = Math.min(.68, frame.ppm / 350)
     particles.forEach((particle, i) => {
@@ -357,17 +392,19 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
       unobstructed.push(point)
     }
     renderer.render(scene, camera)
+    if (image) {
+      image.drawImage(renderer.domElement, 0, 0)
+      drawLocalSmoke(image, 22, 24, frame.ppm)
+    }
     return unobstructed
   }
   function dispose() {
-    const shared = new Set<T.Material>([concrete, ceramic, green, steel, black, fireDoor,
-      rubber, orange, strip, lamp, led, ...floors])
     const materials = new Set<T.Material>([fireMaterial, aerosol, wall])
     const geometries = new Set<T.BufferGeometry>([fireGeometry])
     scene.traverse(object => {
       if (object instanceof T.Mesh) {
         if (object.geometry !== cube) geometries.add(object.geometry)
-        if (!shared.has(object.material)) materials.add(object.material)
+        if (!sharedMaterials.has(object.material)) materials.add(object.material)
       }
     })
     for (const geometry of geometries) geometry.dispose()
@@ -375,9 +412,10 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
       if ('map' in material && material.map instanceof T.Texture) material.map.dispose()
       material.dispose()
     }
+    volume?.dispose()
     renderer.dispose()
     renderer.forceContextLoss()
-    renderer.domElement.remove()
+    canvas.remove()
   }
-  return { paint, dispose, canvas: renderer.domElement }
+  return { paint, dispose, canvas }
 }

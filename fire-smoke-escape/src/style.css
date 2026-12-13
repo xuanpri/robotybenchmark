@@ -19,6 +19,7 @@ button:hover, select:hover { background: #33413a; }
 button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #e3b77c; outline-offset: 2px; }
 .board { display: grid; grid-template-columns: minmax(0, 1.93fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.expanded .board { grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); }
 .side { display: grid; gap: 14px; }
 .panel { overflow: hidden; border: 1px solid #394540; border-radius: 8px; background: #1b2522; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 0 13px; border-bottom: 1px solid #394540; }
@@ -26,7 +27,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .map-toggle { display: flex; align-items: center; gap: 4px; }
 input { accent-color: #84bfaa; }
 .view { position: relative; aspect-ratio: 1088 / 694; background: #292e28; }
-.view canvas, #map { display: block; width: 100%; height: auto; }
+.view canvas, #map, #overview canvas { display: block; width: 100%; height: auto; }
+#map[hidden] { display: none; }
 .reticle { position: absolute; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 13px; height: 13px; pointer-events: none; opacity: .7; background: linear-gradient(#faf4d5,#faf4d5) center/1px 13px no-repeat, linear-gradient(#faf4d5,#faf4d5) center/13px 1px no-repeat; }
 .view-tag { position: absolute; z-index: 1; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; padding: 7px 9px; border: 1px solid #90968a55; border-radius: 3px; background: #15201bdf; color: #e1e9df; font: 700 10px ui-monospace, monospace; letter-spacing: .10em; }
 .signal { width: 6px; height: 6px; border-radius: 50%; background: #e8ae66; }
@@ -50,7 +52,7 @@ output.over-limit { color: #ff8a79; }
 }
 @media (max-width: 690px) {
   .masthead { align-items: start; flex-direction: column; }
-  .board { grid-template-columns: 1fr; }
+  .board, .expanded .board { grid-template-columns: 1fr; }
   .actionbar button { padding-inline: 5px; font-size: 11px; }
   kbd { margin-right: 2px; }
 }
