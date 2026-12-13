@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#121818">
+    <title>Fire Escape with Smoke Signal &amp; Floorplan</title>
+  </head>
+  <body>
+    <main class="console">
+      <header class="masthead">
+        <div>
+          <span class="location" id="location">Service Annex</span>
+          <h1>Fire Escape</h1>
+        </div>
+        <div class="controls">
+          <label>Layout <select id="layout"></select></label>
+          <label>Mode <select id="mode"><option value="induced">Induced</option><option value="oracle">Oracle information</option></select></label>
+          <button id="reset" type="button">Reset</button>
+        </div>
+      </header>
+      <div class="board">
+        <section class="panel camera-panel">
+          <header class="panel-head"><h2>First-person view</h2><span id="heading">EAST</span></header>
+          <div id="view" class="view">
+            <div class="reticle" aria-hidden="true"></div>
+            <div class="view-tag"><span class="signal"></span><span id="status" role="status">EPISODE ACTIVE</span></div>
+          </div>
+          <div class="actionbar" aria-label="Movement controls">
+            <button data-action="TURN_LEFT" type="button"><kbd>←</kbd> Turn left</button>
+            <button data-action="MOVE_FORWARD" type="button"><kbd>↑</kbd> Forward</button>
+            <button data-action="TURN_RIGHT" type="button"><kbd>→</kbd> Turn right</button>
+            <button data-action="WAIT" type="button"><kbd>Space</kbd> Wait</button>
+          </div>
+        </section>
+        <aside class="side">
+          <section class="panel map-panel">
+            <header class="panel-head"><h2>Floorplan</h2><label class="map-toggle"><input type="checkbox" id="show-agent" checked> Show position</label></header>
+            <canvas id="map" aria-label="Floorplan showing rooms, fire doors and exits"></canvas>
+          </section>
+          <section class="panel telemetry">
+            <header class="panel-head"><h2>Smoke sensor</h2><span id="step">STEP 00</span></header>
+            <div class="readings">
+              <div>
+                <output id="ppm"></output> <span class="unit">PPM</span>
+                <small id="smoke-limit" class="limit"></small>
+              </div>
+              <span id="history"></span>
+            </div>
+          </section>
+          <section class="panel" id="airflow-panel" hidden>
+            <header class="panel-head"><h2>Ventilation</h2></header>
+            <dl class="airflow-readings">
+              <div><dt>Window W1</dt><dd id="airflow-window"></dd></div>
+              <div><dt>Airflow</dt><dd id="airflow-wind"></dd></div>
+              <div><dt>Doors held open</dt><dd id="airflow-doors"></dd></div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+      <p id="rules" class="rules" hidden></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

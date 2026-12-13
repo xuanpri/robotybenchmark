@@ -1,0 +1,182 @@
+import { describe, expect, it } from 'vitest'
+import { key, offset, same, templates, tileAt, type Layout } from '../src/layout'
+import { agentRequest, episodeMetrics, parseDecision, runEpisode, telemetry } from '../src/protocol'
+import { auditScenario, createCanonical, createScenario, createVentilated } from '../src/scenario'
+import { planEscape, playActions } from '../src/solver'
+import { arrivalAt, burningAt, initialState, smokeAt, step } from '../src/simulator'
+import { ventilatedFields } from '../src/ventilation'
+
+const frames = { firstPerson: 'data:image/png;base64,QQ==', floorplan: 'data:image/png;base64,Qg==' }
+
+describe('fire and smoke', () => {
+  it('ignites the source alone, honors walls and adds the door delay before propagation', () => {
+    const world = createCanonical()
+    const source = world.layout.rooms.find(room => room.id === world.sourceRoom)!.anchor
+    const first = offset(source, [-1, 0])
+    const second = offset(source, [-2, 0])
+    const wall = offset(source, [0, -1])
+    expect(burningAt(world, 0)).toEqual([source])
+    expect(tileAt(world.layout, first)).toBe('DOOR')
+    expect(arrivalAt(world, first)).toBe(4)
+    expect(arrivalAt(world, second)).toBe(6)
+    expect(burningAt(world, 3)).not.toContainEqual(first)
+    expect(burningAt(world, 4)).toContainEqual(first)
+    expect(burningAt(world, 5)).not.toContainEqual(second)
+    expect(tileAt(world.layout, wall)).toBe('WALL')
+    expect(arrivalAt(world, wall)).toBe(Infinity)
+    expect(burningAt(world, 100)).not.toContainEqual(wall)
+    expect(world.smokeDistance.get(key(first))).toBe(3)
+  })
+
+  it('increases with time where above zero, falls over distance, and is identifiable after three moves', () => {
+    for (const index of templates.keys()) {
+      const world = createCanonical(index)
+      const origin = world.layout.rooms.find(room => room.id === world.sourceRoom)!.anchor
+      const samples = [0, 1, 2, 3].map(time => smokeAt(world, world.layout.spawn, time))
+      for (let i = 1; i < samples.length; i++) expect(samples[i]).toBeGreaterThan(samples[i - 1])
+      expect(smokeAt(world, origin, 0)).toBeGreaterThan(smokeAt(world, world.choke, 0))
+      expect(smokeAt(world, world.choke, 0)).toBeGreaterThan(smokeAt(world, world.layout.spawn, 0))
+      expect(auditScenario(world).fits).toMatchObject([{ room: world.sourceRoom, rate: world.rules.spreadInterval }])
+    }
+  })
+
+  it('fails in a smoke-filled cell before it catches fire, including when a turn consumes the last safe step', () => {
+    const world = createCanonical()
+    const { oracle } = auditScenario(world)
+    const corner = playActions(world, oracle.actions.slice(0, 9))
+    const waiting = step(world, corner, 'WAIT')
+    const failed = step(world, waiting, 'TURN_LEFT')
+    expect(waiting).toMatchObject({ position: [7, 10], step: 10, smokePpm: 350, outcome: 'running' })
+    expect(failed).toMatchObject({ position: [7, 10], step: 11, smokePpm: 365, outcome: 'smoke_over_limit' })
+    expect(arrivalAt(world, failed.position)).toBe(12)
+    expect(episodeMetrics(world, failed).failure_reason).toBe('smoke_over_limit')
+    expect(planEscape(world, true, undefined, failed)).toBeUndefined()
+  })
+
+  it('accepts the exact smoke limit and rejects an over-limit exit arrival', () => {
+    const world = createCanonical()
+    const spawn = world.layout.spawn
+    const next = offset(spawn, [1, 0])
+    const grid = world.layout.grid.map(row => [...row])
+    const [oldExitX, oldExitZ] = world.layout.exits.EXIT_A
+    grid[oldExitZ][oldExitX] = 'FLOOR'
+    grid[next[1]][next[0]] = 'EXIT_A'
+    const layout: Layout = { ...world.layout, grid, exits: { ...world.layout.exits, EXIT_A: next } }
+    const exact = { ...world, layout, rules: { ...world.rules, smokeLimitPpm: 215 } }
+    const beyond = { ...exact, rules: { ...exact.rules, smokeLimitPpm: 214 } }
+    expect(step(exact, initialState(exact), 'MOVE_FORWARD').outcome).toBe('escaped')
+    expect(step(beyond, initialState(beyond), 'MOVE_FORWARD').outcome).toBe('smoke_over_limit')
+    expect(planEscape(beyond, true, ['EXIT_A'])).toBeUndefined()
+  })
+})
+
+describe('egress calibration', () => {
+  it('validates each canonical template and ten reproducible random seeds', () => {
+    const seeds = [31, 167, 225, 388, 503, 610, 744, 857, 923, 1024]
+    const variants = [...templates.keys()].map(index => createCanonical(index)).concat(seeds.map(seed => createScenario(seed)))
+    const rates = new Set<number>()
+    const sourceRooms = new Set<string>()
+    for (const world of variants) {
+      const audit = auditScenario(world)
+      expect(Object.values(audit.contract).every(Boolean)).toBe(true)
+      expect(audit.oraclePeakSmokePpm).toBeLessThanOrEqual(world.rules.smokeLimitPpm)
+      expect(audit.chokeSlack).toBeGreaterThanOrEqual(2)
+      expect(audit.chokeSlack).toBeLessThanOrEqual(5)
+      expect(episodeMetrics(world, audit.greedyState)).toMatchObject({
+        escape_success: false, decoy_trap_triggered: true,
+      })
+      expect(same(audit.oracleState.position, world.layout.exits.EXIT_B)).toBe(true)
+      rates.add(world.rules.spreadInterval)
+      sourceRooms.add(world.sourceRoom)
+    }
+    expect(rates).toEqual(new Set([2, 3, 4]))
+    expect(sourceRooms.size).toBeGreaterThan(1)
+    expect(createScenario(167)).toEqual(createScenario(167))
+  })
+
+  it('classifies a lethal arrival, a cut-off route and a timeout', () => {
+    const world = createCanonical()
+    const audit = auditScenario(world)
+    expect(audit.shortestState.outcome).toBe('burned')
+    expect(audit.greedyState.outcome).toBe('trapped_all_exits_blocked')
+    const shortRun = { ...world, maxSteps: 1 }
+    expect(step(shortRun, initialState(shortRun), 'WAIT').outcome).toBe('timeout')
+    expect(step(world, audit.oracleState, 'WAIT')).toBe(audit.oracleState)
+  })
+})
+
+describe('ventilation', () => {
+  it('changes smoke in opposite directions when W1 opens and accelerates ignition at an open fire door', () => {
+    const world = createVentilated()
+    const base = createCanonical(1)
+    const air = world.ventilation!
+    const source = world.layout.rooms.find(room => room.id === world.sourceRoom)!.anchor
+    const west = world.layout.rooms.find(room => room.id === 'R1')!.anchor
+    const east = world.layout.rooms.find(room => room.id === 'R3')!.anchor
+    const d2 = world.layout.doors.find(door => door.id === 'D2')!.position
+    const closedD2 = { ...world, ...ventilatedFields(world.layout, source, world.rules, { ...air, doors: {} }) }
+    const strongerWind = { ...world, ...ventilatedFields(world.layout, source, world.rules,
+      { ...air, wind: { ...air.wind, strength: 2 } }) }
+    expect(smokeAt(world, west, 1)).toBe(smokeAt(base, west, 1))
+    expect(smokeAt(world, west, 2)).toBeGreaterThan(smokeAt(base, west, 2))
+    expect(smokeAt(world, east, 2)).toBeLessThan(smokeAt(world, east, 1))
+    expect(arrivalAt(world, d2)).toBe(arrivalAt(closedD2, d2) - 2)
+    expect(smokeAt(world, d2, 5)).toBeGreaterThan(smokeAt(closedD2, d2, 5))
+    expect(arrivalAt(strongerWind, world.choke)).toBeLessThan(arrivalAt(world, world.choke))
+  })
+
+  it('makes a formerly safe delayed route lethal and preserves a successful time-expanded route', () => {
+    const world = createVentilated()
+    const base = createCanonical(1)
+    const audit = auditScenario(world)
+    const delayed = ['WAIT', 'WAIT', 'WAIT', ...auditScenario(base).oracle.actions] as const
+    expect(arrivalAt(base, base.choke)).toBe(11)
+    expect(arrivalAt(world, world.choke)).toBe(9)
+    expect(playActions(base, delayed).outcome).toBe('escaped')
+    expect(playActions(world, delayed).outcome).toBe('burned')
+    expect(audit.oracleState.outcome).toBe('escaped')
+    expect(audit.oracle.arrival).toBe(21)
+    expect(audit.oraclePeakSmokePpm).toBe(315)
+    expect(Object.values(audit.contract).every(Boolean)).toBe(true)
+    expect(agentRequest(world, initialState(world), frames).messages[0].content).toContain('Window W1 opens at step 2')
+  })
+})
+
+describe('multimodal interface', () => {
+  it('only discloses the dynamics parameters in oracle mode and honors map ablation', () => {
+    const hidden = createCanonical(0, { showAgentOnMap: false })
+    const state = initialState(hidden)
+    const induced = agentRequest(hidden, state, frames)
+    const oracle = agentRequest({ ...hidden, mode: 'oracle' }, state, frames)
+    expect(JSON.stringify(induced)).not.toContain(`Fire started in ${hidden.sourceRoom}`)
+    expect(JSON.stringify(oracle)).toContain(`Fire started in ${hidden.sourceRoom}`)
+    expect(induced.messages[1].content).toMatchObject([
+      { type: 'image_url' }, { type: 'image_url' }, { type: 'text' },
+    ])
+    expect(telemetry(hidden, state).current).not.toHaveProperty('position')
+    expect(telemetry(hidden, state).smokeLimitPpm).toBe(360)
+    expect(telemetry({ ...hidden, showAgentOnMap: true }, state).current).toHaveProperty('position')
+  })
+
+  it('requires the prediction at step three and logs a complete episode', async () => {
+    const world = createCanonical()
+    const { oracle } = auditScenario(world)
+    let turn = 0
+    const prediction = {
+      source_room: world.sourceRoom, spread_interval: world.rules.spreadInterval + 1,
+      choke_closure_step: arrivalAt(world, world.choke) - 2,
+    }
+    expect(() => parseDecision('{"action":"WAIT"}', { ...initialState(world), step: 3 })).toThrow()
+    const log = await runEpisode(world, () => frames, () => {
+      const index = turn++
+      return JSON.stringify({ action: oracle.actions[index], ...(index === 3 ? { prediction } : {}) })
+    })
+    expect(log.steps).toHaveLength(oracle.arrival)
+    expect(log.steps[3].decision.prediction).toEqual(prediction)
+    expect(log.steps[4].before.recentReadings).toHaveLength(3)
+    expect(log.metrics).toEqual({
+      escape_success: true, failure_reason: 'none', decoy_trap_triggered: false,
+      source_localization_acc: true, rate_induction_error: 1, choke_closure_error: 2,
+    })
+  })
+})
