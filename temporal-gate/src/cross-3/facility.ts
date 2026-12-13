@@ -9,6 +9,10 @@ const light = (color: number, intensity = 1.2) =>
 const aqua = light(0x51b9bb, .8)
 const white = light(0xc5e4e9, .78)
 const green = light(0x66ed9b, 1.4)
+const silverDoor = new T.MeshStandardMaterial({ color: 0xc6d3dc, metalness: .52, roughness: .34,
+  emissive: 0x6e8496, emissiveIntensity: .38 })
+const brightDoorEdge = light(0xe3f4ff, .72)
+const shadowedRecess = new T.MeshStandardMaterial({ color: 0x060a0e, roughness: .93 })
 const cube = new T.BoxGeometry()
 type Point = [number, number, number]
 type RoomSpec = { id: string; door: string; name: string; x: number; z: number; color: number; ink: string }
@@ -29,7 +33,7 @@ function box(parent: T.Object3D, material: T.Material, size: Point, position: Po
 }
 
 function plate(parent: T.Object3D, width: number, height: number, position: Point,
-  title: string, sub: string, accent = '#9ce7e3', rotation = 0) {
+  title: string, sub: string, accent = '#9ce7e3', rotation = 0, large = false) {
   const canvas = document.createElement('canvas')
   canvas.width = 768
   canvas.height = 192
@@ -41,8 +45,8 @@ function plate(parent: T.Object3D, width: number, height: number, position: Poin
   ctx.strokeRect(2, 2, 764, 188)
   ctx.fillStyle = accent
   ctx.fillRect(18, 20, 7, 152)
-  ctx.font = 'bold 94px monospace'
-  ctx.fillText(title, 46, 110, 642)
+  ctx.font = large ? '900 146px sans-serif' : 'bold 94px monospace'
+  ctx.fillText(title, 46, large ? 145 : 110, large ? 680 : 642)
   if (sub) {
     ctx.fillStyle = '#c3d5da'
     ctx.font = 'bold 34px monospace'
@@ -58,20 +62,23 @@ function plate(parent: T.Object3D, width: number, height: number, position: Poin
   return sign
 }
 
-function scale(parent: T.Object3D, x: number, bottom: number, height: number, z: number, width = .83, yaw = 0) {
+function scale(parent: T.Object3D, x: number, bottom: number, height: number, z: number,
+  width = .83, yaw = 0, large = false) {
   const canvas = document.createElement('canvas')
   canvas.width = 256
   canvas.height = 896
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = '#111d27'
   ctx.fillRect(0, 0, 256, 896)
-  ctx.font = 'bold 57px monospace'
+  ctx.font = large ? '900 95px sans-serif' : 'bold 57px monospace'
   ctx.textBaseline = 'middle'
   for (const value of [0, 50, 85, 100]) {
     const y = 44 + 808 * (1 - value / 100)
     ctx.fillStyle = value === 85 ? '#ffbf75' : '#e6f3f5'
-    ctx.fillText(value + '%', 10, y)
-    ctx.fillRect(169, y - 4, 75, 8)
+    const tick = large ? (value === 85 ? 22 : 14) : 8
+    if (large) ctx.fillText(value + '%', 10, y, 170)
+    else ctx.fillText(value + '%', 10, y)
+    ctx.fillRect(large ? 186 : 169, y - tick / 2, large ? 68 : 75, tick)
   }
   for (let value = 10; value < 100; value += 10) {
     if (value === 50) continue
@@ -85,6 +92,7 @@ function scale(parent: T.Object3D, x: number, bottom: number, height: number, z:
   ruler.position.set(x, bottom + height / 2, z)
   ruler.rotation.y = yaw
   parent.add(ruler)
+  return ruler
 }
 
 function makeAirlock(scene: T.Scene, spec: RoomSpec, cutObjects: T.Mesh[]) {
@@ -119,14 +127,15 @@ function makeAirlock(scene: T.Scene, spec: RoomSpec, cutObjects: T.Mesh[]) {
   const shutter = new T.Group()
   shutter.userData.gateMechanism = true
   root.add(shutter)
-  box(shutter, steel, [gateWidth, gateHeight, .19], [0, gateHeight / 2, 0])
+  const shutterCore = box(shutter, steel, [gateWidth, gateHeight, .19], [0, gateHeight / 2, 0])
+  const shutterPanels: T.Mesh[] = []
   for (let row = 0; row < 5; row++) {
     const y = .23 + row * .51
-    box(shutter, panel, [gateWidth - .16, .39, .12], [0, y, .125])
+    shutterPanels.push(box(shutter, panel, [gateWidth - .16, .39, .12], [0, y, .125]))
     box(shutter, dark, [gateWidth - .35, .047, .045], [0, y + .24, .2])
     for (const side of [-1, 1]) box(shutter, steel, [.19, .23, .09], [side * 1.29, y, .20])
   }
-  box(shutter, accent, [gateWidth - .13, .073, .06], [0, .09, .21])
+  const shutterEdge = box(shutter, accent, [gateWidth - .13, .073, .06], [0, .09, .21])
   const housing = box(root, steel, [3.55, 2.3, .52], [0, 4.34, .11])
   const rearHousing = box(root, dark, [3.56, 2.3, .11], [0, 4.34, -.14])
   housing.castShadow = rearHousing.castShadow = false
@@ -137,9 +146,13 @@ function makeAirlock(scene: T.Scene, spec: RoomSpec, cutObjects: T.Mesh[]) {
     stripe.rotation.y = .44
   }
 
-  plate(root, 3.12, .99, [0, 4.34, .389], spec.door + ' / ' + spec.id, spec.name + ' AIRLOCK', spec.ink)
+  const doorLabel = plate(root, 3.12, .99, [0, 4.34, .389], spec.door + ' / ' + spec.id, spec.name + ' AIRLOCK', spec.ink)
+  const largeLabel = plate(root, 3.46, 1.23, [0, 4.41, .394], spec.door + ' / ' + spec.id, '', spec.ink, 0, true)
+  largeLabel.visible = false
   const rulerX = -2.52
-  scale(root, rulerX, gateBottom, gateHeight, .133)
+  const ruler = scale(root, rulerX, gateBottom, gateHeight, .133)
+  const largeRuler = scale(root, rulerX, gateBottom, gateHeight, .133, 1.29, 0, true)
+  largeRuler.visible = false
   const marker = box(root, accent, [.205, .125, .075], [rulerX + .42, gateBottom, .19])
 
   const lamp = box(root, accent, [.62, .23, .63], [0, 5.61, -.8])
@@ -151,9 +164,9 @@ function makeAirlock(scene: T.Scene, spec: RoomSpec, cutObjects: T.Mesh[]) {
   // The small side vestibule turns behind the wall before reaching the door.
   const innerX = -.30
   const innerZ = -1.59
-  box(root, panel, [4.48, 3.7, .26], [-.89, 2.32, innerZ])
-  box(root, steel, [.17, 3.7, .83], [1.35, 2.32, -1.97])
-  box(root, panel, [1.81, 3.7, .20], [2.23, 2.32, -3.22])
+  const recess = box(root, panel, [4.48, 3.7, .26], [-.89, 2.32, innerZ])
+  const recessSide = box(root, steel, [.17, 3.7, .83], [1.35, 2.32, -1.97])
+  const recessTurn = box(root, panel, [1.81, 3.7, .20], [2.23, 2.32, -3.22])
   box(root, aqua, [.065, .04, 1.1], [1.23, .515, -2.22])
   plate(root, 2.70, .64, [innerX, 3.33, innerZ - .152], spec.door + ' / ' + spec.id, 'INNER OBSERVATION', spec.ink, Math.PI)
   const interiorGlass = new T.MeshPhysicalMaterial({
@@ -183,6 +196,17 @@ function makeAirlock(scene: T.Scene, spec: RoomSpec, cutObjects: T.Mesh[]) {
   lampFill.position.set(0, 3.6, -3)
   root.add(lampFill)
   return {
+    setReadability(enabled: boolean) {
+      doorLabel.visible = ruler.visible = !enabled
+      largeLabel.visible = largeRuler.visible = enabled
+      shutterCore.material = enabled ? silverDoor : steel
+      for (const mesh of shutterPanels) mesh.material = enabled ? silverDoor : panel
+      shutterEdge.material = enabled ? brightDoorEdge : accent
+      shutterEdge.scale.y = enabled ? .12 : .073
+      marker.position.x = rulerX + (enabled ? .64 : .42)
+      recess.material = recessTurn.material = enabled ? shadowedRecess : panel
+      recessSide.material = enabled ? shadowedRecess : steel
+    },
     update(reading: number | 'HIDDEN', visited: boolean, seconds: number) {
       const visibleGate = reading !== 'HIDDEN'
       const ratio = visibleGate ? reading : 0
@@ -385,7 +409,8 @@ export function createCrossFacility(scene: T.Scene) {
     metalness: .25, roughness: .5,
   })
   return {
-    setView(cutaway: boolean, clear: boolean) {
+    setView(cutaway: boolean, clear: boolean, readability = false) {
+      for (const door of doors) door.setReadability(readability)
       for (const mesh of [...cutObjects, ...deckRoof, ...backWalls]) mesh.visible = !cutaway
       for (const mesh of sealedRoof) {
         mesh.material = cutaway ? roofMaterial : panel

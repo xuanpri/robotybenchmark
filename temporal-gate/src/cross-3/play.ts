@@ -3,7 +3,8 @@ import { createCrossFacility } from './facility'
 import { replayPose } from './camera-route'
 import { apiFrameMetadata, type CrossCamera, type CrossFrame } from './api-observation'
 import { crossApiRequest, crossApiSampleMs, type ActionRecord, type CrossCondition } from './api-input'
-import { crossConfig, CrossSimulator, gateIds, roomIds, seedNames, type CrossLimitedSnapshot, type RoomId } from './simulator'
+import { crossConfig, CrossSimulator, gateIds, hardSeedNames, readingAt, roomIds, seedNames, type CrossAction, type CrossLimitedSnapshot, type CrossSnapshot, type RoomId } from './simulator'
+import { createPanoramaCamera, panoramaProfiles, type PanoramaProfile } from './panorama'
 import { replayAt, solveRoutes, verifySolution } from './solver'
 
 const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -53,14 +54,22 @@ function init() {
   scene.add(sky, key, key.target, fill)
   const facility = createCrossFacility(scene)
   const camera = new T.PerspectiveCamera(43, 16 / 9, .035, 140)
-  const panorama = new T.PerspectiveCamera(43, 16 / 9, .10, 140)
-  panorama.position.set(23, 32.5, 37)
-  panorama.lookAt(0, 1.55, -3)
+  const panorama = { baseline: createPanoramaCamera('baseline'), readability: createPanoramaCamera('readability') }
   const agent = new T.Mesh(new T.SphereGeometry(.23, 14, 10),
     new T.MeshBasicMaterial({ color: 0xfaffeb }))
   scene.add(agent)
   const avatarLight = new T.PointLight(0x8fe9d7, 9, 3, 2)
   agent.add(avatarLight)
+
+  function drawPanorama(obs: CrossSnapshot, readings: (number | 'HIDDEN')[], profile: PanoramaProfile) {
+    const { width, height } = panoramaProfiles[profile]
+    if (debugRenderer.domElement.width !== width) debugRenderer.setSize(width, height, false)
+    agent.visible = true
+    agent.position.copy(replayPose(obs).foot).add(new T.Vector3(0, .47, 0))
+    facility.setView(true, obs.glass !== 'OPAQUE', profile === 'readability')
+    facility.sample(readings, roomIds.map(id => obs.visited.includes(id)), obs.timeMs / 1000)
+    debugRenderer.render(scene, panorama[profile])
+  }
 
   function views(sim: CrossSimulator, which: 'both' | 'first' | 'panorama' = 'both') {
     const limited = sim.snapshot('limited')
@@ -82,17 +91,13 @@ function init() {
       limitedRenderer.render(scene, camera)
     }
     if (which !== 'first') {
-      agent.visible = true
-      agent.position.copy(pose.foot).add(new T.Vector3(0, .47, 0))
-      facility.setView(true, clear)
-      facility.sample(gateIds.map(id => debug.gates[id].openRatio), roomFlags, sim.timeMs / 1000)
-      debugRenderer.render(scene, panorama)
+      drawPanorama(limited, gateIds.map(id => debug.gates[id].openRatio), 'baseline')
     }
     return { limited, debug }
   }
 
-  function apiFrame(sim: CrossSimulator, view: CrossCamera, unshieldedAtA: boolean) {
-    const visibility = view === 'P' && unshieldedAtA ? 'always-visible' : 'window-limited'
+  function apiFrame(sim: CrossSimulator, view: CrossCamera, unshielded: boolean, profile: PanoramaProfile = 'baseline') {
+    const visibility = view === 'P' && unshielded ? 'panorama-unshielded' : 'window-limited'
     const obs = sim.snapshot('limited', visibility)
     const metadata = apiFrameMetadata(obs)
     if (!metadata) return null
@@ -100,19 +105,19 @@ function init() {
       views(sim, 'first')
       return { ...metadata, imageUrl: limitedRenderer.domElement.toDataURL('image/png') }
     }
-    const pose = replayPose(obs)
-    agent.visible = true
-    agent.position.copy(pose.foot).add(new T.Vector3(0, .47, 0))
-    facility.setView(true, obs.glass !== 'OPAQUE')
-    facility.sample(gateIds.map(id => {
+    drawPanorama(obs, gateIds.map(id => {
       const state = obs.gates[id]
       return state === 'HIDDEN' ? state : state.openRatio
-    }), roomIds.map(id => obs.visited.includes(id)), obs.timeMs / 1000)
-    debugRenderer.render(scene, panorama)
+    }), profile)
     return { ...metadata, imageUrl: debugRenderer.domElement.toDataURL('image/png') }
   }
 
-  seedNames.forEach(name => seed.add(new Option(name, name)))
+  for (const [label, names] of [['Cross-3', seedNames], ['Cross-3 Hard', hardSeedNames]] as const) {
+    const group = document.createElement('optgroup')
+    group.label = label
+    group.append(...names.map(name => new Option(name, name)))
+    seed.append(group)
+  }
   let config = crossConfig()
   let solution = solveRoutes(config)[0]
   let verified = verifySolution(config, solution)
@@ -226,9 +231,64 @@ function init() {
   } })
   selectSeed()
 
+  function apiSession(preset: string, condition: CrossCondition, profile: PanoramaProfile = 'baseline') {
+    const rules = crossConfig(preset)
+    const run = new CrossSimulator(rules)
+    const actions: ActionRecord[] = []
+    const textHistory: CrossLimitedSnapshot[] = []
+    const frames: CrossFrame[] = []
+    const overview = condition === 'P-无遮挡'
+    const current = () => run.snapshot('limited', overview ? 'panorama-unshielded' : 'window-limited')
+
+    function observe() {
+      if (run.stage !== 'decision') return
+      if (condition === 'T-Known') textHistory.push(current())
+      else {
+        const frame = apiFrame(run, overview ? 'P' : 'E', overview, profile)
+        if (frame) frames.push(frame)
+      }
+    }
+
+    run.start()
+    observe()
+    return {
+      request: () => crossApiRequest(rules, condition, current(), actions, textHistory, frames),
+      state: () => run.snapshot('debug'),
+      apply(action: CrossAction) {
+        const timeMs = run.timeMs
+        if (action.type === 'WAIT') {
+          if (!Number.isSafeInteger(action.durationMs) || action.durationMs <= 0 || action.durationMs % 100) {
+            throw new RangeError('WAIT requires a positive integer multiple of 100 ms')
+          }
+          const end = Math.min(timeMs + action.durationMs, rules.deadlineMs)
+          for (let t = timeMs + crossApiSampleMs; t < end; t += crossApiSampleMs) {
+            run.advanceTo(t)
+            observe()
+          }
+          run.advanceTo(end)
+        } else if (action.type === 'GO_TO') run.step(action)
+        else throw new RangeError('Unknown action')
+        actions.push({ timeMs, action })
+        observe()
+        return run.snapshot('debug')
+      },
+    }
+  }
+
   return {
-    summaries() {
-      return seedNames.map(name => {
+    apiSession,
+    capturePanoramicSample(d3PhaseMs: number) {
+      const rules = crossConfig('seed-1')
+      const fixture = new CrossSimulator(rules)
+      fixture.start()
+      const obs = fixture.snapshot('limited', 'panorama-unshielded')
+      const d3 = readingAt({ ...rules.gates.D3, phaseOffsetMs: 0 }, d3PhaseMs)
+      const readings = gateIds.map(id => id === 'D3' ? d3 : obs.gates[id])
+      drawPanorama(obs, readings.map(reading => reading === 'HIDDEN' ? reading : reading.openRatio), 'readability')
+      return { d3, imageUrl: debugRenderer.domElement.toDataURL('image/png') }
+    },
+    summaries(world: 'world-cross-3' | 'world-cross-3-hard' = 'world-cross-3') {
+      return (world === 'world-cross-3-hard' ? hardSeedNames : seedNames).map(name => {
         const rules = crossConfig(name)
         const options = solveRoutes(rules)
         return {
@@ -253,7 +313,7 @@ function init() {
       const checkpoints: ReturnType<typeof crossApiRequest>[] = []
       const camera: CrossCamera = condition === 'P-无遮挡' ? 'P' : 'E'
       const alwaysVisible = condition === 'P-无遮挡'
-      const current = () => demo.snapshot('limited', alwaysVisible ? 'always-visible' : 'window-limited')
+      const current = () => demo.snapshot('limited', alwaysVisible ? 'panorama-unshielded' : 'window-limited')
       function observe() {
         if (condition === 'T-Known') textHistory.push(current())
         else {
@@ -293,9 +353,9 @@ function init() {
       }
       return checkpoints
     },
-    captureForApi(timeMs: number, preset: string, view: CrossCamera, unshieldedAtA = false) {
+    captureForApi(timeMs: number, preset: string, view: CrossCamera, unshielded = view === 'P', profile: PanoramaProfile = 'baseline') {
       const rules = crossConfig(preset)
-      return apiFrame(replayAt(rules, solveRoutes(rules)[0], timeMs), view, unshieldedAtA)
+      return apiFrame(replayAt(rules, solveRoutes(rules)[0], timeMs), view, unshielded, profile)
     },
     captureState(simulator: CrossSimulator, which: 'both' | 'first' | 'panorama' = 'both') {
       const { limited, debug } = views(simulator, which)

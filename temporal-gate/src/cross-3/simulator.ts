@@ -1,4 +1,5 @@
 import preset from '../../configs/world-cross-3.json'
+import hardPreset from '../../configs/world-cross-3-hard.json'
 import { SimulationClock } from '../core/clock'
 import { integerMs, mod, type GatePhase } from '../core/world'
 
@@ -7,13 +8,13 @@ export const gateIds = ['D1', 'D2', 'D3'] as const
 export type RoomId = typeof roomIds[number]
 export type GateId = typeof gateIds[number]
 export type Place = 'A' | RoomId
-type Visibility = 'window-limited' | 'always-visible'
+type Visibility = 'window-limited' | 'always-visible' | 'panorama-unshielded'
 type GateRule = {
   roomId: RoomId; openingDurationMs: number; openHoldDurationMs: number; closingDurationMs: number
   closedHoldDurationMs: number; phaseOffsetMs: number; travelFromAMs: number; exitRoomMs: number
 }
 export type CrossConfig = {
-  worldId: 'world-cross-3'; topology: 'cross-3'; deadlineMs: number; sampleIntervalMs: number
+  worldId: 'world-cross-3' | 'world-cross-3-hard'; topology: 'cross-3'; deadlineMs: number; sampleIntervalMs: number
   interiorGateVisible: boolean; passThreshold: number; enterRoomMs: number
   glass: { periodMs: number; transparentMs: number; phaseOffsetMs: number }
   gates: Record<GateId, GateRule>
@@ -36,8 +37,9 @@ export type CrossLimitedSnapshot = View & { mode: 'limited'; gates: Record<GateI
 export type CrossResearchSnapshot = View & { mode: 'debug'; gates: Record<GateId, Truth>; audits: Audit[] }
 export type CrossSnapshot = CrossLimitedSnapshot | CrossResearchSnapshot
 
-const world = preset as CrossConfig
-export const seedNames = world.pairedOffsetPresets.map(p => p.name)
+const worlds = [preset, hardPreset] as CrossConfig[]
+export const seedNames = preset.pairedOffsetPresets.map(p => p.name)
+export const hardSeedNames = hardPreset.pairedOffsetPresets.map(p => p.name)
 export const gateFor = (room: RoomId): GateId => gateIds[roomIds.indexOf(room)]
 export const waitStepMs = 100
 
@@ -68,8 +70,9 @@ function validate(config: CrossConfig) {
 }
 
 export function crossConfig(seed = 'seed-1'): CrossConfig {
-  const offsets = world.pairedOffsetPresets.find(option => option.name === seed)
-  if (!offsets) throw new RangeError('Unknown Cross-3 phase preset')
+  const world = worlds.find(config => config.pairedOffsetPresets.some(option => option.name === seed))
+  if (!world) throw new RangeError('Unknown Cross-3 phase preset')
+  const offsets = world.pairedOffsetPresets.find(option => option.name === seed)!
   const config = structuredClone(world)
   for (const gate of gateIds) config.gates[gate].phaseOffsetMs = offsets[gate]
   return config
@@ -221,7 +224,8 @@ export class CrossSimulator {
     }
     const gates: CrossLimitedSnapshot['gates'] = { D1: 'HIDDEN', D2: 'HIDDEN', D3: 'HIDDEN' }
     for (const id of gateIds) {
-      if ((inA && (clear || visibility === 'always-visible')) ||
+      if ((seated && visibility === 'panorama-unshielded') ||
+          (inA && (clear || visibility === 'always-visible')) ||
           (seated && this.#config.interiorGateVisible && this.#anchor === this.#config.gates[id].roomId)) {
         const { phaseName, openRatio } = readingAt(this.#config.gates[id], this.timeMs)
         gates[id] = { phaseName, openRatio }

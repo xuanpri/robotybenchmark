@@ -1,10 +1,45 @@
 import { describe, expect, it } from 'vitest'
+import { Vector3 } from 'three'
 import { apiFrameMetadata, apiFramesForRequest } from '../src/cross-3/api-observation'
-import { crossApiRequest } from '../src/cross-3/api-input'
-import { crossConfig, CrossSimulator, gateIds, seedNames, type RoomId } from '../src/cross-3/simulator'
+import { crossApiRequest, crossInstructions } from '../src/cross-3/api-input'
+import { rooms } from '../src/cross-3/facility'
+import { createPanoramaCamera } from '../src/cross-3/panorama'
+import { crossConfig, CrossSimulator, gateIds, hardSeedNames, seedNames, type RoomId } from '../src/cross-3/simulator'
 import { replayAt, solveRoutes, verifySolution } from '../src/cross-3/solver'
 
 const hidden = { D1: 'HIDDEN', D2: 'HIDDEN', D3: 'HIDDEN' }
+
+it('keeps Hard paired routes feasible and restricts room observations by condition', () => {
+  expect(hardSeedNames.map(seed => {
+    const config = crossConfig(seed)
+    const sim = new CrossSimulator(config)
+    sim.start()
+    expect(sim.snapshot('limited')).toMatchObject({ glass: 'OPAQUE', gates: hidden })
+    sim.advanceTo(4500)
+    expect(apiFrameMetadata(sim.snapshot('limited'))?.observedGates).toEqual(gateIds)
+    const route = solveRoutes(config)[0]
+    const arrived = replayAt(config, route, route.legs[0].arriveMs)
+    expect(arrived.snapshot('limited').gates).toEqual(hidden)
+    expect(apiFrameMetadata(arrived.snapshot('limited', 'panorama-unshielded'))?.observedGates).toEqual(gateIds)
+    expect(crossInstructions(config, 'T-Known')).toContain('(simulation time + 2.500 s) modulo 7.000 s')
+    expect(crossInstructions(config, 'E-Unknown')).toContain('No door is observable from inside any target room')
+    return verifySolution(config, route).timeMs
+  })).toEqual([53500, 52000, 53300])
+})
+
+it('projects all three gate fronts at the same size in the readability panorama', () => {
+  const camera = createPanoramaCamera('readability')
+  const corners = rooms.map(({ x, z }) => [
+    new Vector3(x - 1.5, .56, z).project(camera),
+    new Vector3(x + 1.5, 3.11, z).project(camera),
+  ])
+  const [[firstLower, firstUpper]] = corners
+  for (const [lower, upper] of corners) {
+    expect(upper.x - lower.x).toBeCloseTo(firstUpper.x - firstLower.x, 10)
+    expect(upper.y - lower.y).toBeCloseTo(firstUpper.y - firstLower.y, 10)
+  }
+})
+
 function insideFirstRoom(sim = new CrossSimulator()) {
   sim.start()
   sim.step({ type: 'WAIT', durationMs: 13500 })
@@ -112,6 +147,22 @@ describe('Cross-3 API frame retention', () => {
     expect(frames).toHaveLength(3)
   })
 
+  it('gives global panorama every gate at decisions and retains shared overview frames', () => {
+    const config = crossConfig()
+    const solution = solveRoutes(config)[0]
+    const at = (timeMs: number) => replayAt(config, solution, timeMs).snapshot('limited', 'panorama-unshielded')
+    const history = [3500, 19500, 32500].map(timeMs => {
+      const metadata = apiFrameMetadata(at(timeMs))!
+      expect(metadata.observedGates).toEqual(gateIds)
+      return { ...metadata, imageUrl: 'frame:' + timeMs }
+    })
+    expect(apiFrameMetadata(at(14000))).toBeNull()
+    expect(apiFramesForRequest(history, at(33000)).map(frame => frame.timeMs)).toEqual([3500, 19500, 32500])
+    const request = crossApiRequest(config, 'P-无遮挡', at(33000), [], [], history)
+    expect(request.instructions).toContain('inside any target room')
+    expect(request.input[0].content.filter(part => part.type === 'input_image')).toHaveLength(3)
+  })
+
   it('caps the request at fifty frames while retaining temporal endpoints', () => {
     const sim = new CrossSimulator()
     sim.start()
@@ -147,7 +198,7 @@ describe('Cross-3 API review input', () => {
     const sim = new CrossSimulator(cfg)
     sim.start()
     sim.advanceTo(64900)
-    const obs = sim.snapshot('limited', 'always-visible')
+    const obs = sim.snapshot('limited', 'panorama-unshielded')
     const candidates = Array.from({ length: 130 }, (_, i) => ({
       timeMs: i * 500, location: 'A' as const, observedGates: [...gateIds], imageUrl: 'frame:' + i,
     }))

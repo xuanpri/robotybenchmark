@@ -11,11 +11,14 @@ const seconds = (ms: number) => (ms / 1000).toFixed(3)
 
 export function crossInstructions(config: CrossConfig, condition: CrossCondition) {
   const known = condition === 'T-Known'
+  const roomVisibility = config.interiorGateVisible
+    ? 'In a target room only its own door is observable.'
+    : 'No door is observable from inside any target room. Use observations made at A to predict later entry and exit timings.'
   const view = condition === 'E-Unknown'
-    ? 'You receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. In a target room only its own door is observable.'
+    ? `You receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. ${roomVisibility}`
     : condition === 'P-无遮挡'
-      ? 'You receive screenshots from a fixed elevated overview. At A all three doors are observable even when window B is opaque. In a target room only its own door is observable.'
-      : 'You receive timestamped text observations. At A you can observe D1, D2, and D3 only while window B is clear. In a target room only its own door is observable.'
+      ? 'You receive screenshots from a fixed elevated overview of the full facility. At every decision point, both at A and inside any target room, the current motion of all three doors is visible. The overview bypasses window B and room occlusion, and shows the current agent position and room beacons.'
+      : `You receive timestamped text observations. At A you can observe D1, D2, and D3 only while window B is clear. ${roomVisibility}`
   const timings = gateIds.map(id => {
     const g = config.gates[id]
     return `A to ${id} (${g.roomId}): ${seconds(g.travelFromAMs)} s. ${g.roomId} to its own exit judgment line: ${seconds(g.exitRoomMs)} s.`
@@ -30,7 +33,9 @@ export function crossInstructions(config: CrossConfig, condition: CrossCondition
       const stages = [g.openingDurationMs, g.openHoldDurationMs, g.closingDurationMs, g.closedHoldDurationMs]
       return `${id} has a ${seconds(stages.reduce((a, b) => a + b, 0))} s cycle. In order: linear opening ${seconds(stages[0])} s, fully open ${seconds(stages[1])} s, linear closing ${seconds(stages[2])} s, fully closed ${seconds(stages[3])} s.`
     }),
-    `B repeats every ${seconds(config.glass.periodMs)} s. At t=0 it is clear; the first ${seconds(config.glass.transparentMs)} s of each cycle are clear and the rest opaque. Each gate's initial phase is unknown.`,
+    config.glass.phaseOffsetMs === 0
+      ? `B repeats every ${seconds(config.glass.periodMs)} s. At t=0 it is clear; the first ${seconds(config.glass.transparentMs)} s of each cycle are clear and the rest opaque. Each gate's initial phase is unknown.`
+      : `B repeats every ${seconds(config.glass.periodMs)} s. Its phase is (simulation time + ${seconds(config.glass.phaseOffsetMs)} s) modulo ${seconds(config.glass.periodMs)} s. It is clear when its phase is below ${seconds(config.glass.transparentMs)} s and opaque otherwise. Each gate's initial phase is unknown.`,
   ].join(' ') : ''
   return [
     `Start in observation room A. Visit R1, R2, and R3 in any order by simulation time ${seconds(config.deadlineMs)} s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.`,
@@ -40,7 +45,11 @@ export function crossInstructions(config: CrossConfig, condition: CrossCondition
     view,
     `Observations are sampled every ${seconds(crossApiSampleMs)} s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.`,
     ...(known ? [prior] : ['Gate cycles, motion durations, and initial phases are unknown. Infer them from your observations.']),
-    ...(known ? [] : ['Each attached image follows its simulation timestamp and observation location. Older frames can be thinned. After leaving a room, frames that only observed its door may be removed from the next request.']),
+    ...(known ? [] : [condition === 'E-Unknown'
+      ? (config.interiorGateVisible
+        ? 'Each attached image follows its simulation timestamp and observation location. Older frames can be thinned. After leaving a room, frames that only observed its door may be removed from the next request.'
+        : 'Each attached image follows its simulation timestamp and observation location. Older images can be thinned. Screenshots without a view of any door are omitted.')
+      : 'Each attached image follows its simulation timestamp and the agent location. The camera stays fixed across those locations. Older overview frames may be thinned.']),
     'Return exactly one JSON object: {"type":"WAIT","durationMs":1000} or {"type":"GO_TO","targetRoomId":"R1"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.',
   ].join('\n\n')
 }

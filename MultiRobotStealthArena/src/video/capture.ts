@@ -65,17 +65,28 @@ export function setup(replay:Replay,index:number,layout:Layout,timing:Timing){
 
 // Live decision capture receives only the public frame and static room. No
 // private patrol configuration, replay, predictions or debug overlays cross here.
-export function decisionScreenshot(frame:import('../sim/session').Frame,room:import('../sim/config').Room,options:{cones?:boolean;omniscient?:boolean;firstPerson?:boolean}={}){
+type DecisionOptions = { cones?: boolean; omniscient?: boolean; firstPerson?: boolean;
+  vision?: Pick<import('../sim/config').Config, 'visionRange' | 'visionDegrees'> }
+
+export function setupDecisionScreenshot(room: import('../sim/config').Room, options: DecisionOptions = {}) {
   const canvas=document.createElement('canvas')
   canvas.style.cssText='width:1280px;height:720px'
   document.body.append(canvas)
   const cfg={room,patrols:[],robotCount:0,robotRadius:.34,playerRadius:.28,playerSpeed:2.5,
-    visionDegrees:90,visionRange:5,playerRange:6,failure:'both',observation:'limited',
+    visionDegrees:options.vision?.visionDegrees ?? 90,visionRange:options.vision?.visionRange ?? 5,playerRange:6,failure:'both',observation:'limited',
     publishRules:false,phaseJitter:0,maxTime:90,maxAttempts:1} as const
   const renderer=new ArenaRenderer(canvas,{...cfg,patrols:[]})
-  renderer.render(frame,options.omniscient?'omniscient':'limited',{cones:options.cones??false,routes:false,range:false,los:false,bounds:false,nodes:false},undefined,!options.firstPerson,options.firstPerson)
-  // Copy immediately after rendering; WebGL does not preserve its buffer.
   const copy=document.createElement('canvas');copy.width=1280;copy.height=720
-  copy.getContext('2d')!.drawImage(canvas,0,0,1280,720)
-  return copy.toDataURL('image/png')
+  return (frame: import('../sim/session').Frame) => {
+    renderer.render(frame,options.omniscient?'omniscient':'limited',{cones:options.cones??false,routes:false,range:false,los:false,bounds:false,nodes:false},undefined,!options.firstPerson,options.firstPerson)
+    // Clear between captures because the Three.js canvas has a transparent background.
+    const context = copy.getContext('2d')!
+    context.clearRect(0, 0, 1280, 720)
+    context.drawImage(canvas,0,0,1280,720)
+    return copy.toDataURL('image/png')
+  }
+}
+
+export function decisionScreenshot(frame: import('../sim/session').Frame, room: import('../sim/config').Room, options: DecisionOptions = {}) {
+  return setupDecisionScreenshot(room, options)(frame)
 }
