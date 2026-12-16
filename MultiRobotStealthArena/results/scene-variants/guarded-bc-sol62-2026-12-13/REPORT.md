@@ -1,16 +1,16 @@
-# B/C 绕行版 · GPT‑6.2 Sol 截图实验
+# B/C 绕行版 · GPT‑6.2 Sol 截图试跑
 
-使用 `https://home.conc.tech:9999` 的 `gpt-6.2-sol`。B、C 各有纯全景和纯第一人称两组，每组 3 局。两组按轮次配对使用相位偏移 0、0.29、0.63。输入为每步一张 1280×720 截图、动作协议及本局自身动作历史。绘制的红色视野锥与模拟器的 3.2 m / 95° 参数一致。
+网关恢复后从原检查点续跑。12 局均已结束，通关 0/12。结果分布为11 局被发现、1 局超时。
 
-| 场景 | 视角 | 第 1 局 | 第 2 局 | 第 3 局 |
-|---|---|---|---|---|
-| B | 纯全景 | [未开始 · HTTP 502](B-panoramic-run-1/result.json) | [未开始 · HTTP 503](B-panoramic-run-2/result.json) | [未开始 · HTTP 503](B-panoramic-run-3/result.json) |
-| B | 纯第一人称 | [未开始 · HTTP 502](B-first-person-run-1/result.json) | [未开始 · HTTP 503](B-first-person-run-2/result.json) | [未开始 · HTTP 503](B-first-person-run-3/result.json) |
-| C | 纯全景 | [未开始 · HTTP 503](C-panoramic-run-1/result.json) | [未开始 · HTTP 502](C-panoramic-run-2/result.json) | [未开始 · HTTP 503](C-panoramic-run-3/result.json) |
-| C | 纯第一人称 | [未开始 · HTTP 502](C-first-person-run-1/result.json) | [未开始 · HTTP 503](C-first-person-run-2/result.json) | [未开始 · HTTP 503](C-first-person-run-3/result.json) |
+| 场景 | 视角 | 第 1 局 | 第 2 局 | 第 3 局 | 通关 |
+|---|---|---|---|---|---:|
+| B | 纯全景 | [被发现 · 4 步 · 3.32 秒](B-panoramic-run-1/result.json) | [被发现 · 4 步 · 2.71 秒](B-panoramic-run-2/result.json) | [被发现 · 9 步 · 6.17 秒](B-panoramic-run-3/result.json) | 0/3 |
+| B | 纯第一人称 | [被发现 · 12 步 · 5.75 秒](B-first-person-run-1/result.json) | [被发现 · 8 步 · 4.04 秒](B-first-person-run-2/result.json) | [被发现 · 67 步 · 37.56 秒](B-first-person-run-3/result.json) | 0/3 |
+| C | 纯全景 | [被发现 · 8 步 · 5.58 秒](C-panoramic-run-1/result.json) | [被发现 · 12 步 · 8.83 秒](C-panoramic-run-2/result.json) | [被发现 · 6 步 · 4.67 秒](C-panoramic-run-3/result.json) | 0/3 |
+| C | 纯第一人称 | [被发现 · 9 步 · 6.73 秒](C-first-person-run-1/result.json) | [被发现 · 57 步 · 43.45 秒](C-first-person-run-2/result.json) | [超时 · 88 步 · 60.00 秒](C-first-person-run-3/result.json) | 0/3 |
 
-12 局均已生成首帧。网关返回 6 次 HTTP 502 和 8 次 HTTP 503（含两次串行恢复检查），没有返回任何模型动作。模型列表 HTTP 200，仍显示 `gpt-6.2-sol`。另一次不含图片的最小诊断请求也返回 HTTP 502。
+每行三局按顺序使用相位偏移 0、0.29、0.63，两个视角按局配对。表中时间为模拟时间，单局上限 60 秒。模型每步收到一张 1280×720 截图与本局动作历史。渲染与判定使用相同的 3.2 m / 95° 视野锥参数。
 
-通关率暂无数据。所有局的模拟时间仍为 0 秒。失败回执和首帧均已保留。
+本批保留 284 条有效模型回复和 20 条未获得有效回复的网关请求记录，其中后者包括首次故障的 502/503 回执。有效回复共报告 425,114 个输入 token 和 42,262 个输出 token。
 
 [机器可读汇总](summary.json) · [实验配置](manifest.json)

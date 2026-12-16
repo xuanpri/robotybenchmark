@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { directions, key, type Heading, type Layout, type Point } from './layout'
+import { directions, key, offset, type Layout, type Point } from './layout'
 import { boundaryFaces, cellSmokePpm, contourSegments, fieldDetail, sampleSmokeField } from './smoke-contours'
 import { drawLocalSmoke, ppmStops, smokeCss, smokeRgb } from './smoke-palette'
 import type { State, World } from './simulator'
@@ -53,7 +53,6 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
   const door = new T.MeshStandardMaterial({ color: 0xd19a56, roughness: .72 })
   const openDoor = new T.MeshStandardMaterial({ color: 0xa4e4bf, roughness: .72 })
   const portal = new T.MeshStandardMaterial({ color: 0x80c69e, roughness: .47 })
-  const marker = new T.MeshBasicMaterial({ color: 0xa5f3ff })
   const transform = new T.Object3D()
   function batch(material: T.Material, boxes: readonly (readonly [number, number, number, number, number, number])[]) {
     const mesh = new T.InstancedMesh(cube, material, boxes.length)
@@ -80,12 +79,6 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
     return [id, mesh]
   }))
   batch(portal, Object.values(layout.exits).map(([x, z]) => [x + .5, .07, z + .5, .74, .095, .74]))
-
-  const headingGeometry = new T.ConeGeometry(.29, .7, 3)
-  headingGeometry.rotateX(Math.PI / 2)
-  headingGeometry.translate(0, 0, -.19)
-  const agent = new T.Mesh(headingGeometry, marker)
-  scene.add(agent)
 
   const textureCanvas = document.createElement('canvas')
   textureCanvas.width = columns * fieldDetail
@@ -131,6 +124,28 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
     text(value, x, y - lift, kind === 'exit' ? '#c5f0c9' : kind === 'door' ? '#ffdfad' : '#eff7ed', size, 'center')
   }
 
+  function drawAgent(state: Pick<State, 'position' | 'heading'>) {
+    const [x, y] = screen(state.position, .72)
+    const [towardX, towardY] = screen(offset(state.position, directions[state.heading]), .72)
+    const length = Math.hypot(towardX - x, towardY - y)
+    const dx = (towardX - x) / length
+    const dy = (towardY - y) / length
+    output.fillStyle = '#15323b'
+    output.strokeStyle = '#c2f4f2'
+    output.lineWidth = 1.4
+    output.beginPath()
+    output.arc(x, y, 12, 0, Math.PI * 2)
+    output.fill()
+    output.stroke()
+    output.fillStyle = '#a5f3ff'
+    output.beginPath()
+    output.moveTo(x + dx * 9, y + dy * 9)
+    output.lineTo(x - dx * 5 - dy * 5, y - dy * 5 + dx * 5)
+    output.lineTo(x - dx * 5 + dy * 5, y - dy * 5 - dx * 5)
+    output.closePath()
+    output.fill()
+  }
+
   function paint(world: World, state: Pick<State, 'position' | 'heading' | 'step' | 'smokePpm'>,
     openDoors: readonly string[] = [], field = sampleSmokeField(world, state.step)) {
     const image = pixels.createImageData(textureCanvas.width, textureCanvas.height)
@@ -161,10 +176,6 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
       contours.add(new T.LineSegments(geometry, levels[index] === lethal ? limitMaterial : contourMaterial))
     })
     for (const [id, mesh] of doors) mesh.material = openDoors.includes(id) ? openDoor : door
-    agent.visible = world.showAgentOnMap
-    const [x, z] = state.position
-    agent.position.set(x + .5, .76, z + .5)
-    agent.rotation.y = ([0, -Math.PI / 2, Math.PI, Math.PI / 2] as const)[state.heading as Heading]
     renderer.render(scene, camera)
 
     output.fillStyle = '#131d23'
@@ -184,7 +195,7 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
     const occupied = [...layout.rooms.map(room => room.anchor), ...Object.values(layout.exits),
       ...layout.doors.map(door => door.position), ...(layout.zones ?? []).map(zone => zone.position)]
       .map(point => screen(point, .52))
-    if (world.showAgentOnMap) occupied.push(screen(state.position, 1.05))
+    if (world.showAgentOnMap) occupied.push(screen(state.position, .72))
     lines.forEach((vertices, index) => {
       let best: Point | undefined
       let clearance = 0
@@ -210,14 +221,6 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
     for (const room of layout.rooms) plate(room.id, room.anchor, 'room')
     for (const item of layout.doors) plate(item.id, item.position, 'door')
     for (const [id, point] of Object.entries(layout.exits)) plate(id.replace('_', ' '), point, 'exit')
-    if (world.showAgentOnMap) {
-      const [ax, ay] = screen(state.position, 1.05)
-      output.strokeStyle = '#a5f3ff'
-      output.lineWidth = 1.25
-      output.beginPath()
-      output.arc(ax, ay, 13, 0, Math.PI * 2)
-      output.stroke()
-    }
     if (world.ventilation) {
       const window = world.ventilation.window
       const [dx, dz] = directions[window.wall]
@@ -225,6 +228,7 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
       const [wx, wy] = screen(point, .53)
       text(state.step >= window.opensAt ? 'W1 OPEN' : 'W1', wx, wy, '#a5e6ee', 11, 'center')
     }
+    if (world.showAgentOnMap) drawAgent(state)
 
     output.fillStyle = '#34474a'
     output.fillRect(27, 650, width - 54, 1)
@@ -242,13 +246,13 @@ export function createSmokeOverview(layout: Layout, mount: HTMLElement) {
   }
 
   function dispose() {
-    const geometries = new Set([cube, fieldPlane, headingGeometry])
+    const geometries = new Set([cube, fieldPlane])
     scene.traverse(object => {
       if (object instanceof T.LineSegments) geometries.add(object.geometry)
       if (object instanceof T.InstancedMesh) object.dispose()
     })
     geometries.forEach(geometry => geometry.dispose())
-    for (const material of [deck, wall, cap, door, openDoor, portal, marker, fieldMaterial, contourMaterial, limitMaterial]) {
+    for (const material of [deck, wall, cap, door, openDoor, portal, fieldMaterial, contourMaterial, limitMaterial]) {
       material.dispose()
     }
     texture.dispose()

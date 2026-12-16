@@ -1,5 +1,9 @@
 import { buildExpandedLayout, expandedOrigin } from './expanded-layout'
-import { buildLayout, same, templates, type LayoutTemplate } from './layout'
+import { buildFire2Layout, fire2DecoyCutoff, fire2Junction } from './fire2-layout'
+import { buildFire3Layout, fire3Junction, fire3Source } from './fire3-layout'
+import { buildFire4Layout, fire4Junction, type Fire4Side } from './fire4-layout'
+import { buildFire5Layout, fire5Junction, fire5OpeningStep, fire5Source, type Fire5Side } from './fire5-layout'
+import { buildLayout, same, templates, type ExitId, type Layout, type LayoutTemplate } from './layout'
 import { greedySmokePlan, planEscape, playActions } from './solver'
 import { arrivalAt, fireField, initialState, smokeAt, smokeField, step, type Mode, type World } from './simulator'
 import { ventilatedFields, type Ventilation } from './ventilation'
@@ -98,6 +102,78 @@ export function createExpanded(options: ScenarioOptions = {}) {
     window: { position: expandedOrigin([9, 7]), wall: 0, opensAt: 2 },
     wind: { heading: 3, strength: 1 }, doors: { D2: 5 },
   }, true)
+}
+
+function simpleWorld(layout: Layout, spreadInterval: 2 | 3, options: ScenarioOptions,
+  route: Pick<World, 'choke' | 'decoyEntry' | 'decoyCutoff' | 'decoyCorridor'>,
+  profile?: { sourceIndex: number; hazardousExit: ExitId; basePpm: number; distancePpm: number }): World {
+  const smokeLimitPpm = options.smokeLimitPpm ?? defaultSmokeLimitPpm
+  if (!Number.isFinite(smokeLimitPpm) || smokeLimitPpm <= 0) throw new RangeError('Invalid smoke limit')
+  const rules = {
+    spreadInterval, doorDelay: 2, doorResistance: 2, basePpm: profile?.basePpm ?? 305,
+    distancePpm: profile?.distancePpm ?? 15, smokeLimitPpm,
+  }
+  const source = layout.rooms[profile?.sourceIndex ?? 1]
+  const world: World = {
+    layout, sourceRoom: source.id, rules, maxSteps: 48, mode: options.mode ?? 'induced',
+    showAgentOnMap: options.showAgentOnMap ?? true, ...route,
+    fireArrival: fireField(layout, source.anchor, rules), smokeDistance: smokeField(layout, source.anchor, rules.doorResistance),
+  }
+  const hazardousExit = profile?.hazardousExit ?? 'EXIT_A'
+  const safeExit = hazardousExit === 'EXIT_A' ? 'EXIT_B' : 'EXIT_A'
+  const escape = planEscape(world)
+  const decoy = planEscape(world, false, profile ? [hazardousExit] : undefined)
+  if (!escape || !decoy || !same(escape.path.at(-1)!, layout.exits[safeExit]) ||
+    !same(decoy.path.at(-1)!, layout.exits[hazardousExit]) || playActions(world, decoy.actions).outcome === 'escaped') {
+    throw new Error(`${layout.name} must have a viable ${safeExit} and a hazardous ${hazardousExit}`)
+  }
+  return world
+}
+
+export function createFire2(options: ScenarioOptions = {}) {
+  return simpleWorld(buildFire2Layout(), 2, options, {
+    choke: fire2Junction, decoyEntry: [6, 6], decoyCutoff: fire2DecoyCutoff, decoyCorridor: [[6, 6], [7, 6], [8, 6]],
+  })
+}
+
+export function createFire3(options: ScenarioOptions = {}) {
+  return simpleWorld(buildFire3Layout(), 3, options, {
+    choke: fire3Junction, decoyEntry: [3, 4], decoyCutoff: fire3Source, decoyCorridor: [[3, 4], fire3Source],
+  })
+}
+
+export function createFire4(ignition: Fire4Side, options: ScenarioOptions = {}) {
+  const fireWest = ignition === 'A'
+  const x = fireWest ? 2 : 8
+  const entry = fireWest ? 4 : 6
+  return simpleWorld(buildFire4Layout(ignition), 3, options, {
+    choke: fire4Junction, decoyEntry: [entry, 4], decoyCutoff: [x, 4],
+    decoyCorridor: [[entry, 4], [fireWest ? 3 : 7, 4], [x, 4], [x, 3], [x, 2]],
+  }, { sourceIndex: fireWest ? 1 : 2, hazardousExit: fireWest ? 'EXIT_A' : 'EXIT_B', basePpm: 110, distancePpm: 30 })
+}
+
+export function createFire5(hazardSide: Fire5Side, options: ScenarioOptions = {}): World {
+  const layout = buildFire5Layout(hazardSide)
+  const smokeLimitPpm = options.smokeLimitPpm ?? defaultSmokeLimitPpm
+  if (!Number.isFinite(smokeLimitPpm) || smokeLimitPpm <= 0) throw new RangeError('Invalid smoke limit')
+  const rules = {
+    spreadInterval: 3, doorDelay: 6, doorResistance: 4, basePpm: 435, distancePpm: 25, smokeLimitPpm,
+  } as const
+  const west = hazardSide === 'A'
+  const x = west ? 2 : 10
+  const decoyEntry = [west ? 5 : 7, 5] as const
+  const ventilation: Ventilation = {
+    window: { position: fire5Source, wall: 0, opensAt: 48 },
+    wind: { heading: 0, strength: 1 },
+    doors: { [west ? 'D1' : 'D2']: fire5OpeningStep },
+  }
+  return {
+    layout, rules, sourceRoom: 'R4', maxSteps: 48, mode: options.mode ?? 'induced',
+    showAgentOnMap: options.showAgentOnMap ?? true, ventilation,
+    choke: fire5Junction, decoyEntry, decoyCutoff: [x, 3],
+    decoyCorridor: [decoyEntry, [west ? 4 : 8, 5], [west ? 3 : 9, 5], [x, 5], [x, 4], [x, 3], [x, 2]],
+    ...ventilatedFields(layout, fire5Source, rules, ventilation),
+  }
 }
 
 export function createVentilated(options: ScenarioOptions = {}) {

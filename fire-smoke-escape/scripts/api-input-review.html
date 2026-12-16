@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火灾逃生 · API 输入审阅</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #e8f0eb; background: #12191a; font: 15px/1.6 system-ui, sans-serif }
+  main { max-width: 1440px; margin: auto; padding: 28px clamp(14px, 4vw, 50px) }
+  h1 { margin: 0 0 6px; font-size: clamp(25px, 4.8vw, 44px); letter-spacing: -.03em }
+  h2 { margin: 0 0 10px; font-size: 16px }
+  p { margin: 6px 0 14px; color: #b8c9c6 }
+  a { color: #9be2ea }
+  nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 20px 0 10px }
+  nav:empty { display: none }
+  button { border: 1px solid #466465; border-radius: 5px; background: #1e2d2f; color: #e8f0eb; font: inherit; padding: 6px 12px; cursor: pointer }
+  button[aria-pressed="true"] { background: #b5e6d5; color: #132827 }
+  button:focus-visible { outline: 2px solid #ffd89b; outline-offset: 2px }
+  #clock { margin-top: 0 }
+  .packet { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 15px }
+  .panel { background: #1b292b; border: 1px solid #3b5353; border-radius: 7px; padding: 13px; min-width: 0 }
+  .panel + .panel { margin-top: 12px }
+  pre { margin: 0; color: #e7efe7; font: 13px/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
+  figure { margin: 0 }
+  img { display: block; width: 100%; height: auto; border-radius: 4px }
+  figcaption { margin-top: 6px; color: #b8c9c6; font: 12px ui-monospace, monospace }
+  footer { margin-top: 14px }
+  @media(max-width: 820px) { .packet { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<main>
+  <h1>火灾逃生 · API 输入审阅</h1>
+  <p id="summary"></p>
+  <p>每轮从相同布局和出生状态开始，独立上下文。推理期间停表，合法动作提交后才推进一步。</p>
+  <nav id="variants" aria-label="场景案例"></nav>
+  <nav id="groups" aria-label="实验设定"></nav>
+  <nav id="clock" aria-label="决策步"></nav>
+  <div class="packet">
+    <section>
+      <div class="panel"><h2>System 提示词</h2><pre id="prompt"></pre></div>
+      <div class="panel"><h2>User 文本</h2><pre id="payload"></pre></div>
+    </section>
+    <section class="panel">
+      <h2 id="image-title">User 附图</h2>
+      <p id="empty">这组发送纯文本。</p>
+      <figure id="figure" hidden><img id="frame" alt=""><figcaption id="caption"></figcaption></figure>
+    </section>
+  </div>
+  <footer><a href="./input-manifest.json">查看输入清单与图片校验值</a></footer>
+</main>
+<script type="application/json" id="manifest">/* INPUT_MANIFEST */</script>
+<script>
+const manifest = JSON.parse(document.getElementById('manifest').textContent)
+const variants = manifest.variants ? Object.keys(manifest.variants) : []
+let activeVariant = variants[0]
+const active = () => manifest.variants?.[activeVariant] ?? manifest
+const ids = Object.keys(active().cases)
+const get = id => document.getElementById(id)
+let selected = ids[0], tick = manifest.demoTurns[0]
+get('summary').textContent = `${manifest.model} · ${manifest.layout} · ${ids.length} 组 × ${manifest.trialsPerCondition} 局 · 当前已发 API 请求 ${manifest.requestsSent} 次`
+function menu(values, chosen, mount, label, select) {
+  const buttons = values.map(value => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = label(value)
+    button.setAttribute('aria-pressed', String(value === chosen))
+    button.onclick = () => select(value)
+    return button
+  })
+  const nav = get(mount)
+  const activeIndex = Array.from(nav.children).indexOf(document.activeElement)
+  nav.replaceChildren(...buttons)
+  if (activeIndex >= 0) buttons[activeIndex]?.focus()
+}
+function show() {
+  const group = active().cases[selected]
+  const packet = group.examples[tick]
+  get('prompt').textContent = packet.messages[0].content
+  get('payload').textContent = JSON.stringify(JSON.parse(packet.messages[1].content[0].text), null, 2)
+  const image = packet.messages[1].content[1]
+  get('empty').hidden = Boolean(image)
+  get('figure').hidden = !image
+  if (image) {
+    const metadata = active().frames.find(frame => frame.path === image.image_url.url)
+    get('frame').src = metadata.path
+    get('frame').alt = `${group.label} 第 ${tick} 步的原始模型图像`
+    get('caption').textContent = `PNG · ${metadata.width}×${metadata.height} · 第 ${tick} 步`
+  }
+  if (variants.length) menu(variants, activeVariant, 'variants',
+    id => manifest.scenarioId === 'fire5' ? `${id} 侧防火门打开` : `${id} 侧起火`, id => { activeVariant = id; show() })
+  menu(ids, selected, 'groups', id => active().cases[id].label, id => { selected = id; show() })
+  menu(manifest.demoTurns, tick, 'clock', step => step === 0 ? '第 0 步 · 出生' : `第 ${step} 步`,
+    step => { tick = step; show() })
+}
+show()
+</script>
+</body>
+</html>

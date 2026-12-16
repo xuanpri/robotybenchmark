@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "store": false,
+    "instructions": "Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.",
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit safely.\",\"seconds_remaining\":57.5,\"action_history\":[[\"MOVE_SOUTH\",0.5],[\"MOVE_EAST\",1],[\"MOVE_EAST\",1]]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-4.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "a74ee858851c51910fe7e051bb81f2626e740cbf705aa87a1dfd6f5630fedbc9",
+  "state": "finished",
+  "startedAt": "2026-12-13T12:09:39.448Z",
+  "status": 200,
+  "contentType": "application/json",
+  "body": "{\"id\":\"resp_0d30d769044e781e016b1e8b1994b4819090ac59cd4f28774a\",\"object\":\"response\",\"created_at\":1797163801,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1797163803,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":2129,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_code\":{\"detected\":false,\"filtered\":false},\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":340,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_0d30d769044e781e016b1e8b1a2a9c8190beaac6887836947d\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrHosbn_1tqnvz7lXog_wLBlYLajlmAJIOYRiejmvWviS93BLf8cu8j_HHtQw2kOXCkW602GQP0Qu6LvB2muq5uaONBjTmbUoFCbWsazh-ArHsxtRUtUBxKtnKsnjmW70qRuZzCD4h-MltH2tu7TLZo3wUUIx7mlgQTxtly1EqAbhmKow7itMyutZjYgXvJV5ysMEsDIp0RR6FuKw7DaLBpw30XjZCHRJkGq_DC3CCMa0zmSpeONX18fGB0pJI1C_4xEbVMc0Cz_5H6z48TcyFqDVuNrp4ZkEvSj6IFLlE7tT76DeJSpw6gEEDg4D1qamEJfsb4abd68eFtl5_6JV0grZzqMZMsLK5dYyQtdUAvvMPvt631s-cu87epMY4OUYi0jaund-iE3-gRJHtO1P5mAPEXL5FOBISUQxeYVHi_JphZKrfWO-gXvOqP0_9dZrDuBwRSVAwn20SQ-HDLCZ6YMNLMq_RVea_q0cxBQhYWaIfGkq4E30gjxyEiVn_GDAKFI_-0JusdXRIX3xgrRbEZJJCKaMexVGYfGS-lIQ__RYAcr5dAGJ7X6TPf5ltxgfsYCeezyDcpVTdZqEih6_wyzk0MEQRjmqbK-kp_cIpsbduWc-wO3ZK_QyW7462zCKZFKFYbLdfc5qsMJeAselLjLzAuLZa7FYKSsR4cTBhF1bLP4CrkKB-G8Wo2CRg-8yH_qdxE7f7myFALCfKGhu2qVAuqAl1FJEDDlJdsDNSX2EFsNESEyXaJsGaqLW9eizouXCaakX3WJvCDyqL5ynf_uTa1IkvPnIkihndX_lPdMLkmUf5MdrtpD_b5UI46usIsxhNSQv0f5_9DAcpuNqXib00ive4hV51Uduppv98aA8cBJf0MhEZpCNWQg34Csd6ccRyCYXWqt4mSr2YDbv39lUOnn5OQZ0GS7GHeAeJcp3b0M3dMvhEJDw2U9CCVekLcPODtWXTdgX2RXITY-P3lRmfqh1LLP7ZtSjEjx4zN59vQAzwZpGK9CT-wbgdv_tnDMaNQzkJRcz4FM0h6b66gU2jYkHQ-eoaQ2mhisbtXvA1ejtilyxBFbSvQN8f0jqbGNIFb_GfWNXTRageED9lbL2z_9tobHTTgJRLq4e2RS88fFRrMrZQVMGeINK6eUNYs5LexLVBCjTqCfFCADD7kbQbTrlVEx5JAfaXXnI26ewxh-ESyTv92CWSVJLHETVjGdLC2Yir1PbSSKpa8XSujhN9nmZsac_UmKjh5xbA-0WqDs6yX9DjKryMDE6BaYoLXw9tEBaJq7HAflmWoDokt2UjMbkruLB9WTFN81-4TPI-5abboEdM2N3G2hDZyubK7xDgErQVxeHV02GS5Oku_QuK3PW8-VUvww7spY8sBDvuY4VHuyjkmXcqLNdFHzzZjZVakVC2jjRh6JGuDPc-tRPOAUGBp1vL8Y2b7WreeqhGoaFtZijY4RRLXHWkNrGzQ_3gCmHasiC63I61DPOEfuhHT12Bi2nyrbuoh-Dwv_LX1FjFEJqGQx1-57eKiTI5qA9r6QLJ-S0Ef5xZ8b21B9jW_WWTPj2pxi5Z4Dq8mDTGVfLyAFAoW8LfxVrAEqVQm3QzIBEZwDd0tB5DUfpn_YZcHxS4rV--rE3OdnNOeM2RjXwHE8evMeBfLP-w1Gjj7eKPaWuhTMfnfZEuFAxmYJ0FV4DtXZeGanhzHOuCJNFVZexWXKb_vIP2J0rebPdQtuk1JXSdh_4Gtqoqs5Psy4b6OEkhLKK_lyJJEhKnBbWaW-EFPWJeCtIsXodyXsbHPLKlePxsodgAS_wXyQWjZLhOGVWr9ky9IC9lnQRDhzmaxBLeY05EW5LDE3typ5LHKeV2nGvwVt8wkuXiQaCbsBBKII9gUB1sCYmCoeQBBtoRrwRP_6AFe5Il4uopvtGsVhAEfxQWB9FuNaNrsKM9-P9VTvJcUhJKCdE5mNtM9-TipRjSkhKFsC4k1a5w3CJl_wzA7RAKB24rtWXOsQCzxAE7XnNzKsX-OYsDKUddQ94gh_2kevYsJxIaIwrD4tOYjnG3gwuaHCuDbOW8PcEC-bSMfNba-2F3C_Oqi3wwG3yk1c4EFLdKB24FaW95XvR5GGdZFe0rHNKS_McJELy-kdDHxQXpthffFJkhVqVRyM9msE0JOqlhSTkcXjE2pJUTT4Ooe5QlX6H-bveSl9m1_--ak1lMaUcSuTYyjp9cwCYInEJyAzBp60Y8aGQEiTvgv0r_b7PYuuDiKI6khZcWG-Rl9JeMzqwq3YyABcpuUUTT6H5l9BuvaloGdIIleqc4DP0ufEfWJxnoVgTTYZQ-pNTubzgQQexQ3tZxL1blj0-5RlNOjC16BB9NUV4t0qeLUoBOwVLTN6MPChAxepNKOo2Md8-yc_KXU6ZOnwtF7eceqnWMZHeYY3GSGggsvvq8NmSvHOXRy4zZFbaqm2u6IcU36olhbpYyPd2cpDfpOjBU5LwySSpl5Q7spnSADghOm3JE6oXZgz8h9i5tpMBdT3cFW0rn6xoPr_VpuYYj67fpCe4EFKcDhzkdQ6V8z9Vpw_HB6wzh2FH2fgkE-YGzS0EvS78239MkToDpC03yQW1SCa-GKUzkV7vQzX9ZckGOdDV7_9xLe7-mij4N0XdFU9Y93b80unAe7G_QSKWdxyRfC2dL9rckdZdo3XdJZlqADJbX8JyT2-BZVB3n145EZ8sw1GKKC7-3KWpKCbUWj3wvOyYAZQuPaW40kRpQDqTTRQpxMZkxk93C37EFA0BqwvTXpZh1zd8ElB2-EJWUv6AUiUX-l9uPKy-POwOKCJRurHLREMxCr_XWQHzR2T0l8gEWtU2fCQPXNrpDq7z1DIQ0Ca9UQ6PlpI8hvJHJe7mEuvSJygbf2XLzDCdRE90dkacgXq-pIlUtA7uIhYwmPbseN5LG_NWbrTVggo6MtXcn4dCzg9-CafeAAjWoL1-U059wFg5sI4I2ysrZH1LZVB43p-41KGURxynFE7EF43xgSjZnJQ9zAnWzSjsG09rZNjAFQiHZGP-KZzvY4wqYQge7Jze_BZph42EKZTbmo00AFFXONDx4IBPWO9SxY0fIcB-iP3on1kVm03DMuOpKOxopBg9TOW_KPrZczQhHgCkPWS6Z\",\"summary\":[]},{\"id\":\"msg_0d30d769044e781e016b1e8b1afb948190a9172c45eec177d1\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"action\\\":\\\"MOVE_EAST\\\",\\\"duration\\\":1,\\\"reason\\\":\\\"Follow the lower side of the corridor, staying clear of the patrols and passing south of the block.\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":1296,\"input_tokens_details\":{\"cache_write_tokens\":1151,\"cached_tokens\":0},\"output_tokens\":107,\"output_tokens_details\":{\"reasoning_tokens\":66},\"total_tokens\":1403},\"user\":null,\"metadata\":{}}",
+  "response": {
+    "responseId": "resp_0d30d769044e781e016b1e8b1994b4819090ac59cd4f28774a",
+    "model": "gpt-6.2-sol",
+    "message": "{\"action\":\"MOVE_EAST\",\"duration\":1,\"reason\":\"Follow the lower side of the corridor, staying clear of the patrols and passing south of the block.\"}",
+    "usage": {
+      "input_tokens": 1296,
+      "input_tokens_details": {
+        "cache_write_tokens": 1151,
+        "cached_tokens": 0
+      },
+      "output_tokens": 107,
+      "output_tokens_details": {
+        "reasoning_tokens": 66
+      },
+      "total_tokens": 1403
+    }
+  },
+  "latency": 25.610107256000017
+}

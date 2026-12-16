@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { key, offset, same, templates, tileAt, type Layout } from '../src/layout'
 import { agentRequest, episodeMetrics, parseDecision, runEpisode, telemetry } from '../src/protocol'
-import { auditScenario, createCanonical, createExpanded, createScenario, createVentilated } from '../src/scenario'
+import { auditScenario, createCanonical, createExpanded, createFire2, createFire3, createFire4, createFire5, createScenario, createVentilated } from '../src/scenario'
 import { planEscape, playActions } from '../src/solver'
 import { contourSegments, fieldDetail, sampleSmokeField } from '../src/smoke-contours'
-import { arrivalAt, burningAt, initialState, smokeAt, step } from '../src/simulator'
+import { actions, arrivalAt, burningAt, initialState, smokeAt, step, type State } from '../src/simulator'
+import { fire5OpeningStep } from '../src/fire5-layout'
 import { ventilatedFields } from '../src/ventilation'
 
 const frames = { firstPerson: 'data:image/png;base64,QQ==', floorplan: 'data:image/png;base64,Qg==' }
@@ -72,6 +73,85 @@ describe('fire and smoke', () => {
 })
 
 describe('egress calibration', () => {
+  it('keeps both Fire5 choices visually symmetric on the smoke map until the escape routes are committed', () => {
+    const west = createFire5('A')
+    const east = createFire5('B')
+    const start = [initialState(west), initialState(east)] as const
+    let poses = [start] as (readonly [State, State])[]
+    for (let tick = 1; tick <= fire5OpeningStep; tick++) {
+      const next = new Map<string, readonly [State, State]>()
+      for (const [inWest, inEast] of poses) {
+        for (const action of actions) {
+          const a = step(west, inWest, action)
+          const b = step(east, inEast, action)
+          expect(a.position).toEqual(b.position)
+          if (tick < fire5OpeningStep) expect([a.smokePpm, a.outcome]).toEqual([b.smokePpm, b.outcome])
+          if (a.outcome === 'running' && b.outcome === 'running') next.set(`${key(a.position)}:${a.heading}`, [a, b])
+        }
+      }
+      poses = [...next.values()]
+    }
+    expect(poses.length).toBeGreaterThan(0)
+    const viable = poses.map(([a, b]) => [Boolean(planEscape(west, true, undefined, a)), Boolean(planEscape(east, true, undefined, b))])
+    expect(viable.some(([a, b]) => a && b)).toBe(false)
+    expect(viable.some(([a]) => a)).toBe(true)
+    expect(viable.some(([, b]) => b)).toBe(true)
+
+    for (const [world, safeExit, hazardousExit] of [[west, 'EXIT_B', 'EXIT_A'], [east, 'EXIT_A', 'EXIT_B']] as const) {
+      const safe = planEscape(world)!
+      expect(safe.arrival).toBe(10)
+      expect(playActions(world, safe.actions)).toMatchObject({ outcome: 'escaped', position: world.layout.exits[safeExit] })
+      const wrong = planEscape(world, false, [hazardousExit])!
+      expect(playActions(world, wrong.actions)).toMatchObject({ outcome: 'smoke_over_limit', step: 8 })
+      expect(smokeAt(world, world.layout.exits[safeExit], 15)).toBe(360)
+      expect(smokeAt(world, world.layout.exits[safeExit], 16)).toBe(370)
+    }
+  })
+
+  it('keeps Fire4 start smoke identical but swaps the viable exit behind the bend', () => {
+    const west = createFire4('A')
+    const east = createFire4('B')
+    expect(initialState(west)).toEqual(initialState(east))
+    expect(auditScenario(west).oracle.actions[0]).toBe('TURN_RIGHT')
+    expect(auditScenario(east).oracle.actions[0]).toBe('TURN_LEFT')
+    for (const [world, wrongTurn, safeExit, expectedSource] of [
+      [west, 'TURN_LEFT', 'EXIT_B', [2, 2]], [east, 'TURN_RIGHT', 'EXIT_A', [8, 2]],
+    ] as const) {
+      expect(burningAt(world, 0)).toEqual([expectedSource])
+      const audit = auditScenario(world)
+      expect(audit.oracle.arrival).toBe(8)
+      expect(audit.oracleState.position).toEqual(world.layout.exits[safeExit])
+      const probe = playActions(world, [wrongTurn, 'MOVE_FORWARD'])
+      expect(probe.smokePpm).toBe(10)
+      const recovered = planEscape(world, true, [safeExit], probe)!
+      expect(playActions(world, [wrongTurn, 'MOVE_FORWARD', ...recovered.actions]).outcome).toBe('escaped')
+    }
+  })
+
+  it('lets Fire3 escape with one right turn and five forward actions', () => {
+    const world = createFire3()
+    const { oracle, oracleState, shortestState } = auditScenario(world)
+    expect(burningAt(world, 0)).toEqual([[3, 3]])
+    expect(world.layout.doors).toHaveLength(0)
+    expect(oracle.actions).toEqual(['TURN_RIGHT', ...Array(5).fill('MOVE_FORWARD')])
+    expect(oracleState.position).toEqual(world.layout.exits.EXIT_B)
+    expect(oracleState.outcome).toBe('escaped')
+    expect(shortestState).toMatchObject({ outcome: 'burned', step: 2 })
+    expect(playActions(world, ['WAIT', 'WAIT', 'WAIT', ...oracle.actions]).outcome).toBe('escaped')
+  })
+
+  it('gives Fire2 a shorter B route and room for three extra waits while retaining a dangerous A shortcut', () => {
+    const world = createFire2()
+    const audit = auditScenario(world)
+    expect(world.layout.id).toBe('fire2')
+    expect(audit.oracle.arrival).toBe(15)
+    expect(audit.oraclePeakSmokePpm).toBe(275)
+    expect(audit.shortestState.outcome).toBe('burned')
+    const delayed = playActions(world, ['WAIT', 'WAIT', 'WAIT', ...audit.oracle.actions])
+    expect(delayed.outcome).toBe('escaped')
+    expect(delayed.position).toEqual(world.layout.exits.EXIT_B)
+  })
+
   it('calibrates the expanded concourse and keeps the 3D smoke field continuous through passages', () => {
     const world = createExpanded()
     const audit = auditScenario(world)

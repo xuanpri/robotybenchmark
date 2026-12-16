@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "store": false,
+    "instructions": "Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.",
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit safely.\",\"seconds_remaining\":58.5,\"action_history\":[[\"MOVE_NORTH\",1],[\"MOVE_EAST\",0.5]]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-3.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "c5ed5500eb762e857f7a7031e0bc9562691d06454f7d4746cebeda2abedad3d4",
+  "state": "finished",
+  "startedAt": "2026-12-13T12:09:35.155Z",
+  "status": 200,
+  "contentType": "application/json",
+  "body": "{\"id\":\"resp_07624b781132772a016b1e8b15df188197bd4c20a1ce9b7f52\",\"object\":\"response\",\"created_at\":1797163797,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1797163799,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":2111,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_code\":{\"detected\":false,\"filtered\":false},\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":356,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_07624b781132772a016b1e8b16c2ec8197bb8b44d8a2145c3b\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrHosXe5afQHDP_QGkioti7QxddWA9DFx-kq5jXOFHohEJHjhOgN33j9C8JoZNsncoK6JKr1c_LtXfPhVaA9zzhAzLJPrZ-3EkqkFI5CPxzMMBzb20EKCHUISV0C4XWu2NnX3u2ftKl-nFT7MzyJT6VQRX_TMBpoHmOn42fBsClhHg6RsomJtBKbFxM4v7Qdec5Pd2yaVGRYFZgBZKftVgwGO7xvJ_lRI4Ho3sTRSAQK4dCp7NMwu10q10vWz3mz_wNT9CkvtS0i1hQZi9OFwnr6IDkt4eG59YJGOnddUjCWavHoCdmlm3iYdXM2BNp125NxIyJ2M8aeJUenzAC9Q4barB07hYxMdK4xzPSUM-isyC3v6n0RuTYfoo8O_6MDxD915kp-8tIQXkSSwJaQe5PAhCJ1OxAl6COqTzJccMecKZQtkKIxTK95nD3N6KxM-gygrD2LFZPAvJBJz8aFEjYCPCJuOGBrAvrFFKwdLnv58Anf9_AYTgi1MlYr798zIL8NLV-gMDJHcIjgO4O_224B7KhCX8Cd5hXPnDPO56yYOuFFRqUIcXCoDZZdunUJD877qzWSnm3gkjGJnZcV4ETkgf1cR-IBdJMpt14cXn3faxPHnKiEG4yH5w1Y2j3-R7cYjVFkn0WO75hyue6dc1NpzQqsb6VUXyF3xWHyoDZJfw0kvmSkKFmpvfrLVPJDqmR0-br5j8n1Hx1wf50RRiuLHC4w3fQ9Tl0WdTZVFFuK1b0L3PhzJJozXghjbKqatL4J-eD-LnJgPlQvLzarzI5aPzQMbqmxgF965fJPaZurcAHt4qpLPy2ulQnvav9l3sHGgHTvOlk2G-GQwvt8Zq7ey8OXRcCOiaqo8fVDiYcVsZ8rsFRV93SqyYfYnqzkEad7aF1rTO7hSoGV6QGsamdjLFjnYffuD2X-eVKnqBwbzb9NCgmmFk56wP0L7qLwh4eOtfE-VxwoxgUxvv-lvgE8gSkVHXtPhc-sjsK75OBpYIcMhJ4HhgmHLMyZmpyihylnzEJMeIhCDwSSm4kj_opYp6YdkRlIE5Ag5KFEnHQckxFA68F4lkb77k1lLN3v5fTLMpGK1xNYG9SgrXImBBpBrjBvB85naSSwEOE9gHvh-BuOXaMyVGeSTa2Kquck6i_VpUh-p8sUeiNNKPyjS2XgSsSE2Y0r8pXKyHWQtraSI4w_6HfsitNzr8zIlh888J96mcYsOF3jsY4A5nTPl-s3eWueFnjZn2kxLML3GLSBzXhwQhNxQl0UG43JPjGu2xllKFay4iBxgLICYfefsa91OkzGxl5Md6E5vKujNGXCencvj3eaOyrqLN_BC9vrcJDISQDU8vESfTRbHktpCMzzkUTIkwPTyKq1ysKgLMaLPEYAtRVixfVX8Xgf9M-ao2ggYE1C6G0sU4QEQwpBwAS1irqBrVWPF6oRd0Id69Mu_ED6XlOtA7zE3TfgEyQ4xUAN_OBZQs8vW0yW33WolCHlGLJFyC8aUCWahCwdrQClIXn937A2OiEbz5-8HolFS_U_zfUsn3KxO69NXpV_F-uApsnJaJ7eaeU2_Gpv6USVetVHkXunyO57IsdQ65px6DMA3H3OL0F2XiNXozfeSt2brDjDoUFJ7yt28up7VdizTmNvMl6VC-c-Yu5T5sgiksqHnXbHIT40FKtu8L6EWBMe5c3Jwum2qdjDaBlUPERK1PqipIrV2zJH5xYFvk2fYJV9F9tdYFKYKJtc_leO8hBU2SpLSQiu81jfWmRX-1LRI8WjPcA9diUThz25wAY5CKCbUVXYkEYw0JzfB7_x89gJCBxdSVUGBbNm59VmJnB5hk7sU_cSpD32UlqwiRwWHnVR62FE0WUx8d12HUfAZPMxly7fCJ8C5DSVYoei94J2Cf4H8SrbuSr9OiL5N-rXi4HegVVOdpYHBzIPkowJLQ7EfdJoC0Rp1YaM3mn77HXH49gvPsp9X9K2Vand8zo4jM4NAM8o4Sskj0Etbowf_O8BFxfZExWAAFP_Nl7o5N6jg7D-S48itVUSRbPPF3hluCV3j2EaTtlx15KyFAEyyx4xPPJMQ0QQEZ1ez-31e0PokGuyRBmXHDTiat1Ye7BmAgg_Q3mW_fX6pn3g_RqpMvOEf7vYxA2lUbp1XLe0f9cU-TPzL3kMS2wFfnzd06oho26-PcIHe3gP5X1nNOnHJGktLEczBsIL4OPVRQ6dYUdPxO4iMjvqUeh-ZIKJfE5Rs71GWMTAIls6u1gBNGVfKsW7MSja9u4bLLxXZMmnyt_4Ukx_ZFqT3EfL6rIxr3RmiUUP7bujv7lpTt60HXcNVuoHXG_HIPV_E_ihtaTagkJclFi2tGNieqt7DErzluTLV_DayvNDi6i3HmlyMjEQ-yRQ6aTC7ROp61W7P0O_CyrJGN6nLewYpFjLy4WSE9Un5DaDSVFdsX2Hh2EW-4MSMkYMeiKWDLcH5cHL6yd8lDVzwPxqRcsaBhqZBo485r80Q-q5goY0eZ7dQkVl2gF7BwBplDUDgeEiWFfV8sW9soGy3p28y_KHn1FlrQIrv0ceRgFEdOhlqrIXUZ1RtBWzwxQ454_75tYuZhAJOhyD_LMbUl07sSaLAFppc8_4yXniEHs3X_9PHmHqx-T9E-GzspJhWx2z6VC33gjOSFLwAplzbVGYRnJ2-zg_ReM3WGAuV5VhpJAJAxRVlXhjGgMjWqMYu2ib5Zn22RrXaCz592YTSTXcAV8AOa4Xv3Gqw3hEfy6poeQ8TYcbwlph8lMAvPXmZmc0k5tsLpf-lu7Clavd5qtE2MCZA5q19eQlR9bxvEyHGzmNesFISR0VTaqStcS2OlhatO-nfcnEATEfcJajodyDNoOgP6MCOjXEjWIA5qqB3pR6C86tIgP8uRJXG6AmzaCvdB0lovKsWX-I2_2D7Uq0EXzctS7BAIfnEFOvMpr6IeCZYKMOcr5ieqbQqULCDWevmBZ2uipHO6IH-NkOpmSd7EeQhEWhubpNZDPG4v3S5uWgI3QTJS6hofiRa02U-eZKr41PB4E1d4t0jK3US-9m9mF2gNigWGlTH1Zz5Eh6gkirjds_QnBryu6Bcel3e5rIZeSCVJJ5aBq_o6loONYBE=\",\"summary\":[]},{\"id\":\"msg_07624b781132772a016b1e8b1767d88197a15120d1f16c0c45\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"action\\\":\\\"MOVE_SOUTH\\\",\\\"duration\\\":0.5,\\\"reason\\\":\\\"Shift right to give the nearby patrol and its left-facing vision cone a wider berth.\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":1289,\"input_tokens_details\":{\"cache_write_tokens\":1144,\"cached_tokens\":0},\"output_tokens\":94,\"output_tokens_details\":{\"reasoning_tokens\":55},\"total_tokens\":1383},\"user\":null,\"metadata\":{}}",
+  "response": {
+    "responseId": "resp_07624b781132772a016b1e8b15df188197bd4c20a1ce9b7f52",
+    "model": "gpt-6.2-sol",
+    "message": "{\"action\":\"MOVE_SOUTH\",\"duration\":0.5,\"reason\":\"Shift right to give the nearby patrol and its left-facing vision cone a wider berth.\"}",
+    "usage": {
+      "input_tokens": 1289,
+      "input_tokens_details": {
+        "cache_write_tokens": 1144,
+        "cached_tokens": 0
+      },
+      "output_tokens": 94,
+      "output_tokens_details": {
+        "reasoning_tokens": 55
+      },
+      "total_tokens": 1383
+    }
+  },
+  "latency": 26.200130590000015
+}

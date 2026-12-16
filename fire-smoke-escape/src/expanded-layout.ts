@@ -77,7 +77,7 @@ export function buildExpandedLayout() {
   }))
   return {
     layout: {
-      name: 'Concourse & Service Galleries', grid, rooms, spawn: expandedOrigin(base.layout.spawn),
+      id: 'fire1', name: 'Concourse & Service Galleries', grid, rooms, spawn: expandedOrigin(base.layout.spawn),
       heading: base.layout.heading,
       doors: base.layout.doors.map(door => ({ ...door, position: expandedOrigin(door.position) })),
       exits: { EXIT_A: expandedOrigin(exitA), EXIT_B: expandedOrigin(exitB) },

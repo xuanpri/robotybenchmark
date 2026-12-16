@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "store": false,
+    "instructions": "Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.",
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit safely.\",\"seconds_remaining\":59.5,\"action_history\":[[\"MOVE_EAST\",0.5]]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-2.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "9f637411e41487e3f509c2d105b1a1fea99c4bff89e713bf917d793bc8675d15",
+  "state": "finished",
+  "startedAt": "2026-12-13T10:21:29.746Z",
+  "status": 200,
+  "contentType": "application/json",
+  "body": "{\"id\":\"resp_08e492968bcc8c44016b1e71af6a748196b20941ae597b13a7\",\"object\":\"response\",\"created_at\":1797157295,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1797157298,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":2092,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_code\":{\"detected\":false,\"filtered\":false},\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":331,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_08e492968bcc8c44016b1e71b12d7c8196a26e4098501ca19c\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrHnGy0SR41DFPd2K1ZTuzSPc98ZtBmACe0Fs4A5jr7ORv1JLE7KU787SFe3jekL4wGqhZoAFOVM4zHHJRqHbJZTh4muH2XWKMX5Pt_fyXMiGId4l6i0P6PSF7QSZsTpRz2yKfI0lsBL6XeBAVMjsp-WW0v0ByIDRLQp0DaMACnR8VPnD_Vpab72YrYR3dY3spufXlmm8kzjhjaKEPaFFHvsH2yeWat3Ur0xLh10pGtcc3RwjMOIVJ8xtTv1cdXasFiJiakLQTIpLYA9Y9UfSXf0kE68Cyd253LqG0tKx23aI59p9ArBhwZ7kxv9TK8JowQR5gCMUIrDYSnksm1p1HnOXZjD2ToDbJ_URVmTh-FMJ5fYlr7AyWMwNOYlJKO-Sw0vHSTFZaanoqA9pRtuu4lFxfi9YpCwLYqGJDHc-W_1mHGSp89NUyT1QCMJ9Ait0iPYXaYt94mzqq-aOIgTVtjG7OFxXeL7o5FKOychfOjtNtgWGj_J5aueYr5TQXNCllDM8M437BDByhJO-cj2IDUG7byqjrwM67qeAdyAvB2PjsGI0HUaqUyQAxiYp5hsDD5GMQWMoy8bk3LEe1aP0PZUYcEAyaMgxGRAHNLJ2SpSw9wYR8RSpT1VBvr-myjfJB8Hx9PFUKONJQ9rzIU0T4NHBO51LIIJVZeKXiOzMZuOFrbsneYddjFLuIiWxQixR2or5B9u2mu7HMmpD4HjcQDMGESnWNuXDSg6IrH6gmsSnqR7sTZnli6-NjAYSeGoHnU8-QWRct6zUMvXxNRQn_1B0ob97AXnTgcTLmpGLG2FXYzYQT-TDdk-eDvMHuxbqSeCspHL81z_mQBNTMqzef9Q9iZvaABvVGoqAH9dXW8n6JgCEiqG4c9RyQ6VKMkkg3vWeK5kjEmqJC-IVe34OCDXpjGPvZbUh4Br4_rfUUXMT57Ww5AyLQCsfeT0fgiaQ4hjEwJnGVz5Ci8I0aeGKM7SH5gbYa8_ynUZhf2FiTnivQtR41btkyyQGLMVkNzW1AGY6fY3ispKONHIguy-EAX6Z3qKj41XyDQXehqg6ayBLHbfAe6_RBekOM6RsH3IG4zLBNJVsR43gpH58TiFFNYSEUgPfrACokR6lrP29Z1bxUkVL00oaynOxZVcvKZ6TDq8etOASktm2FPtnA3D3Fkkj4WXaJ3164G1CHfRS9Qoi7vB5DM_4ScjTtU7nYWqnkTPcWFvqmpKCnUuXozGo1bvQDMJLWj8ztj5HMvLvTHZgzjv8PzA_Hhw4qpAMbItV8wLGOz-AnHj-RvrwGEUJ9giiSYp-oNztTZQDOqNJpF_A6kwSSSEnSD3YgJd4yz1qPw9mKkU8LiMaEwBcNq0bQjYfEvM32LhgRV3VjSoUEoAwJ-OHhZsla857lr3INPXDfTEQ60zYkfCEds39dKY_PTC5JYried_seix926cnI99jH4dMtomMu23kai3htIky3XPgYEUnjXYqfLB9CnRS9WoEt4_QKuj8ZbMlOgDItAbYVfE2AJ93TJXd9D1QlfeBPgayiFz2fJnMLTBnbH8pdxF0wQlhOyV73vRmLMjpqgNWbgaH05pwJ4TJI63lmMVHzlUM60strfL1hSPOnMJFCxwzMl8q5AYvz6WnCoY33UVhVNoO_OJCx4r-XBpoMmZlz-MPcLwq8CfamMaVjiRpykGpz9h4EiUZMdlKha5oo38NDl_Bzeir8Kw7lxMXbwsPkvvjZ7rKbhecMTmGQleHVaC7HhiK2QqzsP97N97Fp5Fyf895BidLO_hZ-zExDD6fBAKW7ILjCN09QYmobz2VNncXAPSWkQlU_5oRhlKEicx8WDrJz-LCw0x84U_E6NKstNhD3CtthMocPQIVNoHs_5Rzeh1_WywKTXnH76IwHbl9sIqDMk_hd_tDi2nc0zYLyvBp0J2HkvlW0cMUIWgY6GioaAzLFezMtLYAaXt7gr6ZFILlTQyDv7U6v23pWxlXJ3EIRhYa7bFcaH1vdhNPhp25gYZOl3T-eBDTPEoXjCucViuyoCzmZ92o9LfVm5-NVvf0J70br5Nx_Jxfz-wo40L7N789HYJLMdxTRxNJccv6KzzIsOyUXaulKRtRTLWJ-g3WFXqB_PsTRcCjhX5yM0NZ-HqYY97VUYzWzSSPgarIlm7pnreOVmApaWbPaW-FgMy5PnT2Fdmw3TJU4bhLRS-HWVb_vFi6SYepB9c0UnMmLSc-Ow63iHcX6ATMiZRuXWxItw6sI9wFzWPAHBrErPlN7jedmivBvGp3sPhlVDVp0ExOanUYjZqgThZ4uO1Zx6sSd1tP7KHjZjrXeut547OkiGL9ncB_GyoDFKg00LSfqh_ym00bujdLq8encjFoKpt3EC9lBXSNy1U2L9yUQar1FYRlYr93ANHzQEy5AOF0OxP3_lt1uYL7_pcx4ZXx8-5Q1PS1rrPdCbGVBBwSCdh37Gf7EoYuJh00dNmDDgQsbPyAq4sjHo4YMcSUFLLHR5hnLPWZ2uwo6xYwfyh6RVBZsTUZ-rkS_rMpQ0FvEmqXvo5DpTIi_XcWbGDflq2nCIvPD6P2M6WCiUTE_sSiEOpIN_e8-oCshNL7DsilctKcxJ7SGScIJd2b5r3ySAoDvlOjX_21n9HkVVrifm1Oo2DdaDZ46Qp52KmN9d1rF7HyaTDGrqkHjFB6TG01gTQt1f6rSKJeJizLMJUAttax-7S6tFqVB_Fr_rt5c88O5wkJKU4tD-E065Q3rcR6ZtvGSg9R5J5mqlE0Oyd4T2OOkVZVmLpI6TmYrmBIabfrMqsp3n_AUWDsnIG3BcQSuZKxKAyFYCtV0jIS44k2J78XR29x__Hy-YN346t15DhMOkWHl429WyhCkft-5ORzRyZvCdWmtGCtIVH4X5Acz5SlHVU7SJ5f6lhmbaldYC8TLyUxbWFppDT-23HfSWWiM0DnLIo1GQE278QnqeHaEQkhR3XpYMREEBbh3mXyaYdd7CNwezq_4dNCa55GrSiVqMqIdGfL4oxbMj2ZPHrj4wU2lHTYcdQaIkDPQitLgFaIsKVegZYqrGcmRSxfVTeTpMt0soMhp\",\"summary\":[]},{\"id\":\"msg_08e492968bcc8c44016b1e71b1b0f081968d820fd26ac18998\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"action\\\":\\\"WAIT\\\",\\\"duration\\\":0.5,\\\"reason\\\":\\\"The first guard’s vision cone blocks the eastward route. Hold position outside it and reassess.\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":1282,\"input_tokens_details\":{\"cache_write_tokens\":1137,\"cached_tokens\":0},\"output_tokens\":95,\"output_tokens_details\":{\"reasoning_tokens\":55},\"total_tokens\":1377},\"user\":null,\"metadata\":{}}",
+  "response": {
+    "responseId": "resp_08e492968bcc8c44016b1e71af6a748196b20941ae597b13a7",
+    "model": "gpt-6.2-sol",
+    "message": "{\"action\":\"WAIT\",\"duration\":0.5,\"reason\":\"The first guard’s vision cone blocks the eastward route. Hold position outside it and reassess.\"}",
+    "usage": {
+      "input_tokens": 1282,
+      "input_tokens_details": {
+        "cache_write_tokens": 1137,
+        "cached_tokens": 0
+      },
+      "output_tokens": 95,
+      "output_tokens_details": {
+        "reasoning_tokens": 55
+      },
+      "total_tokens": 1377
+    }
+  },
+  "latency": 9.177216019
+}

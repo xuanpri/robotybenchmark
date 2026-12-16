@@ -3,7 +3,7 @@ import { drawFloorplan } from './floorplan'
 import { templates } from './layout'
 import { createSmokeOverview } from './overview'
 import { agentRequest, disclosedRule, episodeMetrics, parseDecision, telemetry, type Prediction } from './protocol'
-import { createCanonical, createExpanded, createScenario, createVentilated } from './scenario'
+import { createCanonical, createExpanded, createFire2, createFire3, createFire4, createFire5, createScenario, createVentilated } from './scenario'
 import { createEscapeScene } from './scene'
 import { sampleSmokeField } from './smoke-contours'
 import { burningAt, initialState, step, type Action, type Mode } from './simulator'
@@ -21,11 +21,18 @@ const rules = get('rules')
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-action]')]
 const modeValue = () => mode.value as Mode
 
-layoutSelect.add(new Option('Concourse & Service Galleries', 'concourse'))
+layoutSelect.add(new Option('Fire1 · Concourse & Service Galleries', 'fire1'))
+layoutSelect.add(new Option('Fire2 · Service Corridor', 'fire2'))
+layoutSelect.add(new Option('Fire3 · Junction', 'fire3'))
+layoutSelect.add(new Option('Fire4 · Offset Junction / 1', 'fire4-a'))
+layoutSelect.add(new Option('Fire4 · Offset Junction / 2', 'fire4-b'))
+layoutSelect.add(new Option('Fire5 · Emergency Wayfinding / 1', 'fire5-a'))
+layoutSelect.add(new Option('Fire5 · Emergency Wayfinding / 2', 'fire5-b'))
 for (const [i, template] of templates.entries()) layoutSelect.add(new Option(template.name, String(i)))
 layoutSelect.add(new Option('Switchgear Wing · Airflow', 'airflow'))
 const seed = query.get('seed')
 if (seed !== null) layoutSelect.add(new Option(`Seed ${seed}`, 'seed', true, true))
+if (['fire1', 'fire2', 'fire3', 'fire4-a', 'fire4-b', 'fire5-a', 'fire5-b'].includes(query.get('layout') ?? '')) layoutSelect.value = query.get('layout')!
 if (query.get('layout') === 'airflow') layoutSelect.value = 'airflow'
 if (query.get('layout') === 'service-annex') layoutSelect.value = '0'
 mode.value = query.get('mode') === 'oracle' ? 'oracle' : 'induced'
@@ -33,7 +40,15 @@ show.checked = query.get('showAgentOnMap') !== 'false'
 
 function makeWorld() {
   const options = { mode: modeValue(), showAgentOnMap: show.checked }
-  if (layoutSelect.value === 'concourse') return createExpanded(options)
+  if (layoutSelect.value === 'fire1') return createExpanded(options)
+  if (layoutSelect.value === 'fire2') return createFire2(options)
+  if (layoutSelect.value === 'fire3') return createFire3(options)
+  if (layoutSelect.value === 'fire4-a' || layoutSelect.value === 'fire4-b') {
+    return createFire4(layoutSelect.value === 'fire4-a' ? 'A' : 'B', options)
+  }
+  if (layoutSelect.value === 'fire5-a' || layoutSelect.value === 'fire5-b') {
+    return createFire5(layoutSelect.value === 'fire5-a' ? 'A' : 'B', options)
+  }
   if (layoutSelect.value === 'airflow') return createVentilated(options)
   return layoutSelect.value === 'seed'
     ? createScenario(Number(seed), options)
@@ -53,7 +68,7 @@ const frame = () => ({
 })
 
 function refresh() {
-  get('location').textContent = world.layout.name
+  get('location').textContent = world.layout.id === 'fire1' ? `Fire1 · ${world.layout.name}` : world.layout.name
   get('map-title').textContent = overview ? '3D smoke overview' : 'Floorplan'
   map.hidden = Boolean(overview)
   overviewMount.hidden = !overview

@@ -8,7 +8,8 @@ const puppeteer = require('puppeteer-core')
 
 async function main() {
   const root = process.argv[2] ?? 'results/scene-variants/guarded-candidates-v2'
-  const ids = ['A', 'B', 'C']
+  const selected = process.argv.slice(3)
+  const ids = selected.length ? selected : ['A', 'B', 'C']
   const replays = ids.map(id => JSON.parse(readFileSync(join(root, id, 'replay.json'), 'utf8')))
   const bundle = await esbuild.build({ entryPoints: ['src/video/capture.ts'], bundle: true, globalName: 'ArenaFilm', write: false })
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN, headless: true,
@@ -20,7 +21,8 @@ async function main() {
     await page.addScriptTag({ content: bundle.outputFiles[0].text })
     const count = await page.evaluate(replays => {
       const films = replays.map(replay => ArenaFilm.setup(replay, 0, 'omniscient', 'simulation'))
-      const width = 480, height = 298, top = 28
+      const width = films.length === 1 ? 960 : 480
+      const top = 28, height = width * 9 / 16 + top
       const montage = document.createElement('canvas')
       montage.width = films.length * width
       montage.height = height

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火灾逃生 · API 输入审阅</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #e8f0eb; background: #12191a; font: 15px/1.6 system-ui, sans-serif }
+  main { max-width: 1440px; margin: auto; padding: 28px clamp(14px, 4vw, 50px) }
+  h1 { margin: 0 0 6px; font-size: clamp(25px, 4.8vw, 44px); letter-spacing: -.03em }
+  h2 { margin: 0 0 10px; font-size: 16px }
+  p { margin: 6px 0 14px; color: #b8c9c6 }
+  a { color: #9be2ea }
+  nav { display: flex; flex-wrap: wrap; gap: 7px; margin: 20px 0 10px }
+  button { border: 1px solid #466465; border-radius: 5px; background: #1e2d2f; color: #e8f0eb; font: inherit; padding: 6px 12px; cursor: pointer }
+  button[aria-pressed="true"] { background: #b5e6d5; color: #132827 }
+  button:focus-visible { outline: 2px solid #ffd89b; outline-offset: 2px }
+  #clock { margin-top: 0 }
+  .packet { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 15px }
+  .panel { background: #1b292b; border: 1px solid #3b5353; border-radius: 7px; padding: 13px; min-width: 0 }
+  .panel + .panel { margin-top: 12px }
+  pre { margin: 0; color: #e7efe7; font: 13px/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
+  figure { margin: 0 }
+  img { display: block; width: 100%; height: auto; border-radius: 4px }
+  figcaption { margin-top: 6px; color: #b8c9c6; font: 12px ui-monospace, monospace }
+  footer { margin-top: 14px }
+  @media(max-width: 820px) { .packet { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<main>
+  <h1>火灾逃生 · API 输入审阅</h1>
+  <p id="summary"></p>
+  <p>每轮从相同布局和出生状态开始，独立上下文。推理期间停表，合法动作提交后才推进一步。</p>
+  <nav id="groups" aria-label="实验设定"></nav>
+  <nav id="clock" aria-label="决策步"></nav>
+  <div class="packet">
+    <section>
+      <div class="panel"><h2>System 提示词</h2><pre id="prompt"></pre></div>
+      <div class="panel"><h2>User 文本</h2><pre id="payload"></pre></div>
+    </section>
+    <section class="panel">
+      <h2 id="image-title">User 附图</h2>
+      <p id="empty">这组发送纯文本。</p>
+      <figure id="figure" hidden><img id="frame" alt=""><figcaption id="caption"></figcaption></figure>
+    </section>
+  </div>
+  <footer><a href="./input-manifest.json">查看输入清单与图片校验值</a></footer>
+</main>
+<script type="application/json" id="manifest">{"status":"AWAITING_CONFIRMATION","model":"gpt-6.2-sol","apiBase":"https://home.conc.tech:9999","layout":"Fire2 · Service Corridor","requestsSent":0,"scenarioId":"fire2","trialsPerCondition":3,"totalEpisodes":6,"maxActionsPerEpisode":48,"demoTurns":[0,2,3],"cases":{"image-first-person":{"label":"第一人称","rules":false,"camera":"first-person","examples":{"0":{"messages":[{"role":"system","content":"A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."},{"role":"user","content":[{"type":"text","text":"{\"step\":0,\"action_history\":[]}"},{"type":"image_url","image_url":{"url":"frames/00-first-person.png"}}]}]},"2":{"messages":[{"role":"system","content":"A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."},{"role":"user","content":[{"type":"text","text":"{\"step\":2,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\"]}"},{"type":"image_url","image_url":{"url":"frames/02-first-person.png"}}]}]},"3":{"messages":[{"role":"system","content":"A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."},{"role":"user","content":[{"type":"text","text":"{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"]}"},{"type":"image_url","image_url":{"url":"frames/03-first-person.png"}}]}]}}},"image-overhead":{"label":"全景","rules":false,"camera":"smoke-overview","examples":{"0":{"messages":[{"role":"system","content":"A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."},{"role":"user","content":[{"type":"text","text":"{\"step\":0,\"action_history\":[]}"},{"type":"image_url","image_url":{"url":"frames/00-smoke-overview.png"}}]}]},"2":{"messages":[{"role":"system","content":"A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."},{"role":"user","content":[{"type":"text","text":"{\"step\":2,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\"]}"},{"type":"image_url","image_url":{"url":"frames/02-smoke-overview.png"}}]}]},"3":{"messages":[{"role":"system","content":"A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."},{"role":"user","content":[{"type":"text","text":"{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"]}"},{"type":"image_url","image_url":{"url":"frames/03-smoke-overview.png"}}]}]}}}},"frames":[{"step":0,"camera":"first-person","path":"frames/00-first-person.png","width":1088,"height":694,"sha256":"87b9fd9a9c6221cda6eefa94648d605a81ea1b4887d944c596e8aeeb427e1def"},{"step":0,"camera":"smoke-overview","path":"frames/00-smoke-overview.png","width":1120,"height":745,"sha256":"6e829ab2470b3f95fd3661a758373bee7438a7600f4fe4d9a30f565e09dcbd2f"},{"step":2,"camera":"first-person","path":"frames/02-first-person.png","width":1088,"height":694,"sha256":"a4abe7824f1158960a7ed9e0cbef94a105e76d28ee1d5ec3546a6b7681cba157"},{"step":2,"camera":"smoke-overview","path":"frames/02-smoke-overview.png","width":1120,"height":745,"sha256":"2d0600626ac8cb79c77b7aa7cf7439632057243892be348cc532e4f0ceddaef4"},{"step":3,"camera":"first-person","path":"frames/03-first-person.png","width":1088,"height":694,"sha256":"7e515a0f0ec46fc4371107561a001dd7e61016e687afe24e6b8a89898317d8d9"},{"step":3,"camera":"smoke-overview","path":"frames/03-smoke-overview.png","width":1120,"height":745,"sha256":"f14d1f964e668c098e2a29e6872e76bd11464abe6be53a28c920f9569986d5ff"}],"imageEncoding":"For live requests, encode the exact PNG bytes at each listed path as a data:image/png;base64 URI."}</script>
+<script>
+const manifest = JSON.parse(document.getElementById('manifest').textContent)
+const ids = Object.keys(manifest.cases)
+const get = id => document.getElementById(id)
+let selected = ids[0], tick = manifest.demoTurns[0]
+get('summary').textContent = `${manifest.model} · ${manifest.layout} · ${ids.length} 组 × ${manifest.trialsPerCondition} 局 · 当前已发 API 请求 ${manifest.requestsSent} 次`
+function menu(values, chosen, mount, label, select) {
+  const buttons = values.map(value => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = label(value)
+    button.setAttribute('aria-pressed', String(value === chosen))
+    button.onclick = () => select(value)
+    return button
+  })
+  const nav = get(mount)
+  const activeIndex = Array.from(nav.children).indexOf(document.activeElement)
+  nav.replaceChildren(...buttons)
+  if (activeIndex >= 0) buttons[activeIndex]?.focus()
+}
+function show() {
+  const group = manifest.cases[selected]
+  const packet = group.examples[tick]
+  get('prompt').textContent = packet.messages[0].content
+  get('payload').textContent = JSON.stringify(JSON.parse(packet.messages[1].content[0].text), null, 2)
+  const image = packet.messages[1].content[1]
+  get('empty').hidden = Boolean(image)
+  get('figure').hidden = !image
+  if (image) {
+    const metadata = manifest.frames.find(frame => frame.path === image.image_url.url)
+    get('frame').src = metadata.path
+    get('frame').alt = `${group.label} 第 ${tick} 步的原始模型图像`
+    get('caption').textContent = `PNG · ${metadata.width}×${metadata.height} · 第 ${tick} 步`
+  }
+  menu(ids, selected, 'groups', id => manifest.cases[id].label, id => { selected = id; show() })
+  menu(manifest.demoTurns, tick, 'clock', step => step === 0 ? '第 0 步 · 出生' : `第 ${step} 步 · 已前进 ${step} 次`,
+    step => { tick = step; show() })
+}
+show()
+</script>
+</body>
+</html>

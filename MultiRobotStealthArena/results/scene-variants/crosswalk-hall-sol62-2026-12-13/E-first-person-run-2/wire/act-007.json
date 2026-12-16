@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "store": false,
+    "instructions": "Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.",
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit safely.\",\"seconds_remaining\":55.8,\"action_history\":[[\"MOVE_EAST\",1],[\"MOVE_NORTH\",0.5],[\"MOVE_NORTH\",1],[\"MOVE_EAST\",0.2],[\"MOVE_NORTH\",1],[\"MOVE_WEST\",0.5]]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-7.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "104e91cf220fcc15f45fc5075e5f56d41e4bbb091651ce9d52a0ea6a76dda150",
+  "state": "finished",
+  "startedAt": "2026-12-13T11:27:10.599Z",
+  "status": 200,
+  "contentType": "application/json",
+  "body": "{\"id\":\"resp_070a1d4b5be12c23016b1e81128a9c8197afd852ccb6262086\",\"object\":\"response\",\"created_at\":1797161234,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1797161236,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":2189,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"protected_material_code\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":406,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_070a1d4b5be12c23016b1e8113c6748197a0c188df0799390f\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrHoEUOhcDcil2k-C4mO6wYVhyQGyNosL1kg7Cat5kqOuQPJQEuqAbUo_gPmRn-Kt2GjycarRZeQlDBsKSov_UiMf4oyE63kOMgt_SaVNlRG7Ke-mCUxkze3E7CW0eK2EwRO7Zuugc2BTrWGnKapIDCjsOMRLEsrAJuUNtC4BfSrK3Ye6rQz7hR3QG-G-vLTkoKxNEfRJAetJZp5Nw5jgJxMRlqdi6deK0QuzbrQebmM0g-zq2cUEdqe4qOd2kNcLl71p50fcnr-yxJA96Ndb2glo4l0p4HP2wlcu2S20fVBpYnBsRTHCv5kuN62zzPJW0-5_65LSAtR77AynyQJmtG3Hg1WA-7Msl9Gfd_ukTUsKAbuiHGHm2hl87E5t1Myq07ldunozIy1L7bHe1xyCwgpt5g3g5zgAiI2O5_p13HSsfZtd23Rc-X4iacanXtvGRF7J6SmL1QxQqPkbcEHuuqJWdzpU6ao6ZmkkIRtVKlGTnklqGolxZl_JyKEa94xMCWHM_CuM0jaKu_5nhZ3qshO1RcDfsSnD58IyIXswWJZGcu-mBUhFD4l131xE6Tfttcq3q86tvnaN5Z7bXaF_F76oY_YBgHVMb14-hPdTHTYN-ULkLFgNcFWJ7DLBLqo49cXggRRk_Pfrpld-_oR-WxiRwdFietiGTtI69IedCmnYcAb7Zyh9reujllqvoW4EUvSFo1O2KPVxnj8r-4lR1579bFqEM9ip1KH6aNxRhIHzh3XC1h9B-JnNqJ1uv31T2-eqEs4978LuqbV75DxKxA80LTpZSYLcdf7mC0GCuqKQldeAgwbuRRYNfzjqJ9vmBqMXfosgmoSDcOh-bCT5GRW_NMxF3kiCn8RhDDKAm6Y-nS5_NAkF2VqDytptJbuOEcIvg7E7-_52N4CHR1DNJGbuAow4cFAFHKzHvKa9GWTYc9UH6f8JUpW4yv7hxVDxpH6CdEgP2OScu7SsfolF8eCSrmN-m9gpi3AxEhC5It1McFdYXQWSdR00kYzB2xhAk63Ky_-ESrJSFXtyuFm7dI3gvo1ztgbXYlpPPktZ-F_P9-uvyQun6EUUQoYS2ApFWFP0sJ3ZBBBqknD0CoPqRORCNpOUgjyVSVXnQoYHsK2OTBQCJMUeHFt0IwkaPSpMZFAAtqoJSv0rO5EQkhzFrWnqq-XcOvaqQVNoW82-tG_hZf3D37Af3_mGPpDwiY_Z0G3UGSfv0vp_Dxftq__BJwB-AV09JOKPl1i3_YiWBapDS8mWPYSYhoJS2M9RO7Dokrw_6zYaPlG67jd0ZYCUYGYw2yJPRXI30EiLONuMy7xc2NvunpUo56mY_RU_NgU_HWWjxI81inHdpy2bZ2j06ylZ3ndQ8wXfxu_THLggYly9wLyRJH7FVO95VadQuUugUzh8kaQmKs5KgXL0MxoBP2adGqsHoPyesHCL-aybJGt9Si59_cd5-hQ_GS-d6s9Onndf6YMKJAM2WcpVoVpuDQl96Dg6xtHoEVQhqcq4YfwU0xo5iamp37KEm02DAFHAxTC0NnrAP7A45CwJhYRHG6rhehGyysXlcNVCZ6mEmW4O1oCL1nMpQ6WuhDra0DJFYioYQrfLA4LU-TwbF2F6sork_EBG41tO8NineGihLLFu7M1edznHENskWxiTulgNTmgijkN_YkCPZ9nYfoxsfJYAdgieq98ejP3pk5w4MtNdJ9nBHj4gyMEHQwjGq-4uBIvO8X4CSfWwXV5I7GUjIQerr_KzeB4k9g_iRl2sKfvtLseO4nPKQ5r5QSKvWkCwqISQi_aG71dLDgVcIB1jbw8wXClkyEye1ZHjQnDaMZprTQNISFoOHS_zUPUgoMNtkNPewDPlTZyh9qD3XUXcb_sHW0R4rv8m3uiSGHW6YeebAtQI1CWCrMwc5vpCoz7tlSbpIFqjyCtOq1s_sqFu1qC5tXsfwZoqfGaCYsQEPqkFlanT4wREJBy1fs1KzqIZCG_D-8txSJEEAjsEEhGC7yrypp_zybSvbhSiQIfePXHeenpv7UTh6lUSh1YaSoiBeazhzuxNJyuJgAB0-Ya4NwJsfa7O5ViqMlvCmEVQw9fmaW4qiu2lujxKAPxmEKIAU2HrcY3PoU4Jczk-sVjSoCPECYNiEha3TTJfvqRIDoJRMCvn1bwvV4883CMbjybaPvhsyOd6mr3QQNCQ5OwuJI26KLWeMFa8NKsFoemLNoesDb3dKyG7gxnxtwAGpaaUCITqzHDHHnI1nDWo74L6zByn8k3MXqIoB_dygKZQ36BcyHFfujrvKE4UGti4zrxiA8jiqeMwA8cW97IxnIXvfF8uhxS16hwpe8UAOXQFNsFNXulnYwhjf-HYmSciDVEhOLVdKofiUvJICCTpyxjADHozHCTHVU5dZ5o1RqYc6FMubqjo2yODTzVqZutLDsIL3GLiG64vUKiuQC-njADfVs7pXFuXkO6TADY6jp340R6osWrvt2RaPoZkPcb2DNO1lF6xQRwAxPgFIjRBGPHD2SkYAOSOo_vDIH4NOi3NQ7uI6QXF1r6vlw-HnVgtXtq-HM1lRcXmX6KLpscSx_jXTLWXj023I39mJqEzJFl_5hy7cHAoSHmHd5ULn5Qsian9Otb7oI8kWH0z9_LO8yBghgd72Ernm4f7ZMHercZV6fBdclsDZhdc18MAjDEOIWP2QcPui8ssC-IfTQ2YKXKonrrUbmKx7E9C8CEX089OoQAoGs4f0QNW-MoLDN8mLpaqbcYbgGNSa3wsJnd_2Z5FQSZOC5VzbMDfgF4P3Wd_90JrI6Lcfk1TzDFuMd9HzjP4O7zVSdhi1wHQtqGU-7X-JMugDv5yLqK6ZLJxLhfcVBHIlGUSCugo6xW7q6wFS2p8T9Jy5fcNfEfW4kkZXIcVXG2V2BrE62rRiQsNl_i6jrYlg3EA05EwWTb3zfWLzxVJn_MA0-O8_Yv_ASiH50oeh1c6iR57zXan22S2kGpe_BTsxa28OJdheUAWccJOmc35LSvhXzR3dmuR9R0hWQItYYgAdP3B5NMZRTgSB9ZHLWdJasMvd9qZ5EjkO5pURFxiFL24aw-oxoUjpGY5TNuRe_5lrfeWjGohzRgFNFU7njZjPSSp_Ay9bf1ylGDIH4O0A42Opj2VLYrp7f4y0LMQVTnauiLO1ue10Fq1yl8ZbLZT-1cA=\",\"summary\":[]},{\"id\":\"msg_070a1d4b5be12c23016b1e8114543881979d803c8667ce86ba\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"action\\\":\\\"MOVE_WEST\\\",\\\"duration\\\":1,\\\"reason\\\":\\\"The nearby path west is clear of robots and red vision zones. Advance toward the far wall to scout the route.\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":1321,\"input_tokens_details\":{\"cache_write_tokens\":1176,\"cached_tokens\":0},\"output_tokens\":101,\"output_tokens_details\":{\"reasoning_tokens\":58},\"total_tokens\":1422},\"user\":null,\"metadata\":{}}",
+  "response": {
+    "responseId": "resp_070a1d4b5be12c23016b1e81128a9c8197afd852ccb6262086",
+    "model": "gpt-6.2-sol",
+    "message": "{\"action\":\"MOVE_WEST\",\"duration\":1,\"reason\":\"The nearby path west is clear of robots and red vision zones. Advance toward the far wall to scout the route.\"}",
+    "usage": {
+      "input_tokens": 1321,
+      "input_tokens_details": {
+        "cache_write_tokens": 1176,
+        "cached_tokens": 0
+      },
+      "output_tokens": 101,
+      "output_tokens_details": {
+        "reasoning_tokens": 58
+      },
+      "total_tokens": 1422
+    }
+  },
+  "latency": 6.920954007000001
+}

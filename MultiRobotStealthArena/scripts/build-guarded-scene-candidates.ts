@@ -8,8 +8,9 @@ import { DT, Physics } from '../src/sim/world'
 import { LearningWorld } from '../src/learning/protocol'
 import type { Replay, Sample } from '../src/video/replay'
 
-const root = 'results/scene-variants/guarded-candidates-v2'
-const halfGap = .85
+const simple = process.argv.includes('--scene-d')
+const root = simple ? 'results/scene-variants/guarded-simple-d-v1' : 'results/scene-variants/guarded-candidates-v2'
+const halfGap = simple ? 1.4 : .85
 const halfWall = .35
 const phases = [0, .29, .63]
 const width = 24, depth = 16, rim = .48
@@ -19,7 +20,11 @@ type Detour = { id: string; x: number; opening: [number, number] }
 type Design = { id: string; title: string; spawn: Point; exit: Point; dividers: Divider[];
   detours: Detour[]; lookouts: { robot: string; point: Point }[]; walls: Room['walls'] }
 
-const designs: Design[] = [
+const designs: Design[] = simple ? [
+  { id: 'D', title: 'Open Double Gate', spawn: [2, 8], exit: [22, 10], dividers: [
+    { x: 7, gates: [{ z: 8, robot: 'R1' }] }, { x: 17, gates: [{ z: 11, robot: 'R2' }] },
+  ], detours: [], lookouts: [{ robot: 'R1', point: [2, 8] }, { robot: 'R2', point: [12, 11] }], walls: [] },
+] : [
   { id: 'A', title: 'S-Bend Single Gate', spawn: [2, 8], exit: [22, 8],
     dividers: [{ x: 11, gates: [{ z: 8, robot: 'R1' }] }],
     detours: [{ id: 'south-bend', x: 5, opening: [11.15, depth - rim] }, { id: 'north-bend', x: 17, opening: [rim, 4.85] }],
@@ -53,7 +58,7 @@ function build(design: Design): Config {
     for (const { z, robot } of gates) {
       walls.push({ id: `divider-${x}-${start}`, box: [x - halfWall, start, x + halfWall, z - halfGap] })
       start = z + halfGap
-      patrols.push({ id: robot, nodes: [[x - .9, z], [x + 2.4, z]], speed: robot === 'R1' ? 1.18 : 1.38,
+      patrols.push({ id: robot, nodes: [[x - (simple ? 1.35 : .9), z], [x + 2.4, z]], speed: robot === 'R1' ? 1.18 : 1.38,
         pause: robot === 'R1' ? .4 : .65, turn: .72, phase: robot === 'R1' ? .05 : .42 })
     }
     walls.push({ id: `divider-${x}-end`, box: [x - halfWall, start, x + halfWall, depth - rim] })
@@ -78,7 +83,7 @@ function checkGeometry(config: Config, design: Design) {
       assert(halfGap > Math.max(config.robotRadius, config.playerRadius))
       const maxTrackDistance = halfGap - config.playerRadius
       const contactRadius = config.playerRadius + config.robotRadius
-      assert(maxTrackDistance < contactRadius)
+      if (!simple) assert(maxTrackDistance < contactRadius)
       const patrol = config.patrols.find(p => p.id === robot)!
       assert(patrol.nodes[0][0] < x && patrol.nodes[1][0] > x && patrol.nodes.every(point => point[1] === z))
       // As it leaves the west endpoint facing east, the robot can see the entire opening.
@@ -137,7 +142,7 @@ function mandatoryBands(config: Config, design: Design) {
     }).filter(change => change !== 0)
     const lateralDistance = changes.reduce((total, change) => total + Math.abs(change), 0)
     const reversals = changes.filter((change, i) => i > 0 && change * changes[i - 1] < 0).length
-    assert(reversals >= 2, 'A route can avoid the switchbacks')
+    if (!simple) assert(reversals >= 2, 'A route can avoid the switchbacks')
     return { bands, lateralDistance, reversals }
   })
   return { cuts, branches }
@@ -251,4 +256,5 @@ const legend = `<g fill="#202936">
   <path d="M305 322h25" stroke="#7350a2" stroke-width="3" stroke-dasharray="6 4"/><text x="337" y="326">Verified player routes</text>
   <circle cx="479" cy="322" r="5" fill="#faf8ef" stroke="#147f7b" stroke-width="2.5"/><text x="491" y="326">Safe lookout</text>
 </g>`
-writeFileSync(join(root, 'layout-comparison.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="1230" height="346" viewBox="0 0 1230 346" font-family="Arial,sans-serif" font-size="12" role="img" aria-label="Three guarded scene layouts with verified routes"><rect width="1230" height="346" fill="#e9edf1"/>${panels.join('')}${legend}</svg>\n`)
+const diagramWidth = simple ? 600 : 1230
+writeFileSync(join(root, simple ? 'layout.svg' : 'layout-comparison.svg'), `<svg xmlns="http://www.w3.org/2000/svg" width="${diagramWidth}" height="346" viewBox="0 0 ${diagramWidth} 346" font-family="Arial,sans-serif" font-size="12" role="img" aria-label="Guarded scene layouts with verified routes"><rect width="${diagramWidth}" height="346" fill="#e9edf1"/>${panels.join('')}${legend}</svg>\n`)

@@ -7,11 +7,13 @@ export type Tile = 'WALL' | 'FLOOR' | 'DOOR' | 'FIRE_SOURCE' | ExitId
 export type Door = { id: string; position: Point; axis: 'x' | 'z' }
 export type Room = { id: RoomId; name: string; anchor: Point; tiles: readonly Point[] }
 export type Layout = {
+  id?: 'fire1' | 'fire2' | 'fire3' | 'fire4' | 'fire5'
   name: string
   grid: readonly (readonly Tile[])[]
   rooms: readonly Room[]
   doors: readonly Door[]
   zones?: readonly { name: string; position: Point }[]
+  wayfinding?: readonly { position: Point; approach: Heading; lines: readonly string[]; wallMounted?: boolean }[]
   exits: Record<ExitId, Point>
   spawn: Point
   heading: Heading

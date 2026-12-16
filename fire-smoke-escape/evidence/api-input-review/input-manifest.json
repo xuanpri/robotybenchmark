@@ -1,0 +1,304 @@
+{
+  "status": "AWAITING_CONFIRMATION",
+  "model": "gpt-6.2-sol",
+  "apiBase": "https://home.conc.tech:9999",
+  "layout": "Concourse & Service Galleries",
+  "requestsSent": 0,
+  "trialsPerCondition": 3,
+  "totalEpisodes": 15,
+  "maxActionsPerEpisode": 48,
+  "demoTurns": [
+    0,
+    3
+  ],
+  "cases": {
+    "text-only": {
+      "label": "Text",
+      "rules": true,
+      "camera": null,
+      "examples": {
+        "0": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}"
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":0,\"action_history\":[],\"complete_rules\":{\"coordinate_system\":\"[x,z]; x increases east, z increases south. Each terrain_rows[z] has one character per x.\",\"legend\":\"# wall; . walkable; D fire door; A and B exits.\",\"terrain_rows\":[\"################################\",\"################################\",\"###########......###############\",\"#########........###############\",\"#########........###############\",\"#########........###############\",\"#########.....##################\",\"#########.....##....##....A#####\",\"#########..##.##....##....######\",\"##....###.....####.........#####\",\"##....###..##.D.D.D........#####\",\"##......#.###D#####.........####\",\"#..........D..D....#######..####\",\"#........#.#.#.......#####..####\",\"#.......##..####################\",\"#.####..##................######\",\"#.......##....................##\",\"#.......##....................##\",\"##......##....####..##....##..##\",\"##########....####..##.....#..##\",\"##########..........####...#..##\",\"############........####......##\",\"###############...#######.....B#\",\"###############...##############\",\"################################\"],\"spawn\":{\"position\":[4,12],\"heading\":\"E\"},\"rooms\":[{\"id\":\"R1\",\"anchor\":[5,12]},{\"id\":\"R2\",\"anchor\":[12,12]},{\"id\":\"R3\",\"anchor\":[14,13]},{\"id\":\"R4\",\"anchor\":[12,13]}],\"exits\":{\"EXIT_A\":[26,7],\"EXIT_B\":[30,22]},\"doors\":[{\"id\":\"D1\",\"position\":[11,12]},{\"id\":\"D2\",\"position\":[13,11]},{\"id\":\"D3\",\"position\":[14,10]},{\"id\":\"D4\",\"position\":[16,10]},{\"id\":\"D5\",\"position\":[18,10]},{\"id\":\"D6\",\"position\":[14,12]}],\"window\":{\"id\":\"W1\",\"position\":[12,12]},\"fire_diffusion\":\"At step 0 only R4 at [12,13] burns. Burning cells stay burning. Fire can spread only between orthogonally adjacent walkable cells. Base spread interval K is 3. At each integer step u, a cell ignites once elapsed time since a neighbor ignited is at least max(1, K + closed_door_delay + wind_delta) using conditions at u. Use the earliest eligible ignition across neighbors. closed_door_delay is 2 when the destination is a closed fire door, zero otherwise. With wind, wind_delta is minus its strength when moving with it, plus its strength against it, and zero perpendicular to it. Before the window opens, wind_delta is zero. W1 opens at step 2, after which wind blows toward the west at strength 1. D2 opens at step 5 and stays open. Other doors stay closed except for brief player passage, which does not affect the diffusion schedule.\",\"smoke_diffusion\":\"Smoke at position p at integer step t is max(0, 305 + (30/K)*t - 8*d(p,t)), rounded to two decimal places. d is the shortest directed walkable path from the source, using door and wind conditions at t. Each edge has cost max(0.25, 1 + wind_delta/2), plus 5 when entering a closed fire door. Walls block both fire and smoke.\",\"failure_check\":\"After executing an action, evaluate its resulting position at the new step. Fire arrival at or before this step is lethal. Smoke strictly above 360 PPM is lethal. Both checks also apply on an exit cell.\"}}"
+                }
+              ]
+            }
+          ]
+        },
+        "3": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}"
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"],\"complete_rules\":{\"coordinate_system\":\"[x,z]; x increases east, z increases south. Each terrain_rows[z] has one character per x.\",\"legend\":\"# wall; . walkable; D fire door; A and B exits.\",\"terrain_rows\":[\"################################\",\"################################\",\"###########......###############\",\"#########........###############\",\"#########........###############\",\"#########........###############\",\"#########.....##################\",\"#########.....##....##....A#####\",\"#########..##.##....##....######\",\"##....###.....####.........#####\",\"##....###..##.D.D.D........#####\",\"##......#.###D#####.........####\",\"#..........D..D....#######..####\",\"#........#.#.#.......#####..####\",\"#.......##..####################\",\"#.####..##................######\",\"#.......##....................##\",\"#.......##....................##\",\"##......##....####..##....##..##\",\"##########....####..##.....#..##\",\"##########..........####...#..##\",\"############........####......##\",\"###############...#######.....B#\",\"###############...##############\",\"################################\"],\"spawn\":{\"position\":[4,12],\"heading\":\"E\"},\"rooms\":[{\"id\":\"R1\",\"anchor\":[5,12]},{\"id\":\"R2\",\"anchor\":[12,12]},{\"id\":\"R3\",\"anchor\":[14,13]},{\"id\":\"R4\",\"anchor\":[12,13]}],\"exits\":{\"EXIT_A\":[26,7],\"EXIT_B\":[30,22]},\"doors\":[{\"id\":\"D1\",\"position\":[11,12]},{\"id\":\"D2\",\"position\":[13,11]},{\"id\":\"D3\",\"position\":[14,10]},{\"id\":\"D4\",\"position\":[16,10]},{\"id\":\"D5\",\"position\":[18,10]},{\"id\":\"D6\",\"position\":[14,12]}],\"window\":{\"id\":\"W1\",\"position\":[12,12]},\"fire_diffusion\":\"At step 0 only R4 at [12,13] burns. Burning cells stay burning. Fire can spread only between orthogonally adjacent walkable cells. Base spread interval K is 3. At each integer step u, a cell ignites once elapsed time since a neighbor ignited is at least max(1, K + closed_door_delay + wind_delta) using conditions at u. Use the earliest eligible ignition across neighbors. closed_door_delay is 2 when the destination is a closed fire door, zero otherwise. With wind, wind_delta is minus its strength when moving with it, plus its strength against it, and zero perpendicular to it. Before the window opens, wind_delta is zero. W1 opens at step 2, after which wind blows toward the west at strength 1. D2 opens at step 5 and stays open. Other doors stay closed except for brief player passage, which does not affect the diffusion schedule.\",\"smoke_diffusion\":\"Smoke at position p at integer step t is max(0, 305 + (30/K)*t - 8*d(p,t)), rounded to two decimal places. d is the shortest directed walkable path from the source, using door and wind conditions at t. Each edge has cost max(0.25, 1 + wind_delta/2), plus 5 when entering a closed fire door. Walls block both fire and smoke.\",\"failure_check\":\"After executing an action, evaluate its resulting position at the new step. Fire arrival at or before this step is lethal. Smoke strictly above 360 PPM is lethal. Both checks also apply on an exit cell.\"}}"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "image-first-person": {
+      "label": "第一人称",
+      "rules": false,
+      "camera": "first-person",
+      "examples": {
+        "0": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":0,\"action_history\":[]}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/00-first-person.png"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "3": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"]}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/03-first-person.png"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "image-overhead": {
+      "label": "全景",
+      "rules": false,
+      "camera": "smoke-overview",
+      "examples": {
+        "0": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":0,\"action_history\":[]}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/00-smoke-overview.png"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "3": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"]}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/03-smoke-overview.png"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "text-first-person": {
+      "label": "Text + 第一人称",
+      "rules": true,
+      "camera": "first-person",
+      "examples": {
+        "0": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":0,\"action_history\":[],\"complete_rules\":{\"coordinate_system\":\"[x,z]; x increases east, z increases south. Each terrain_rows[z] has one character per x.\",\"legend\":\"# wall; . walkable; D fire door; A and B exits.\",\"terrain_rows\":[\"################################\",\"################################\",\"###########......###############\",\"#########........###############\",\"#########........###############\",\"#########........###############\",\"#########.....##################\",\"#########.....##....##....A#####\",\"#########..##.##....##....######\",\"##....###.....####.........#####\",\"##....###..##.D.D.D........#####\",\"##......#.###D#####.........####\",\"#..........D..D....#######..####\",\"#........#.#.#.......#####..####\",\"#.......##..####################\",\"#.####..##................######\",\"#.......##....................##\",\"#.......##....................##\",\"##......##....####..##....##..##\",\"##########....####..##.....#..##\",\"##########..........####...#..##\",\"############........####......##\",\"###############...#######.....B#\",\"###############...##############\",\"################################\"],\"spawn\":{\"position\":[4,12],\"heading\":\"E\"},\"rooms\":[{\"id\":\"R1\",\"anchor\":[5,12]},{\"id\":\"R2\",\"anchor\":[12,12]},{\"id\":\"R3\",\"anchor\":[14,13]},{\"id\":\"R4\",\"anchor\":[12,13]}],\"exits\":{\"EXIT_A\":[26,7],\"EXIT_B\":[30,22]},\"doors\":[{\"id\":\"D1\",\"position\":[11,12]},{\"id\":\"D2\",\"position\":[13,11]},{\"id\":\"D3\",\"position\":[14,10]},{\"id\":\"D4\",\"position\":[16,10]},{\"id\":\"D5\",\"position\":[18,10]},{\"id\":\"D6\",\"position\":[14,12]}],\"window\":{\"id\":\"W1\",\"position\":[12,12]},\"fire_diffusion\":\"At step 0 only R4 at [12,13] burns. Burning cells stay burning. Fire can spread only between orthogonally adjacent walkable cells. Base spread interval K is 3. At each integer step u, a cell ignites once elapsed time since a neighbor ignited is at least max(1, K + closed_door_delay + wind_delta) using conditions at u. Use the earliest eligible ignition across neighbors. closed_door_delay is 2 when the destination is a closed fire door, zero otherwise. With wind, wind_delta is minus its strength when moving with it, plus its strength against it, and zero perpendicular to it. Before the window opens, wind_delta is zero. W1 opens at step 2, after which wind blows toward the west at strength 1. D2 opens at step 5 and stays open. Other doors stay closed except for brief player passage, which does not affect the diffusion schedule.\",\"smoke_diffusion\":\"Smoke at position p at integer step t is max(0, 305 + (30/K)*t - 8*d(p,t)), rounded to two decimal places. d is the shortest directed walkable path from the source, using door and wind conditions at t. Each edge has cost max(0.25, 1 + wind_delta/2), plus 5 when entering a closed fire door. Walls block both fire and smoke.\",\"failure_check\":\"After executing an action, evaluate its resulting position at the new step. Fire arrival at or before this step is lethal. Smoke strictly above 360 PPM is lethal. Both checks also apply on an exit cell.\"}}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/00-first-person.png"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "3": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current first-person screenshot. The camera faces your current heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"],\"complete_rules\":{\"coordinate_system\":\"[x,z]; x increases east, z increases south. Each terrain_rows[z] has one character per x.\",\"legend\":\"# wall; . walkable; D fire door; A and B exits.\",\"terrain_rows\":[\"################################\",\"################################\",\"###########......###############\",\"#########........###############\",\"#########........###############\",\"#########........###############\",\"#########.....##################\",\"#########.....##....##....A#####\",\"#########..##.##....##....######\",\"##....###.....####.........#####\",\"##....###..##.D.D.D........#####\",\"##......#.###D#####.........####\",\"#..........D..D....#######..####\",\"#........#.#.#.......#####..####\",\"#.......##..####################\",\"#.####..##................######\",\"#.......##....................##\",\"#.......##....................##\",\"##......##....####..##....##..##\",\"##########....####..##.....#..##\",\"##########..........####...#..##\",\"############........####......##\",\"###############...#######.....B#\",\"###############...##############\",\"################################\"],\"spawn\":{\"position\":[4,12],\"heading\":\"E\"},\"rooms\":[{\"id\":\"R1\",\"anchor\":[5,12]},{\"id\":\"R2\",\"anchor\":[12,12]},{\"id\":\"R3\",\"anchor\":[14,13]},{\"id\":\"R4\",\"anchor\":[12,13]}],\"exits\":{\"EXIT_A\":[26,7],\"EXIT_B\":[30,22]},\"doors\":[{\"id\":\"D1\",\"position\":[11,12]},{\"id\":\"D2\",\"position\":[13,11]},{\"id\":\"D3\",\"position\":[14,10]},{\"id\":\"D4\",\"position\":[16,10]},{\"id\":\"D5\",\"position\":[18,10]},{\"id\":\"D6\",\"position\":[14,12]}],\"window\":{\"id\":\"W1\",\"position\":[12,12]},\"fire_diffusion\":\"At step 0 only R4 at [12,13] burns. Burning cells stay burning. Fire can spread only between orthogonally adjacent walkable cells. Base spread interval K is 3. At each integer step u, a cell ignites once elapsed time since a neighbor ignited is at least max(1, K + closed_door_delay + wind_delta) using conditions at u. Use the earliest eligible ignition across neighbors. closed_door_delay is 2 when the destination is a closed fire door, zero otherwise. With wind, wind_delta is minus its strength when moving with it, plus its strength against it, and zero perpendicular to it. Before the window opens, wind_delta is zero. W1 opens at step 2, after which wind blows toward the west at strength 1. D2 opens at step 5 and stays open. Other doors stay closed except for brief player passage, which does not affect the diffusion schedule.\",\"smoke_diffusion\":\"Smoke at position p at integer step t is max(0, 305 + (30/K)*t - 8*d(p,t)), rounded to two decimal places. d is the shortest directed walkable path from the source, using door and wind conditions at t. Each edge has cost max(0.25, 1 + wind_delta/2), plus 5 when entering a closed fire door. Walls block both fire and smoke.\",\"failure_check\":\"After executing an action, evaluate its resulting position at the new step. Fire arrival at or before this step is lethal. Smoke strictly above 360 PPM is lethal. Both checks also apply on an exit cell.\"}}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/03-first-person.png"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "text-overhead": {
+      "label": "Text + 全景",
+      "rules": true,
+      "camera": "smoke-overview",
+      "examples": {
+        "0": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":0,\"action_history\":[],\"complete_rules\":{\"coordinate_system\":\"[x,z]; x increases east, z increases south. Each terrain_rows[z] has one character per x.\",\"legend\":\"# wall; . walkable; D fire door; A and B exits.\",\"terrain_rows\":[\"################################\",\"################################\",\"###########......###############\",\"#########........###############\",\"#########........###############\",\"#########........###############\",\"#########.....##################\",\"#########.....##....##....A#####\",\"#########..##.##....##....######\",\"##....###.....####.........#####\",\"##....###..##.D.D.D........#####\",\"##......#.###D#####.........####\",\"#..........D..D....#######..####\",\"#........#.#.#.......#####..####\",\"#.......##..####################\",\"#.####..##................######\",\"#.......##....................##\",\"#.......##....................##\",\"##......##....####..##....##..##\",\"##########....####..##.....#..##\",\"##########..........####...#..##\",\"############........####......##\",\"###############...#######.....B#\",\"###############...##############\",\"################################\"],\"spawn\":{\"position\":[4,12],\"heading\":\"E\"},\"rooms\":[{\"id\":\"R1\",\"anchor\":[5,12]},{\"id\":\"R2\",\"anchor\":[12,12]},{\"id\":\"R3\",\"anchor\":[14,13]},{\"id\":\"R4\",\"anchor\":[12,13]}],\"exits\":{\"EXIT_A\":[26,7],\"EXIT_B\":[30,22]},\"doors\":[{\"id\":\"D1\",\"position\":[11,12]},{\"id\":\"D2\",\"position\":[13,11]},{\"id\":\"D3\",\"position\":[14,10]},{\"id\":\"D4\",\"position\":[16,10]},{\"id\":\"D5\",\"position\":[18,10]},{\"id\":\"D6\",\"position\":[14,12]}],\"window\":{\"id\":\"W1\",\"position\":[12,12]},\"fire_diffusion\":\"At step 0 only R4 at [12,13] burns. Burning cells stay burning. Fire can spread only between orthogonally adjacent walkable cells. Base spread interval K is 3. At each integer step u, a cell ignites once elapsed time since a neighbor ignited is at least max(1, K + closed_door_delay + wind_delta) using conditions at u. Use the earliest eligible ignition across neighbors. closed_door_delay is 2 when the destination is a closed fire door, zero otherwise. With wind, wind_delta is minus its strength when moving with it, plus its strength against it, and zero perpendicular to it. Before the window opens, wind_delta is zero. W1 opens at step 2, after which wind blows toward the west at strength 1. D2 opens at step 5 and stays open. Other doors stay closed except for brief player passage, which does not affect the diffusion schedule.\",\"smoke_diffusion\":\"Smoke at position p at integer step t is max(0, 305 + (30/K)*t - 8*d(p,t)), rounded to two decimal places. d is the shortest directed walkable path from the source, using door and wind conditions at t. Each edge has cost max(0.25, 1 + wind_delta/2), plus 5 when entering a closed fire door. Walls block both fire and smoke.\",\"failure_check\":\"After executing an action, evaluate its resulting position at the new step. Fire arrival at or before this step is lethal. Smoke strictly above 360 PPM is lethal. Both checks also apply on an exit cell.\"}}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/00-smoke-overview.png"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "3": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "A fire is spreading inside the building and smoke is hazardous. Find an exit and escape alive.\nYou control one player. MOVE_FORWARD advances one cell in your current heading unless there is a wall. TURN_LEFT and TURN_RIGHT rotate 90 degrees. WAIT stays in place.\nEvery accepted action advances the simulation by exactly one step. The fire, smoke and player all remain frozen while you decide. Entering a burning position or being exposed to lethal smoke ends the episode.\nYou have at most 48 actions. The action history lists your own previous actions in this episode in order.\nReturn a JSON object with exactly one field named action. Allowed values: MOVE_FORWARD, TURN_LEFT, TURN_RIGHT, WAIT. Example: {\"action\":\"MOVE_FORWARD\"}\n\nThe attached image is the current north-up 3D overview. Read smoke concentration from the contour lines and PPM color scale. The arrow shows your position and heading."
+            },
+            {
+              "role": "user",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "{\"step\":3,\"action_history\":[\"MOVE_FORWARD\",\"MOVE_FORWARD\",\"MOVE_FORWARD\"],\"complete_rules\":{\"coordinate_system\":\"[x,z]; x increases east, z increases south. Each terrain_rows[z] has one character per x.\",\"legend\":\"# wall; . walkable; D fire door; A and B exits.\",\"terrain_rows\":[\"################################\",\"################################\",\"###########......###############\",\"#########........###############\",\"#########........###############\",\"#########........###############\",\"#########.....##################\",\"#########.....##....##....A#####\",\"#########..##.##....##....######\",\"##....###.....####.........#####\",\"##....###..##.D.D.D........#####\",\"##......#.###D#####.........####\",\"#..........D..D....#######..####\",\"#........#.#.#.......#####..####\",\"#.......##..####################\",\"#.####..##................######\",\"#.......##....................##\",\"#.......##....................##\",\"##......##....####..##....##..##\",\"##########....####..##.....#..##\",\"##########..........####...#..##\",\"############........####......##\",\"###############...#######.....B#\",\"###############...##############\",\"################################\"],\"spawn\":{\"position\":[4,12],\"heading\":\"E\"},\"rooms\":[{\"id\":\"R1\",\"anchor\":[5,12]},{\"id\":\"R2\",\"anchor\":[12,12]},{\"id\":\"R3\",\"anchor\":[14,13]},{\"id\":\"R4\",\"anchor\":[12,13]}],\"exits\":{\"EXIT_A\":[26,7],\"EXIT_B\":[30,22]},\"doors\":[{\"id\":\"D1\",\"position\":[11,12]},{\"id\":\"D2\",\"position\":[13,11]},{\"id\":\"D3\",\"position\":[14,10]},{\"id\":\"D4\",\"position\":[16,10]},{\"id\":\"D5\",\"position\":[18,10]},{\"id\":\"D6\",\"position\":[14,12]}],\"window\":{\"id\":\"W1\",\"position\":[12,12]},\"fire_diffusion\":\"At step 0 only R4 at [12,13] burns. Burning cells stay burning. Fire can spread only between orthogonally adjacent walkable cells. Base spread interval K is 3. At each integer step u, a cell ignites once elapsed time since a neighbor ignited is at least max(1, K + closed_door_delay + wind_delta) using conditions at u. Use the earliest eligible ignition across neighbors. closed_door_delay is 2 when the destination is a closed fire door, zero otherwise. With wind, wind_delta is minus its strength when moving with it, plus its strength against it, and zero perpendicular to it. Before the window opens, wind_delta is zero. W1 opens at step 2, after which wind blows toward the west at strength 1. D2 opens at step 5 and stays open. Other doors stay closed except for brief player passage, which does not affect the diffusion schedule.\",\"smoke_diffusion\":\"Smoke at position p at integer step t is max(0, 305 + (30/K)*t - 8*d(p,t)), rounded to two decimal places. d is the shortest directed walkable path from the source, using door and wind conditions at t. Each edge has cost max(0.25, 1 + wind_delta/2), plus 5 when entering a closed fire door. Walls block both fire and smoke.\",\"failure_check\":\"After executing an action, evaluate its resulting position at the new step. Fire arrival at or before this step is lethal. Smoke strictly above 360 PPM is lethal. Both checks also apply on an exit cell.\"}}"
+                },
+                {
+                  "type": "image_url",
+                  "image_url": {
+                    "url": "frames/03-smoke-overview.png"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "frames": [
+    {
+      "step": 0,
+      "camera": "first-person",
+      "path": "frames/00-first-person.png",
+      "width": 1088,
+      "height": 694,
+      "sha256": "a986d253f96f1043a01d046eebfd2d0735461397aa96725f56d194beacca19cf"
+    },
+    {
+      "step": 0,
+      "camera": "smoke-overview",
+      "path": "frames/00-smoke-overview.png",
+      "width": 1120,
+      "height": 745,
+      "sha256": "299df85ad8fd48fdc104de8ba84b877b44c6ce22a893e3ec6692c0ce60371bbd"
+    },
+    {
+      "step": 3,
+      "camera": "first-person",
+      "path": "frames/03-first-person.png",
+      "width": 1088,
+      "height": 694,
+      "sha256": "ac1d959ed0dbaa4ea834fce23fa03654a1e7ca0507dfee36933f5e7a33bbd831"
+    },
+    {
+      "step": 3,
+      "camera": "smoke-overview",
+      "path": "frames/03-smoke-overview.png",
+      "width": 1120,
+      "height": 745,
+      "sha256": "dde523c1c0d953f8025cc900b6ea15b7969123b0d809fb3bc8d648a9e2895648"
+    }
+  ],
+  "imageEncoding": "For live requests, encode the exact PNG bytes at each listed path as a data:image/png;base64 URI."
+}

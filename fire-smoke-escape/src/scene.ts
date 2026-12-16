@@ -261,10 +261,12 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
       box(root, floor, [surface, .08, surface], [0, -.045, 0])
       box(root, wall, [cell, .12, cell], [0, ceiling + .06, 0])
       const room = layout.rooms.find(entry => same(entry.anchor, point))
+      const directionsSign = layout.wayfinding?.find(entry => same(entry.position, point))
       directions.forEach((dir, index) => {
         if (tileAt(layout, offset(point, dir)) === 'WALL') {
           const window = !!ventilation && ventilation.window.wall === index && same(ventilation.window.position, point)
-          const face = wallFace(root, dir, room, (x + z + index) % 4 === 0, window)
+          const roomSign = directionsSign?.wallMounted && directionsSign.approach === index ? undefined : room
+          const face = wallFace(root, dir, roomSign, (x + z + index) % 4 === 0, window)
           if (window) windowSash = makeWindow(face)
           box(root, steel, dir[0] ? [.08, .08, cell] : [cell, .08, .08],
             [dir[0] * .99, 2.72, dir[1] * .99])
@@ -275,6 +277,19 @@ export function createEscapeScene(layout: Layout, parent?: HTMLElement, ventilat
       if (door) openings.set(key(point), { ...makeDoor(root, door.id, door.axis), position: point })
       const exit = Object.entries(layout.exits).find(([, pos]) => same(pos, point))
       if (exit) makeExit(root, exit[0].replace('_', ' '), adjacent[0])
+
+      if (directionsSign) {
+        const [dx, dz] = directions[directionsSign.approach]
+        const single = directionsSign.lines.length === 1
+        const depth = single || directionsSign.wallMounted ? 1.03 : -.4
+        const top = directionsSign.wallMounted ? 2.03 : single ? 1.94 : 2.48
+        const width = directionsSign.wallMounted ? 1.14 : 1.62
+        const height = directionsSign.wallMounted ? .24 : .33
+        for (const [i, label] of directionsSign.lines.entries()) {
+          const panel = sign(root, label, '', width, height, [depth * dx, top - i * (height + .027), depth * dz], 'exit')
+          panel.rotation.y = Math.atan2(-dx, -dz)
+        }
+      }
 
       if (!door && !exit && ((x + z) % 3 === 0 || room)) {
         const fixture = new T.Group()

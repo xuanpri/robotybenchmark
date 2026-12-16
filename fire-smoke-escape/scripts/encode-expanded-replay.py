@@ -55,8 +55,9 @@ def compose(frame_dir, replay, frame):
     action = ACTION.get(frame.get("action"), "AT SPAWN")
     image_panel(canvas, draw, frame_dir / frame["paths"][0], (21, 61, 652, 468), "FIRST PERSON",
                 f"{action}  ·  {reading['heading']}", CYAN)
+    result = f"ESCAPED VIA B  ·  PEAK {replay['peakPpm']} PPM"
     image_panel(canvas, draw, frame_dir / frame["paths"][1], (683, 61, 616, 468), "3D SMOKE OVERVIEW",
-                "SHARED PPM COLOR SCALE", AMBER)
+                result if escaped else "SHARED PPM COLOR SCALE", GREEN if escaped else AMBER)
 
     left, right = 39, 1279
     y = 548
@@ -66,14 +67,12 @@ def compose(frame_dir, replay, frame):
         event_step = event["step"]
         x = left + (right - left) * event_step / end
         active = event_step <= step
-        color = (GREEN if event_step == end else CYAN if event_step <= 6 else AMBER) if active else "#5d7477"
+        route_event = event["label"] in {"START", "PASS", "REACH JUNCTION", "TURN TO B"}
+        color = (GREEN if event_step == end else CYAN if route_event else AMBER) if active else "#5d7477"
         radius = 4 if active else 3
         draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=color)
         align = "lm" if event_step == 0 else "rm" if event_step == end else "mm"
         draw.text((x, 572), f"{event_step:02d}  {event['label']}", fill=TEXT if active else MUTED, font=SMALL, anchor=align)
-    if escaped:
-        result = f"ESCAPED VIA B   ·   PEAK {replay['peakPpm']} PPM"
-        draw.text((1050, 572), result, fill=GREEN, font=LABEL, anchor="rm")
     return canvas
 
 

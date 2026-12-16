@@ -6,7 +6,35 @@
 
 使用 Node.js 20.19 或更高版本。在本目录运行 `npm ci` 和 `npm run dev`，打开 `http://127.0.0.1:5193`。`npm run build:play` 生成可直接用浏览器打开的 `evidence/play.html`。
 
-方向键 `↑` 前进，`←` 和 `→` 转向，空格等待。默认进入扩建版 `Concourse & Service Galleries`。布局菜单也提供三个基础布局和一个通风变体，可切换 `Induced` 和 `Oracle information`。添加 `?layout=airflow` 直接打开旧通风变体，`?seed=167` 加载指定地图种子，`?showAgentOnMap=false` 隐藏位置标记和文字坐标。
+方向键 `↑` 前进，`←` 和 `→` 转向，空格等待。默认进入 **Fire1 · Concourse & Service Galleries**。布局菜单可切换 Fire2 至 Fire5、三个基础布局和旧通风变体。添加 `?layout=fire2`、`?layout=fire3`、`?layout=fire4-a`、`?layout=fire4-b`、`?layout=fire5-a` 或 `?layout=fire5-b` 可直接打开对应布局，`?layout=airflow` 打开旧通风变体，`?seed=167` 加载指定地图种子，`?showAgentOnMap=false` 隐藏位置标记和文字坐标。
+
+## Fire4 弯道配对版
+
+Fire4 仍有 15 个可走格。两个入口都要过一个弯，分别通向 A、B。案例 1 的火藏在 A 侧弯后，案例 2 移到 B 侧。出生点、朝向、路牌、动作和烟雾阈值一致，两侧安全路径均为 8 步。先向危险侧探一步可以获得不同的烟雾读数，随后仍有时间折返。
+
+[出生画面对照](evidence/fire4-view-comparison.png)通过无头浏览器验收。两个案例的第一人称 PNG 逐字节相同，全景 PNG 显示不同一侧的烟雾。`npm run build:play` 后可用 `node scripts/check-fire4.mjs` 重录并验证两条逃生路线。
+
+## Fire5 疏散指引
+
+两个案例的起火点、地图和初始烟雾相同。第 7 步，案例 1 打开西侧防火门 D1，案例 2 打开东侧防火门 D2。现场疏散牌从第 0 步就指向各自的安全出口。全景在第 0 至 6 步给出相同的烟雾分布，第 7 步才显示门状态和烟雾分布的变化。
+
+直走安全支路在第 10 步逃生，直走危险支路在第 8 步烟雾超限。对两个案例中共同可达的姿态逐一规划后，第 7 步已找不到可同时满足两个案例的后续起点。用 `npm run build:play` 构建，再用 `node scripts/check-fire5.mjs <截图目录>` 验证实际渲染和终局。[双案例画面对照](evidence/fire5-view-comparison.png) · [纯截图输入预览](evidence/fire5-api-input-review/index.html)
+
+## Fire3 入门版
+
+Fire3 有 15 个可走格，玩家从唯一岔路口开始。北面的 A 路线可以从出生点看到明火，右侧 B 路线有箭头指示。B 只需右转一次、前进五次即可抵达。火和烟雾仍随行动推进，失败阈值仍为 360 PPM。前方 A 路线直行两步会遇火，B 路线允许先多等三步再出发。
+
+[Fire3 双视角 GIF](evidence/fire3-dual-view.gif)是六步 B 出口的本地规划器回放。用 `node scripts/capture-expanded-replay.mjs /tmp/fire3-frames --fire3` 和 `python scripts/encode-expanded-replay.py /tmp/fire3-frames evidence/fire3-dual-view.gif` 可重录。
+
+搭建 Fire3 时发现，早期全景渲染的玩家箭头与真实朝向相反。可玩预览已按地图坐标修正方向。Fire1、Fire2 的历史全景实验使用了旧箭头，解读结果时需计入这项干扰。
+
+## Fire2 简化版
+
+Fire2 有 41 个可走格。入口走廊在同一个路口分向 A、B，门牌从第一人称可见。场景为静风、一个防火门，仍使用原来的逐步行动、360 PPM 阈值和共享色标。从起点直走的 A 路径在第 6 步碰到火势，B 路径可在第 15 步完成，沿途峰值 275 PPM。B 路径第 3 步到达中央路口，该路口第 12 步起火。额外等待三步的 B 路径也经过了可解性验证。
+
+[Fire2 纯截图输入审阅](evidence/fire2-api-input-review/index.html)包含第一人称与全景两组计划各三局的英文提示、动作历史和原始截图。历史报告里原名 `Concourse & Service Galleries` 的同一扩建地图对应 Fire1。
+
+[Fire2 完整双视角 GIF](evidence/fire2-dual-view.gif)展示了本地规划器的 15 步 B 出口路线。可用 `node scripts/capture-expanded-replay.mjs /tmp/fire2-frames --fire2` 和 `python scripts/encode-expanded-replay.py /tmp/fire2-frames evidence/fire2-dual-view.gif` 重录。
 
 ## 扩建地图与双图观测
 

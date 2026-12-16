@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "store": false,
+    "instructions": "Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.",
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit safely.\",\"seconds_remaining\":51,\"action_history\":[[\"MOVE_SOUTH\",0.5],[\"MOVE_SOUTH\",1],[\"MOVE_EAST\",0.5],[\"MOVE_NORTH\",0.5],[\"MOVE_NORTH\",1],[\"MOVE_EAST\",0.5],[\"MOVE_NORTH\",1],[\"MOVE_SOUTH\",1],[\"MOVE_WEST\",0.5],[\"MOVE_EAST\",1],[\"MOVE_NORTH\",0.5],[\"MOVE_WEST\",0.5],[\"MOVE_EAST\",0.5]]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-14.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "845816b775711ccf396590e573368ad0dfc6bb8f33bb29e133823b05c5359427",
+  "state": "finished",
+  "startedAt": "2026-12-13T11:28:57.688Z",
+  "status": 200,
+  "contentType": "application/json",
+  "body": "{\"id\":\"resp_08870425b0f82141016b1e817c27688194b2aca92060613d44\",\"object\":\"response\",\"created_at\":1797161340,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1797161341,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":2327,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"protected_material_code\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":193,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"Control the player in a 3D stealth game. Reach the marked green exit. Avoid touching the patrol robots or entering their red vision regions. Use the current image and your own action history to decide. Directions are fixed to the world. A first-person camera starts facing east and faces the most recent movement direction; waiting keeps its heading. Movement speed is 2.5 m/s. Simulation time advances only while executing your action, including WAIT. Return a single JSON object with action (MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, MOVE_EAST, or WAIT), duration (0.2, 0.5, or 1 second), and a short reason.\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_08870425b0f82141016b1e817cddac8194928d7852cdfa545b\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrHoF9IxEf11u9gtjdzbx5RsPNu7SbsOR5eCMj3KA-FFNWzFcg2r_lYAEa3SsPHIX4PHarR1Hjc_YyoM2fXMn5f32BhWoFSQAA2E-YtwwF0DlA5PEhb-Z1grWl0ZqegupEeZXdpIsSRHmLs3WWkZlM9eQF5vERO5rAB0pKBi9tnuhShiuQbXHh5dAg88I02RKZLZ-Kb_iN2vR_46SvzN_0rf5PiDCrPGuqujklRNeaJ0MSC3hGLPKlKhF_3QV4H_Qb30TamGbm_Xy5L5QWjv48FgtK6da7E6yuCKh4LtJTTxaa6_i7M0E0yKzu1qN_tgxToRq5FOD2ilLxhnRydjmEnC-arTptV30HD7qMt1aw1CYuyXmNZUfQLpgZb1ijNiCkGtAnQoYtflcleJWwkkdhQGiBoWdARmQwUtVPq3AJDFWBgoCI589PNS-e0MmCzjGlEBuLfbZ5Pcf5vXP0HuK4iXXxQ3eCbbfmHTV_rzgB7Qm4V5JcrPMrhW8knsYK05tyw1SUtnvBndkSecETBgXnk_KeH5wX4rskySWUyBG5I81wCilQtCBKcQx263wcKtCgXAT5Dy60rxMZ6ZcwPhdGA8TwrQOFRuDBfStnzqteCy5mDd6ff30l4XMZzm4Fdj9umhFgzjYTLggAHYw9MfwLk0Yi1-GZZAtX-xhKw7TFW3bB6vBTNs0i9W5DFqzT1-2p-6VkCyMYA6_paV6slZq6gxHatiqg3x5fibSxd7fw3JrGqFtp2vZjNesx6Cm11RKUyh1wrVSEY6aZnBBOYgBDVD2Wftyj0F8sRtrovJb90lJmetogtcXSoDbtzlm_5UaDd0CziQF8m6XVIulUH0k88PvOWeDjqlZOfNzENzfCuNIVhJQEpUvu7i5RrwJp7Nirqu0VETL-0C9EQUCswPabsI51BzrMamLnjkMZoY34u_eA6GPkFDT2tidB72lPD7eroIjY_xly_payncrC_1BR4kRfHik01cj-quIMLVAaq7BxhTktzSKeVyrOFeOUnVYYGTKJXqT4pHs-DGZ6sDCdjZZR9E4Lwv1vl5B4W9UGUFgfrtSZvriCNLq1QuoEBvPgr6Cny6ikoqHVXJng2Rdf07KtTU_tx__887hNjRK3WZqlTBnhXpW8fA6wp_KnI7NF6RpS7g8hPxb1Lc4tYPRKQW2EOpFEukXIJ8nuxPi5HMUCMSlBf0SAvPz9Ii5yyhx62cTmcLWxMlSJROZAAAkJK0lunuHD4CsY1C2sl5d6zwbv7sKDLJGxoF3xxDdCCX5ACQk4x4okV4ZF11XLdjm-4o90TQ-ae64M8SPUVyoAUcEVJdQHiROJqqgMIUP5MC6yEPtfNWAx0eAbAaIcOZfuuup-wk-EejZgxuTU2dkKerPHuAXPAX4_jQCO_t4e6wR--ZGDLWKos-0XqsCCiKNSimEnM-7wHovwiFWge2AgSniRKTrTbi5ryZKdzXpx6wYn3GAntDD1FjLUy457HCAjtZC7qDC32qChhvZXwUXrgHsTx5cHKCT_Thk9jkPyzFxPVQsDBky4jbxSnxOHamtQMzdt884HPyOVNeHq0TRPnUp5aD7BbM73gWzmAeV9XHvpGQHDA4YgbleDM_kc6WZJb8Ft9tKW8Y9oH7t37uPB9Xh3EZ0LkRLpztrr0Tgt87PvhnNeqmLbQqstLIWOIcnnmoVwwdixIKU-i1Bh3tDMFS9WaeBGKGCdvwQki4SelU4aVpKq75DAl0yG4AtSFUQAtqG0AFUvDkjskX5zluivAbCSRRerduXeqvcdd2eCk2hylPZavDI5nybKWz23TI6Em7gwd-jvmpIasOiYuUBMOoijBySkfVmVrZfOSB6IKMJDMvck6IBrI2D1aWZk9uQsI1i7-eY_sE2dfS00TkBjLgjXpMZxKfbS-lPn_UHY01F7kvi2Kh79bCFqTDpGHP5sQCb9Ge5iD33FYCIJjgUs4lbzKnz4qoBak2iHvdhtDCeNjJPXqvbqtcrmwrlobwe1DNYIDwElXoHa3ZF_ImV6G8Ch7LeOPb8IwAd5XvEOnd5nqIAARX7C75AxyBgSziZSL7tjVJ79Zw79aY6lzlYMbjFaE5cJJSOrfHFzM_td8VVfclL6BseTQCmydgEEG077fpgLmzqpZaZ4miW4J4W9qWgmbIxtKClAsG1y_fxIUerfQ1LyUwyUqzIM9FFiTLuWywZqGTl0CMuN3q8XFxleG7DX82lXItrKXxgOAGZPpmE6SUyFvt0X2i6eMwMiPnQDne4k6D-N9aOYTEq0ZWmqehkQTOtkTbUdayE_Rgdq-z4NW0ifoVw_lTeSI7nLzKjPY-DzR8Oo2KKAv-APGNRxLgk2nIsZWTutbbIp3oz3R1-FGEg2DSL21Ywk7oExDS2pr0lzmXvhxnodzR_O2DH3UHy-lKELBoVIdb-GVfDB-FkXg2noKwdi5sAfd5jGbUs5v4w1MwBHc4VmifkHiNlrEJLS41sXO32OA0YMaGCJS4ow_ryl9n7f0D_0ef6Y7JnB7yAaZd5EiOQ20dufxVYSoELDJFBwdvaD8kIL3QXOdytN63gB6KqFabG4SxnuxQhWsYcEk-K5opm0b-mkgbI4KNK2lE0csbJXemnuEdABAnB52YlWfTKtSSKbwfYRVrenHhESTA_5vdxuYLm7Zl5PgOQ_fcoFRt-RibRLIACe0OkxMA0_\",\"summary\":[]},{\"id\":\"msg_08870425b0f82141016b1e817d3718819484149d4469c5465a\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"action\\\":\\\"MOVE_EAST\\\",\\\"duration\\\":1,\\\"reason\\\":\\\"The lane straight ahead is clear, with both visible red zones to the right.\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":1378,\"input_tokens_details\":{\"cache_write_tokens\":1233,\"cached_tokens\":0},\"output_tokens\":56,\"output_tokens_details\":{\"reasoning_tokens\":20},\"total_tokens\":1434},\"user\":null,\"metadata\":{}}",
+  "response": {
+    "responseId": "resp_08870425b0f82141016b1e817c27688194b2aca92060613d44",
+    "model": "gpt-6.2-sol",
+    "message": "{\"action\":\"MOVE_EAST\",\"duration\":1,\"reason\":\"The lane straight ahead is clear, with both visible red zones to the right.\"}",
+    "usage": {
+      "input_tokens": 1378,
+      "input_tokens_details": {
+        "cache_write_tokens": 1233,
+        "cached_tokens": 0
+      },
+      "output_tokens": 56,
+      "output_tokens_details": {
+        "reasoning_tokens": 20
+      },
+      "total_tokens": 1434
+    }
+  },
+  "latency": 4.891507419000002
+}
