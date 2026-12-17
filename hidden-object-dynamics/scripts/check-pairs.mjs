@@ -79,3 +79,28 @@ for (const version of [2,3,4,5]) for (const seed of [0,1,2]) {
   assert.deepEqual(...sequences)
 }
 console.log('V2–V5 pilot inputs matched across views')
+
+const {pilotSeeds}=await import('./pilot-version.mjs')
+const panel=[...pilotSeeds([]),...pilotSeeds(['--extra'])]
+assert.equal(new Set(panel.map(targetSpeed)).size,8)
+for(let v=1;v<=5;v++){
+  const counts=[0,0,0,0]
+  const settings=pilotSettings(v)
+  for(const seed of panel){
+    const run=pilotRun(seed,v)
+    assert.ok(!settings.calibration.includes(targetSpeed(seed)))
+    counts[run.slot]++
+    const pair=experiment.views.map(view=>{
+      const frames=[]
+      predictionInput(seed,view,f=>{
+        if(f.target)assert.equal(f.result,undefined)
+        frames.push([f.target,f.ball.toArray(),f.result])
+        return ''
+      },settings.intervalSeconds*experiment.tickRate,v)
+      return frames
+    })
+    assert.deepEqual(...pair)
+  }
+  assert.deepEqual(counts,[2,2,2,2])
+  console.log('V'+v,'paired exit counts',counts)
+}

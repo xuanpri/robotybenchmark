@@ -1,4 +1,4 @@
-import {pilotVersion} from './pilot-version.mjs'
+import {pilotVersion,pilotSeeds} from './pilot-version.mjs'
 import { build } from 'vite'
 import { chromium } from 'playwright'
 import { mkdir,writeFile,rename } from 'node:fs/promises'
@@ -16,7 +16,7 @@ const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
 try {
   const page=await browser.newPage()
   await page.addScriptTag({content:bundle[0].output[0].code})
-  for (const seed of [0,1,2]) for (const view of ['front','top']){
+  for (const seed of pilotSeeds()) for (const view of ['front','top']){
     const msg=await page.evaluate(([s,v,e])=>window.pilot.capture(s,v,e),[seed,view,version])
     const images=[]
     for(const item of msg.content.slice(1)){

@@ -1,4 +1,4 @@
-import {pilotVersion} from './pilot-version.mjs'
+import {pilotVersion,pilotSeeds} from './pilot-version.mjs'
 import { request } from 'node:https'
 import { build } from 'vite'
 import { execFileSync } from 'node:child_process'
@@ -95,13 +95,14 @@ async function trial(view,seed){
 }
 const only=process.argv.slice(3).find(arg=>!arg.startsWith('--'))
 if(only){
-  assert.match(only,/^(front|top)-[0-2]$/)
+  assert.match(only,/^(front|top)-[0-9]+$/)
   const [view,seed]=only.split('-')
+  assert.ok(pilotSeeds().includes(Number(seed)))
   await trial(view,Number(seed))
   process.exit(0)
 }
 const rows=[]
-for(const seed of [0,1,2]){
+for(const seed of pilotSeeds()){
   const pair=await Promise.allSettled(experiment.views.map(view=>trial(view,seed)))
   for(const item of pair){
     if(item.status==='fulfilled') rows.push(item.value)
@@ -110,6 +111,6 @@ for(const seed of [0,1,2]){
   if(rows.length===0) throw Error('No completed responses')
 
 }
-assert.equal(rows.length,6)
+assert.equal(rows.length,pilotSeeds().length*experiment.views.length)
 await save(root+'/summary.json',{apiBase,model,prompt:'Read each 3 by 3 grid from left to right, then top to bottom. '+predictionPrompt,...settings,
   scores:Object.fromEntries(experiment.views.map(view=>[view,rows.filter(r=>r.view===view&&r.correct).length])),rows})

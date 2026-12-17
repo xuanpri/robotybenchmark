@@ -1,3 +1,4 @@
+import {pilotSeeds} from './pilot-version.mjs'
 import { chromium } from 'playwright'
 import { readFile,writeFile,mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -7,7 +8,7 @@ await mkdir(root+'/grids/images',{recursive:true})
 try{
   const page=await browser.newPage()
   const cache=new Map()
-  for(const seed of [0,1,2]) for(const view of ['front','top']){
+  for(const seed of pilotSeeds()) for(const view of ['front','top']){
     const manifest=JSON.parse(await readFile(root+'/inputs/'+view+'-'+seed+'.json','utf8'))
     const images=[]
     for(let i=0;i<manifest.images.length;i+=9){

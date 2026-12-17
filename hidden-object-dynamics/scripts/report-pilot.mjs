@@ -1,4 +1,4 @@
-import {pilotVersion} from './pilot-version.mjs'
+import {pilotVersion,pilotSeeds} from './pilot-version.mjs'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
@@ -12,7 +12,7 @@ const {experiment,predictionPrompt,targetSpeed,pilotRun,pilotSettings,prediction
 const version=pilotVersion(process.argv.slice(3))
 const settings=pilotSettings(version)
 const rows=[]
-for(const seed of [0,1,2]){
+for(const seed of pilotSeeds()){
   const run=pilotRun(seed,version)
   for(const view of experiment.views){
     const r=JSON.parse(await readFile(root+'/'+view+'-'+seed+'.json','utf8'))
