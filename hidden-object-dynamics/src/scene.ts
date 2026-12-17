@@ -1,5 +1,6 @@
+import type {Variant} from './variants'
 import * as T from 'three'
-import { gates,catchHeight,launch,bridge,bend,back,branches,chutes,radius,slots,type Frame } from './layout'
+import { extension,rearGates,gates,catchHeight,launch,bridge,bend,back,branches,chutes,radius,slots,type Frame } from './layout'
 
 function grain() {
   const canvas = document.createElement('canvas')
@@ -23,18 +24,23 @@ function grain() {
 
 export type View = 'front' | 'top' | 'both'
 
-export function createBoard(canvas:HTMLCanvasElement) {
+export function createBoard(canvas:HTMLCanvasElement, singleWidth=1400, extended=false, variant?:Variant) {
   const renderer = new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene()
-  const front = new T.PerspectiveCamera(32,1.4,.1,160)
+  const front = new T.PerspectiveCamera(variant ? 36 : 32,1.4,.1,160)
   front.position.set(0,10.0,21.8)
   front.lookAt(0,2.35,0)
   const top = new T.OrthographicCamera(-8.54,8.54,6.1,-6.1,.1,60)
   top.position.set(0,22,0)
   top.up.set(0,0,-1)
   top.lookAt(0,0,0)
+  if(extended){
+    top.position.z=variant ? -4.95 : -3.65
+    top.zoom=6.1/(variant ? 11.1 : 9.8)
+    top.updateProjectionMatrix()
+  }
   scene.background = new T.Color(0xe6dac6)
   scene.fog = new T.FogExp2(0xf3e6d2,.009)
   scene.add(new T.HemisphereLight(0xfff9ed,0xffdece,1.56))
@@ -43,6 +49,7 @@ export function createBoard(canvas:HTMLCanvasElement) {
   sun.castShadow = true
   sun.shadow.mapSize.set(2048,2048)
   Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11})
+  if(extended) Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18})
   sun.shadow.normalBias = .018
   sun.shadow.bias = -.00014
   scene.add(sun)
@@ -74,11 +81,13 @@ export function createBoard(canvas:HTMLCanvasElement) {
     rod.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize())
   }
   box(0,-.82,0,220,.25,220,enamel(0xdec8aa))
-  box(0,-.4,0,15.3,.57,11.6,walnut)
-  box(0,-.18,0,15.36,.085,11.66,brass)
-  box(0,-.065,0,15.28,.13,11.58,wood)
-  box(0,0,0,14.88,.026,11.17,enamel(0x236157))
-  for(const x of [-7.26,7.26]) for(const z of [-5.39,5.39]) drum(x,.02,z,.11,.04,brass)
+  const extra=variant ? 9.9 : extended ? 7.3 : 0
+  const wide=variant ? 7.2 : 0
+  box(0,-.4,-extra/2,15.3+wide,.57,11.6+extra,walnut)
+  box(0,-.18,-extra/2,15.36+wide,.085,11.66+extra,brass)
+  box(0,-.065,-extra/2,15.28+wide,.13,11.58+extra,wood)
+  box(0,0,-extra/2,14.88+wide,.026,11.17+extra,enamel(0x236157))
+  for(const x of [-7.26-wide/2,7.26+wide/2]) for(const z of [-5.39-extra,5.39]) drum(x,.02,z,.11,.04,brass)
 
   // Sweep a rectangular cross-section along the horizontal normal of each path.
   function strip(curve:T.CatmullRomCurve3,offset:number,width:number,top:number,bottom:number,m:T.Material,from=0,to=1){
@@ -130,11 +139,65 @@ export function createBoard(canvas:HTMLCanvasElement) {
       beam(new T.Vector3(p.x,p.y-.99,4.45),new T.Vector3(p.x,p.y-.17,p.z),.089,brass)
     }
     const p=gate.arc.getPointAt(.5)
-    box(p.x,p.y+.012,p.z,.43,.03,.95,blue)
+    box(p.x,p.y+.012,p.z,.43,.03,.95,extended && gate===gates[0]?coral:blue)
     for(const s of [-1,1]) box(p.x+s*.13,p.y+.033,p.z,.05,.016,.88,brass)
   }
-  lane(bend,blue,0,1,.46)
-  lane(back,blue,0,.89,.42)
+  if(variant){
+    for(const [index,curve] of variant.joins.entries()){
+      lane(curve,blue,0,index===4 ? 1-.6/curve.getLength() : 1,.42)
+      const n=Math.ceil(curve.getLength()/4)
+      for(let j=0;j<n;j++){
+        const p=curve.getPointAt((j+.5)/n)
+        pillar(p.x,p.z,p.y-.4)
+      }
+    }
+    for(const [i,gate] of variant.gates.entries()){
+      const color=i%2 ? blue : coral
+      const {direct,arc,side,angle}=gate
+      for(const [curve,m,sign] of [[direct,teal,-side],[arc,color,side]] as const){
+        strip(curve,0,1.16,-.035,-.26,wood)
+        strip(curve,0,1.17,-.26,-.32,m)
+        strip(curve,0,.98,0,-.04,felt)
+        for(const s of [-1,1]){
+          const inset=s===sign ? 0 : .29
+          strip(curve,s*.535,.115,.18,-.09,m,inset,1-inset)
+          strip(curve,s*.535,.12,.207,.173,ivory,inset,1-inset)
+        }
+      }
+      const p=arc.getPointAt(.5),base=direct.getPointAt(.5)
+      const pad=new T.Group()
+      pad.position.copy(p);pad.rotation.y=angle;scene.add(pad)
+      box(0,.018,0,.46,.035,.94,color,pad)
+      for(const s of [-1,1]) box(s*.14,.04,0,.05,.016,.88,brass,pad)
+      pillar(base.x,base.z,base.y-.3)
+      beam(new T.Vector3(base.x,base.y-1,base.z),new T.Vector3(p.x,p.y-.26,p.z),.11,walnut)
+    }
+  } else if(extended){
+    lane(extension.approach,blue,0,.97,.46)
+    lane(extension.hairpin,blue,.06,.94)
+    lane(extension.turn,blue,.09,1)
+    lane(extension.returnLane,blue,0,.84,.42)
+    for(const [i,gate] of rearGates.entries()){
+      const color=i%2 ? blue : coral
+      lane(gate.direct,teal,.2,.8)
+      lane(gate.arc,color,.29,.71,.22)
+      const p=gate.arc.getPointAt(.5)
+      box(p.x,p.y+.018,p.z,.46,.035,.94,color)
+      for(const s of [-1,1]) box(p.x+s*.14,p.y+.04,p.z,.05,.016,.88,brass)
+      const base=gate.direct.getPointAt(.5)
+      beam(new T.Vector3(base.x,base.y-1,base.z),new T.Vector3(p.x,p.y-.16,p.z),.11,walnut)
+      pillar(base.x,base.z,base.y-.3)
+    }
+    for(const curve of Object.values(extension)){
+      const p=curve.getPointAt(.5)
+      pillar(p.x,p.z,p.y-.3)
+    }
+    pillar(5.8,-11.26,3.53)
+    pillar(6.58,2.4,3.68)
+  } else {
+    lane(bend,blue,0,1,.46)
+    lane(back,blue,0,.89,.42)
+  }
   branches.forEach(c=>lane(c,coral,.21,.68))
   chutes.forEach(c=>lane(c,teal,.25))
   // Splices along the load-bearing girder also serve as distance marks.
@@ -151,7 +214,7 @@ export function createBoard(canvas:HTMLCanvasElement) {
       drum(x,y-.13,z,r*s+.013,.051,brass)
     }
   }
-  for(const c of [launch,bend,back,...branches,...chutes]){
+  for(const c of [launch,...(extended?[]:[bend,back]),...branches,...chutes]){
     const p = c.getPointAt(c===launch ? .08 : c===bend ? .5 : .78)
     pillar(p.x,p.z,p.y-.28)
   }
@@ -161,7 +224,7 @@ export function createBoard(canvas:HTMLCanvasElement) {
     pillar(x,4.5,h,.32)
     beam(new T.Vector3(x,h-.82,4.5),new T.Vector3(x+s*1.12,h-.047*s,4.5),.115,walnut)
   }
-  pillar(4.9,-4.55,2.93)
+  if(!extended) pillar(4.9,-4.55,2.93)
   // Angled rebound pad and the three splitter posts.
   function pad(x:number,y:number,z:number,angle:number,length:number){
     const group = new T.Group()
@@ -239,8 +302,8 @@ export function createBoard(canvas:HTMLCanvasElement) {
   function render(frame:Frame,view:View){
     position(frame)
     const cameras = view==='both' ? [front,top] : [view==='top' ? top : front]
-    const width = cameras.length===2 ? 980 : 1400
-    const height = cameras.length===2 ? 700 : 1000
+    const width = cameras.length===2 ? 980 : singleWidth
+    const height = cameras.length===2 ? 700 : Math.round(singleWidth*5/7)
     if(canvas.width!==width*cameras.length) renderer.setSize(width*cameras.length,height,false)
     renderer.setScissorTest(true)
     cameras.forEach((camera,i)=>{

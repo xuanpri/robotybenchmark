@@ -1,50 +1,75 @@
-# Hidden Object Dynamics · 物体运动与碰撞
+# Hidden Object Dynamics
 
-在支持 WebGL 2 的浏览器中打开本地 `evidence/play.html`。默认并排显示同一时刻的正面和垂直俯视画面。正面能看到小球向左或向右转入支路，入口桥挡住最后一次二选一和接取位置。接取判定结束后，升降筐才会降下，漏接的球会落到底板。两台相机共用同一套几何，均关闭球体投影以免地面阴影泄露轨迹。
+Open `evidence/play.html` in a WebGL 2 browser. The front camera shows the two early forks and the later left or right turn. The bridge blocks the final fork and catch. The overhead camera shows the whole route. Both views share one scene. Ball shadows are disabled in both to avoid disclosing the hidden trajectory.
 
-![前段两次分流与汇合](evidence/early.png)
-![左右分流](evidence/comparison.png)
+![Early forks](evidence/early.png)
+![Left or right turn](evidence/comparison.png)
 
-## 试玩
+## V3–V5 tracks
 
-选择「正面」并点「从头看」，按顺序观察四颗白球和一颗红球。「首处分岔」定位红球刚通过第一个分流点的画面，「左右分流」可查看红球转向哪侧，「末段盲区」定位最后一次分流。「看结果」跳到接取结束，实际出口的编号会亮起。画面下方保留已完成的校准记录。调整初速后可点「重放目标球」重新尝试。
+Open the [offline track gallery](evidence/tracks.html) and select a layout in the first row. Use **Replay target** to watch the full route, **Next rear fork** to inspect each alternate lane and **Blind spot** to compare the same instant from both cameras. The gallery starts on the original V2 layout. Each alternative has a dedicated link in the development server, using `?track=1`, `?track=2` or `?track=3`.
 
-红球出发后点 S0 至 S3 选择位置，可中途改选。红色底座指示升降筐的位置。筐从中央出发，速度上限为 1.5 m/s。球到达接取高度时，球心与筐中心的水平距离不超过 0.38 米即接住。校准阶段只观察落点。初速、时间轴和结果均为预览控件，不绘制到场景画布。
+| Layout | Geometry after the front bridge | Distance at 4.4 m/s | Arrival range at 2–8 m/s |
+|---|---|---:|---:|
+| [V3 · Grand horseshoe](evidence/track-1-compare.png) | Two side gates and a pair across the back | 79.29 m | 12.20–13.46 s |
+| [V4 · Folded comb](evidence/track-2-compare.png) | Four parallel runs linked by three hairpins | 91.76 m | 14.14–15.47 s |
+| [V5 · Twin peaks](evidence/track-3-compare.png) | Four diagonal gates on a W-shaped path | 84.27 m | 12.99–14.35 s |
 
-## 分流规则
+All three use the V2 thresholds, height changes, speed losses and exit mapping. The front camera uses a wider field of view to include the outer turns. The overhead camera looks straight down. The original bridge still carries the incoming ball and hides the final junction from the front. The 19-second preview cycle leaves time to inspect the result. The [paired pilot report](results/V3-V5.md) uses 0.5-second sampling through 10.5 s for V3, 12.5 s for V4 and 11.5 s for V5. To reproduce a run, follow the V2 commands below with the corresponding directory and version flag, for example `results/sol62-v4-half-second` and `--v4`. Run `node scripts/compare-pilots.mjs` after verifying all four summaries.
 
-按高度差更新速度，碰到斜挡板后保留 90% 速率。前段有两处可见分岔，分别在入射速率达到 5.9 和 5.3 m/s 时走高弧道。每次汇合时，高弧道分别保留 73% 和 95% 速率。走直道不会受到这两处减速影响。
+Run `npm run build && node scripts/gallery.mjs` to generate the gallery and check visibility with Playwright Chromium. Run `npm test` to compare all 61 launch speeds against the V2 gate choices and check trajectory continuity.
 
-后段采用联动分流，记住同一颗球在前两处走过的路线。第二处走直道就转向左侧，走弧道就转向右侧。第一处走直道时选择该侧编号较小的出口，走弧道时选择较大的出口。两处记录每球重置。这条规则保证同一组可见路线只对应一个出口。
+## V2 long course
 
-| 初速 | 第一段 | 第二段 | 出口 |
+Open [the offline V2 preview](evidence/play-v2.html) or visit [the V2 dev page](http://127.0.0.1:5194/?v=2). Use **Next rear fork** to cycle through gates 3–6. The default preview and the original API pilot still use V1.
+
+![V2 at the first rear fork](evidence/v2-comparison.png)
+
+The long course adds two rows of speed gates and a return bend. At the default 4.4 m/s, the track length up to the drop increases from 39.82 m to 78.53 m. The time from launch to catch increases from 6.42 s to 12.75 s. Eight white calibration runs precede the red target. The history abbreviates arcs as A and straight lanes as S.
+
+Each ball starts with both diverters reset. Taking an arc at gates 1, 3 or 5 toggles the exit within the selected pair. An arc at gates 2, 4 or 6 toggles the pair. Straight lanes leave the corresponding state unchanged. The four new thresholds are 6.4, 6.3, 6.43 and 6.43 m/s. Arc speed retention is 92.5%, 96%, 98% and 99%, respectively. The same six choices always produce the same exit.
+
+Run `npm run test:v2` to rebuild the standalone preview and check visibility. The course test in `npm test` sweeps the 61 available launch speeds. Each of the four two-gate prefixes can lead to any exit. The V1 prediction cutoff of 5.5 seconds would miss most added gates. The [V2 pilot](results/sol62-v2-half-second/REPORT.md) samples every 0.5 seconds through 10.5 seconds, ending 1–2 seconds before the final fork for seeds 0, 1 and 2. Each camera receives 218 white calibration frames and 22 red target frames in 27 chronological grids. The last three cells are blank.
+
+## V1 preview
+
+Choose **Front** and **Restart** to watch four white calibration balls followed by the red target. **First fork**, **Left or right**, **Blind spot** and **Result** jump to specific moments. The actual exit lights up after the ball reaches the catcher. The history shows completed calibration runs.
+
+Click S0 through S3 to move the catcher. The red base shows its position. The catcher starts in the middle and moves at up to 1.5 m/s. A catch requires the horizontal distance between the two centres to be at most 0.38 m at arrival. The preview keeps moving toward the last selected slot. Changing launch speed resets the target controls.
+
+## Mechanics
+
+Speed changes with height. The deflector retains 90% of the incoming speed. The two visible forks send balls onto elevated arcs at speeds of at least 5.9 and 5.3 m/s, respectively. The arcs retain 73% and 95% of speed on rejoining. Each fork sets a downstream diverter for the current ball. The second fork sets the side and the first selects the exit within that side.
+
+| Launch speed | First fork | Second fork | Exit |
 | --- | --- | --- | --- |
-| 2 m/s | 直道 | 直道 | S0 |
-| 4 m/s | 直道 | 高弧道 | S2 |
-| 6 m/s | 高弧道 | 直道 | S1 |
-| 8 m/s | 高弧道 | 高弧道 | S3 |
+| 2 m/s | Straight | Straight | S0 |
+| 4 m/s | Straight | Arc | S2 |
+| 6 m/s | Arc | Straight | S1 |
+| 8 m/s | Arc | Arc | S3 |
 
-已确认的场景基线为 hidden-object-dynamics-v1。轨道约束、碰撞损耗和末段下落均为简化模型，轨道与校准顺序固定。
+The preview uses simplified constrained motion, collision losses and a staged final drop. Track geometry and calibration order are fixed.
 
-## 本地开发
+## Local checks
 
-使用 Node.js 20.19+，执行 `npm ci` 和 `npm run dev`。开发页面位于 http://127.0.0.1:5194 。
+Use Node.js 20.19 or later. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:5194. Run `npm run test:render` to regenerate the offline preview and screenshots. This requires Playwright Chromium and its system libraries. The visibility check samples the four calibration trajectories at 120 Hz.
 
-执行 `npm run test:render` 构建并生成离线 HTML 和截图，需要 Playwright Chromium 及其系统依赖。
+The interactive episode interface in `src/experiment.ts` accepts S0 through S3 or STAY every 0.25 s. Repeat the action to continue moving. The score includes success, distance, exit, arrival time and action history. Run `npm test` for 50 paired seeds using a mock capture callback.
 
-- `scripts/capture.mjs` 对比正面末段画面，检查调速分流、提前移动和晚移动的结果。
-- `scripts/check-visibility.ts` 对四条校准轨迹按每秒 120 次采样，检查俯视视线、首处分岔时刻，以及正面的左右分流线索及最后一次分岔到接取判定时的遮挡。
+## V2 pilot reproduction
 
-## 本地运行设置
+Use a new output directory for a fresh run. The third command calls the model API. The last command verifies the saved answers against the simulated exits offline.
 
-`src/experiment.ts` 提供目标球回合接口。正面和俯视分别运行，同一个种子共用目标球初速，每四个连续种子组成一组，组内四个出口各出现一次。目标球初速排除四个校准值。回合使用 120 Hz 计时，沿已确认的预计算轨迹采样。每 30 个计时步做一次决策，最后一次在接取时刻截止。
+```sh
+out=results/sol62-v2-half-second
+node scripts/render-inputs.mjs "$out/inputs" --v2
+node scripts/pack-grids.mjs "$out"
+node scripts/run-pilot.mjs "$out" --v2
+node scripts/report-pilot.mjs "$out" --v2
+```
 
-每次提交 S0 至 S3 中的一个动作，接球筐在该决策间隔内向指定出口移动。继续移动需重复该动作。STAY 在当前水平位置停留。此接口与人工预览的点击后持续移动不同。回合结束后可读取成功标记、水平误差、实际出口、到达时间及动作记录。
+## V1 single prediction pilot
 
-执行 `npm test` 检查 50 组配对种子，使用模拟截图回调验证状态一致性、已知答案策略和静止策略。此测试不调用模型，不评估视觉预测能力。实际模型和校准视频输入尚未设置。
+The pilot asks for one exit label per request. Each independent request includes the same English prompt, four white calibration sequences with outcome frames, and the first 5.5 seconds of the target run sampled every 0.25 s. Only one camera is used per request. The catcher stays centred. No preview UI, speed values, history, rules or target outcome are included.
 
-## 单次出口预测
-
-`predictionInput(seed, view, capture)` 生成一条多图消息。两组使用完全相同的中文任务说明，唯一变化是回调采集的单机位画布。正面使用 `front`，全景俯视使用 `top`。不传入并排预览、页面控件、校准文字记录、运动公式、分流规则或目标球结果。
-
-默认每 0.25 秒采样，依次提供四颗白球的运动截图及各自的结果帧。红球统一截取释放后 0 至 5.5 秒，接球筐固定在中央。模型只需预测一次出口编号。该设置与上面的逐步接球接口分开，采样参数暂定，尚未发送模型请求。
+From this directory, generate inputs for seeds 0, 1 and 2 with `node scripts/render-inputs.mjs results/sol62-pilot/inputs`. Pack each sequence of 135 frames into 15 chronological 3 × 3 grids with `node scripts/pack-grids.mjs results/sol62-pilot`. Use `node scripts/run-pilot.mjs results/sol62-pilot` to submit the six requests. This step uses Python 3.11+ and the configured host-specific Responses provider. The API base and model are separate settings. Completed requests are reused only when the request hash matches. Use a new directory for a fresh run.

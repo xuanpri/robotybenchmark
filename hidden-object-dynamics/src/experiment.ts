@@ -1,4 +1,4 @@
-import { calibration, catcherSpeed, makeRun, move, slots, tolerance, type Frame } from './layout'
+import { variants, longCalibration, calibration, catcherSpeed, makeRun, move, slots, tolerance, type Frame } from './layout'
 
 export const experiment = {
   scenario: 'hidden-object-dynamics-v1',
@@ -6,7 +6,7 @@ export const experiment = {
   tickRate: 120,
   decisionTicks: 30,
   apiBase: 'https://home.conc.tech:9999',
-  model: null,
+  model: 'gpt-6.2-sol',
 } as const
 
 export type Condition = typeof experiment.views[number]
@@ -82,14 +82,38 @@ export function oracle(seed:number) {
 
 // Exit prediction is separate from the interactive catcher task.
 export const predictionPrompt = [
-  '截图按时间顺序排列。小球沿轨道运动，途中可能被遮挡。',
-  '先观察白球的运动和落点，再判断红球最终会从哪个出口落下。',
-  '只输出一个出口编号（S0、S1、S2 或 S3）。',
+  'The screenshots are in chronological order. The balls move along a track and may be hidden from view at times.',
+  'Observe how the white balls move and where they land. Predict which exit the red ball will come out of.',
+  'Reply with only one exit label: S0, S1, S2, or S3.',
 ].join('\n')
 
 type Capture = (frame: Frame, view: Condition) => string
 
-export function predictionInput(seed: number, view: Condition, capture: Capture, interval = 30) {
+export function pilotSettings(course:boolean|number=false) {
+  const version=typeof course==='boolean' ? (course ? 2 : 1) : course
+  if(!Number.isInteger(version)||version<1||version>5)throw Error('Unknown pilot version')
+  const extended=version>1
+  return {
+    scenario:'hidden-object-dynamics-v'+version,
+    intervalSeconds:extended ? .5 : .25,
+    cutoffSeconds:[5.5,10.5,10.5,12.5,11.5][version-1],
+    calibration:extended ? longCalibration : calibration,
+  }
+}
+
+function pilotTrajectory(speed:number,course:boolean|number){
+  const version=typeof course==='boolean' ? (course ? 2 : 1) : course
+  return makeRun(speed,version>1,variants[version-3])
+}
+
+export function pilotRun(seed:number,extended:boolean|number=false){
+  const run=pilotTrajectory(targetSpeed(seed),extended)
+  const lead=run.second-pilotSettings(extended).cutoffSeconds
+  if (lead<=0 || (pilotSettings(extended).intervalSeconds===.5 && (lead<1 || lead>2))) throw Error('Invalid prediction cutoff')
+  return run
+}
+
+export function predictionInput(seed: number, view: Condition, capture: Capture, interval = 30, extended:boolean|number=false) {
   if (!experiment.views.includes(view)) throw new RangeError('Invalid camera')
   if (!Number.isSafeInteger(interval) || interval < 1) throw new RangeError('Invalid interval')
   const content: ({type:'text', text:string} | {type:'image_url', image_url:{url:string}})[] =
@@ -97,12 +121,11 @@ export function predictionInput(seed: number, view: Condition, capture: Capture,
   const add = (frame:Frame) => {
     content.push({type:'image_url', image_url:{url:capture(frame,view)}})
   }
-  const target = makeRun(targetSpeed(seed))
-  // Use one common cutoff before even the fastest target reaches a slot.
-  const cutoff = 5.5 * experiment.tickRate
-  if (cutoff >= target.arrival * experiment.tickRate) throw new Error('Prediction cutoff too late')
-  for (const speed of calibration) {
-    const run = makeRun(speed)
+  const target = pilotRun(seed,extended)
+  const settings = pilotSettings(extended)
+  const cutoff = settings.cutoffSeconds * experiment.tickRate
+  for (const speed of settings.calibration) {
+    const run = pilotTrajectory(speed,extended)
     for (let tick=0; tick<run.arrival*experiment.tickRate; tick+=interval) {
       add({ball:run.at(tick/experiment.tickRate), catcher:0, target:false, lower:0})
     }

@@ -1,11 +1,12 @@
 import { Box3, Mesh, Raycaster, Vector3 } from 'three'
 import { createBoard } from '../src/scene'
-import { calibration,makeRun,radius,slots,catcherSpeed } from '../src/layout'
+import { variants,calibration,longCalibration,makeRun,radius,slots,catcherSpeed } from '../src/layout'
 
 // The orthographic camera looks straight down. Test the centre and a ring
 // just inside the silhouette against the actual meshes, including the bin.
-export function checkVisibility(){
-  const {scene,ball,bin,position,front}=createBoard(document.createElement('canvas'))
+export function checkVisibility(extended=false,index=-1){
+  const variant=variants[index]
+  const {scene,ball,bin,position,front}=createBoard(document.createElement('canvas'),1400,extended,variant)
   scene.updateMatrixWorld(true)
   const parts:{mesh:Mesh,bounds:Box3}[]=[]
   scene.traverse(obj=>{
@@ -18,10 +19,11 @@ export function checkVisibility(){
     samples.push(new Vector3(Math.cos(a),.1,Math.sin(a)).normalize().multiplyScalar(radius))
   }
   let count=0
-  for(const [index,speed] of calibration.entries()){
-    const run=makeRun(speed)
+  const speeds=extended ? [...longCalibration,4.4,8] : calibration
+  for(const [index,speed] of speeds.entries()){
+    const run=makeRun(speed,extended,variant)
     const slot=run.slot
-    if(slot!==[0,2,1,3][index] || run.splits[0]>run.arrival*.22) throw Error('Unreachable slot')
+    if((!extended && slot!==[0,2,1,3][index]) || run.splits[0]>run.arrival*.22) throw Error('Unreachable slot')
     const viewRay=new Raycaster()
     let visible=Infinity
     for(let tick=0;tick<=Math.ceil(run.arrival*120);tick++){

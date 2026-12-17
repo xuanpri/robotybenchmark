@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { build } from 'vite'
 const bundle = await build({ logLevel:'error', build:{write:false,
   lib:{entry:'src/experiment.ts',formats:['es']}} })
-const {createEpisode,experiment,oracle,targetSpeed,predictionInput,predictionPrompt} = await import(
+const {createEpisode,experiment,oracle,targetSpeed,predictionInput,predictionPrompt,pilotSettings,pilotRun} = await import(
   'data:text/javascript;base64,'+Buffer.from(bundle[0].output[0].code).toString('base64'))
 const counts = [0,0,0,0]
 for (let seed=0; seed<50; seed++) {
@@ -56,3 +56,26 @@ for(let seed=0;seed<50;seed++){
   assert.deepEqual(...paired)
 }
 console.log('Paired visual prediction inputs passed')
+
+for (const version of [2,3,4,5]) for (const seed of [0,1,2]) {
+  const settings=pilotSettings(version)
+  const run=pilotRun(seed,version)
+  const lead=run.second-settings.cutoffSeconds
+  assert.ok(lead>=1 && lead<=2)
+  const sequences=experiment.views.map(view=>{
+    const trace=[]
+    predictionInput(seed,view,(frame,camera)=>{
+      assert.equal(camera,view)
+      if(frame.target) assert.equal(frame.result,undefined)
+      trace.push([frame.target,frame.ball.toArray(),frame.result])
+      return 'mock-image'
+    },60,version)
+    assert.equal(trace.filter(f=>f[0]).length,1+settings.cutoffSeconds*2)
+    assert.equal(trace.filter(f=>f[2]!==undefined).length,8)
+    if(version===2)assert.equal(trace.length,240)
+    assert.deepEqual(trace.at(-1)[1],run.at(settings.cutoffSeconds).toArray())
+    return trace
+  })
+  assert.deepEqual(...sequences)
+}
+console.log('V2–V5 pilot inputs matched across views')

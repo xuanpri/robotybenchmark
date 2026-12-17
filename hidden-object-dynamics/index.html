@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>物体运动与碰撞 · 渲染预览</title>
+<title>Hidden Object Dynamics · Preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#182422;color:#e9efed;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}
 main{width:min(96vw,1160px,calc((100dvh - 254px)*1.4))}
@@ -14,10 +14,10 @@ canvas{width:100%;display:block}button{font:inherit;cursor:pointer;color:inherit
 #board{position:relative}#result{display:none;position:absolute;top:4%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:9px 20px;border-radius:8px;background:#102b31;color:#ffdc74;font-size:clamp(14px,1.5vw,22px);font-weight:bold}#result.shown{display:block}
 #log{text-align:center;padding:6px;color:#bbd4ce;min-height:32px}#history{color:#ffe1a0}
 </style>
-<main>
-<header><strong>物体运动与碰撞</strong><small>HIDDEN OBJECT DYNAMICS</small><span id="phase"></span><button id="fork">首处分岔</button><button id="branch">左右分流</button><button id="blind">末段盲区</button><button id="finish">看结果</button><button data-view="front">正面</button><button data-view="top">俯视全景</button><button data-view="both">并排对照</button></header>
-<div id="board"><canvas width="1400" height="1000"></canvas><div id="result" role="status"></div></div><div id="log">校准记录　<span id="history"></span></div>
-<footer><button id="play">播放</button><input id="time" aria-label="预览进度" type="range" min="0" max="15" step=".01"><output></output><button id="reset">从头看</button><button id="target">重放目标球</button></footer>
-<footer>目标球初速 <input type="range" id="speed" min="2" max="8" step=".1" value="4.4" aria-label="目标球初速"><span id="value">4.4</span> m/s　移动接球筐 <button data-slot="0">S0</button><button data-slot="1">S1</button><button data-slot="2">S2</button><button data-slot="3">S3</button></footer></main>
+<body><main>
+<header><strong>Hidden Object Dynamics</strong><small>PREVIEW</small><span id="phase"></span><button id="fork">First fork</button><button id="rear" hidden>Next rear fork</button><button id="branch">Left or right</button><button id="blind">Blind spot</button><button id="finish">Result</button><button data-view="front">Front</button><button data-view="top">Overhead</button><button data-view="both">Compare</button></header>
+<div id="board"><canvas width="1400" height="1000"></canvas><div id="result" role="status"></div></div><div id="log"><span id="legend" hidden>A = Arc · S = Straight &nbsp; | &nbsp;</span> Calibration history <span id="history"></span></div>
+<footer><button id="play">Play</button><input id="time" aria-label="Timeline" type="range" min="0" max="15" step=".01"><output></output><button id="reset">Restart</button><button id="target">Replay target</button></footer>
+<footer>Launch speed <input type="range" id="speed" min="2" max="8" step=".1" value="4.4" aria-label="Launch speed"><span id="value">4.4</span> m/s Move catcher <button data-slot="0">S0</button><button data-slot="1">S1</button><button data-slot="2">S2</button><button data-slot="3">S3</button></footer></main>
 <script type="module" src="./src/main.ts"></script>
-</html>
+</body></html>

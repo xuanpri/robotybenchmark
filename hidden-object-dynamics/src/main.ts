@@ -1,13 +1,36 @@
-import { period,calibration,makeRun,move,slots,tolerance } from './layout'
+import { variants,period as shortPeriod,calibration as shortCalibration,longPeriod,longCalibration,makeRun,move,slots,tolerance } from './layout'
 import { createBoard,type View } from './scene'
 
-const {render}=createBoard(document.querySelector('canvas')!)
+const params=new URLSearchParams(location.search)
+const variant=variants[Number(params.get('track'))-1]
+const extended=!!variant || params.get('v')==='2' || document.body.dataset.version==='2'
+if(document.body.dataset.gallery){
+  const menu=document.createElement('footer')
+  menu.textContent='Track'
+  ;['V2 original',...variants.map(v=>v.name)].forEach((name,i)=>{
+    const button=document.createElement('button')
+    button.textContent=name
+    button.setAttribute('aria-pressed',String(i===Number(params.get('track'))))
+    button.onclick=()=>location.search='?track='+i
+    menu.append(button)
+  })
+  document.querySelector('main')!.prepend(menu)
+}
+const period=variant ? 19 : extended ? longPeriod : shortPeriod
+const calibration=extended ? longCalibration : shortCalibration
+const runFor=(speed:number)=>makeRun(speed,extended,variant)
+const {render}=createBoard(document.querySelector('canvas')!,1400,extended,variant)
+if(extended){
+  document.querySelector('small')!.textContent=variant?.name ?? 'V2 · LONG COURSE'
+  document.querySelector('#rear')!.removeAttribute('hidden')
+  document.querySelector('#legend')!.removeAttribute('hidden')
+}
 const slider=document.querySelector<HTMLInputElement>('#time')!
 const speed=document.querySelector<HTMLInputElement>('#speed')!
 const play=document.querySelector('#play')!
 const views=document.querySelectorAll<HTMLButtonElement>('[data-view]')
 const controls=document.querySelectorAll<HTMLButtonElement>('[data-slot]')
-const trials=[...calibration.map(makeRun),makeRun(+speed.value)]
+const trials=[...calibration.map(runFor),runFor(+speed.value)]
 const target=calibration.length
 
 const duration=period*trials.length
@@ -37,17 +60,21 @@ function draw(t:number) {
     button.setAttribute('aria-pressed',String(active && orders.filter(o=>o.at<=local).at(-1)?.to===slots[i]))
   })
   document.querySelector('output')!.textContent=t.toFixed(2)+' / '+duration+' s'
-  const status=active ? '目标球' : '校准 '+(pass+1)+' / '+target
-  document.querySelector('#phase')!.textContent=status+(local>=run.arrival ?
-    ' · S'+run.slot+(active ? (caught?' 接住':' 未接住'):'') : '')
+  const status=active ? 'Target' : 'Calibration '+(pass+1)+' / '+target
+  const gate=run.splits.filter(t=>local>=t).length
+  const progress=extended && gate && local<run.first ? ' · Gate '+gate+' / 6' : ''
+  document.querySelector('#phase')!.textContent=status+progress+(local>=run.arrival ?
+    ' · S'+run.slot+(active ? (caught?' Caught':' Missed'):'') : '')
   const result=local>=run.arrival ? run.slot : undefined
-  const describe=(r:typeof run)=>r.choices.map(up=>up?'弧':'直').join(' → ')
+  const describe=(r:typeof run)=>extended
+    ? r.choices.map(up=>up?'A':'S').join('')
+    : r.choices.map(up=>up?'Arc':'Straight').join(' → ')
   const history=document.querySelector('#history')!
   history.textContent=trials.slice(0,Math.min(target,pass+Number(result!==undefined)))
-    .map(r=>describe(r)+' → S'+r.slot).join('　 /　 ')
+    .map(r=>describe(r)+' → S'+r.slot).join('  /  ')
   const outcome=document.querySelector('#result')!
   outcome.textContent=result===undefined ? '' :
-    describe(run)+'　实际出口 S'+result+(active ? (caught?'　接住':'　未接住'):'　校准完成')
+    describe(run)+' Actual exit S'+result+(active ? (caught?' Caught':' Missed'):' Calibration complete')
   outcome.classList.toggle('shown',result!==undefined)
   render({ball,catcher,target:active,lower,result},view)
 }
@@ -67,7 +94,7 @@ function toggle(active:boolean) {
   if(active===playing) return
   cancelAnimationFrame(pending)
   playing=active
-  play.textContent=playing?'暂停':'播放'
+  play.textContent=playing?'Pause':'Play'
   if(active) {
     if(time===duration) { orders=[]; draw(0) }
     last=performance.now()
@@ -91,7 +118,7 @@ controls.forEach((button,i)=>button.onclick=()=>{
   draw(time)
 })
 speed.oninput=()=>{
-  trials[target]=makeRun(+speed.value)
+  trials[target]=runFor(+speed.value)
   orders=[]
   document.querySelector('#value')!.textContent=speed.value
   blind()
@@ -113,7 +140,13 @@ document.querySelector('#fork')!.addEventListener('click',()=>{
   draw(target*period+run.splits[0]+.3)
 })
 views.forEach(button=>button.onclick=()=>selectView(button.dataset.view as View))
+let rearIndex=2
+document.querySelector('#rear')!.addEventListener('click',()=>{
+  toggle(false)
+  draw(target*period+trials[target].splits[rearIndex]+.34)
+  rearIndex=rearIndex===5 ? 2 : rearIndex+1
+})
 document.querySelector('#reset')!.addEventListener('click',()=>replay(0))
 document.querySelector('#target')!.addEventListener('click',()=>replay(target*period))
-time=target*period+trials[target].first+.17
+time=target*period+(extended ? trials[target].splits[2]+.36 : trials[target].first+.17)
 selectView(view)
