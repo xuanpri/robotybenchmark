@@ -1,0 +1,32 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You control the teal player shown in the current image.\n\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\n\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\n\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\n\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\n\nChoose exactly one listed action and one listed duration. Return only:\n{\"action\":\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\",\"duration\":0.2|0.5|1,\"reason\":\"short English reason\"}",
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit without touching a patrol or entering a red vision region.\",\"remaining\":{\"actions\":51,\"simulation_time\":88.2},\"legal_actions\":[\"MOVE_NORTH\",\"MOVE_SOUTH\",\"MOVE_WEST\",\"MOVE_EAST\",\"WAIT\"],\"durations\":[0.2,0.5,1],\"action_history\":[{\"action\":\"MOVE_SOUTH\",\"duration\":0.2,\"reason\":\"Take a short step back to gain clearance from the nearby patrol without crossing the red region to the left.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.2,\"reason\":\"Advance briefly along the clear corridor, then reassess before the opening.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red region crosses the passage ahead; pause briefly and reassess.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red vision region still spans the passage ahead; wait briefly and reassess.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red vision region still crosses the corridor ahead.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red vision region still crosses the passage ahead; wait briefly before reassessing.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red vision region still cuts across the corridor ahead.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red vision region still crosses the passage, and the patrol is close on the right.\",\"feedback\":\"active\"},{\"action\":\"MOVE_SOUTH\",\"duration\":0.2,\"reason\":\"Back away briefly from the nearby patrol while its red vision region blocks the passage ahead.\",\"feedback\":\"active\"}]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-10.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "5b3058eb3a2e145ec3ba9d6debd6fd2a8f3ac34d543b1a74bf7074b2fba09ec6",
+  "startedAt": "2026-12-17T13:19:44.384Z",
+  "status": 503,
+  "contentType": "application/json; charset=utf-8",
+  "retryAfter": "12",
+  "body": "{\"error\":{\"message\":\"Service temporarily unavailable\",\"type\":\"api_error\"}}",
+  "error": "http_503",
+  "latency": 0.8637703250000486,
+  "finishedAt": "2026-12-17T13:19:45.248Z"
+}

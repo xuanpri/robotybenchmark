@@ -1,0 +1,32 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You control the teal player shown in the current image.\n\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\n\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\n\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\n\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\n\nChoose exactly one listed action and one listed duration. Return only:\n{\"action\":\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\",\"duration\":0.2|0.5|1,\"reason\":\"short English reason\"}",
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit without touching a patrol or entering a red vision region.\",\"remaining\":{\"actions\":58,\"simulation_time\":89.3},\"legal_actions\":[\"MOVE_NORTH\",\"MOVE_SOUTH\",\"MOVE_WEST\",\"MOVE_EAST\",\"WAIT\"],\"durations\":[0.2,0.5,1],\"action_history\":[{\"action\":\"MOVE_SOUTH\",\"duration\":0.2,\"reason\":\"Back away from the nearby patrol without moving left into its red vision region.\",\"feedback\":\"active\"},{\"action\":\"MOVE_SOUTH\",\"duration\":0.5,\"reason\":\"Continue away from the last seen patrol without turning into the side passage.\",\"feedback\":\"active\"}]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-3.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "7c6e30a29568e22b4e65d91fc1d99ae2db4a8c6b0785a48804ac4ef286a28e46",
+  "startedAt": "2026-12-17T12:56:29.764Z",
+  "status": 503,
+  "contentType": "application/json; charset=utf-8",
+  "retryAfter": "29",
+  "body": "{\"error\":{\"message\":\"Service temporarily unavailable\",\"type\":\"api_error\"}}",
+  "error": "http_503",
+  "latency": 0.5788656909999554,
+  "finishedAt": "2026-12-17T12:56:30.343Z"
+}

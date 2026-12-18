@@ -1,0 +1,31 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You control the teal player shown in the current image.\n\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\n\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\n\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\n\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\n\nChoose exactly one listed action and one listed duration. Return only:\n{\"action\":\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\",\"duration\":0.2|0.5|1,\"reason\":\"short English reason\"}",
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit without touching a patrol or entering a red vision region.\",\"remaining\":{\"actions\":58,\"simulation_time\":89.6},\"legal_actions\":[\"MOVE_NORTH\",\"MOVE_SOUTH\",\"MOVE_WEST\",\"MOVE_EAST\",\"WAIT\"],\"durations\":[0.2,0.5,1],\"action_history\":[{\"action\":\"MOVE_SOUTH\",\"duration\":0.2,\"reason\":\"Take a short step back to gain clearance from the nearby patrol without crossing the red region to the left.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.2,\"reason\":\"Advance briefly along the clear corridor, then reassess before the opening.\",\"feedback\":\"active\"}]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-3.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "5f851ffe04588b5c7ed4a36585bb52df801d6f6133d8842f8adc6b7586f980c2",
+  "startedAt": "2026-12-17T12:20:30.281Z",
+  "status": 429,
+  "contentType": "application/json; charset=utf-8",
+  "body": "{\"error\":{\"code\":\"gateway_concurrency_limit\",\"message\":\"Concurrency limit exceeded for user, please retry later\",\"type\":\"rate_limit_error\"}}",
+  "error": "http_429",
+  "latency": 30.57704970100001,
+  "finishedAt": "2026-12-17T12:21:00.859Z"
+}

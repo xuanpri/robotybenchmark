@@ -1,4 +1,4 @@
-import {pilotVersion,pilotSeeds} from './pilot-version.mjs'
+import {pilotVersion,pilotSeeds,pilotModel,matchesModel} from './pilot-version.mjs'
 import { request } from 'node:https'
 import { build } from 'vite'
 import { execFileSync } from 'node:child_process'
@@ -11,7 +11,8 @@ const root=process.argv[2]
 assert(root,'Expected pilot directory')
 const bundle=await build({logLevel:'error',build:{write:false,lib:{entry:'src/experiment.ts',formats:['es']}}})
 const {experiment,pilotRun,pilotSettings,predictionInput,targetSpeed,predictionPrompt}=await import('data:text/javascript;base64,'+Buffer.from(bundle[0].output[0].code).toString('base64'))
-const {apiBase,model}=experiment
+const {apiBase}=experiment
+const model=pilotModel(experiment.model)
 const version=pilotVersion(process.argv.slice(3))
 const settings=pilotSettings(version)
 const key=execFileSync('python3',['-c',`
@@ -46,7 +47,12 @@ async function trial(view,seed){
     assert.equal(file,'images/'+sha(bytes)+'.jpg')
     content.push({type:'input_image',image_url:'data:image/jpeg;base64,'+bytes.toString('base64')})
   }
-  const body=JSON.stringify({model,store:false,stream:true,input:[{role:'user',content}]})
+  const bodyFor=name=>JSON.stringify({model:name,store:false,stream:true,input:[{role:'user',content}]})
+  const body=bodyFor(model)
+  if(process.env.PILOT_REFERENCE){
+    const original=await load(process.env.PILOT_REFERENCE+'/'+id+'.json')
+    assert.equal(original.sha256,sha(bodyFor(experiment.model)),'Reference input mismatch')
+  }
   const path=root+'/'+id+'.json'
   const previous=await load(path).catch(e=>{if(e.code!=='ENOENT')throw e})
   if(previous){
@@ -59,7 +65,7 @@ async function trial(view,seed){
   // five-minute HTTP/2 headers timeout even with a longer abort signal.
   const raw=await new Promise((resolve,reject)=>{
     const req=request(apiBase+'/v1/responses',{method:'POST',agent:false,
-      signal:AbortSignal.timeout(600000),headers:{'Content-Type':'application/json',
+      signal:AbortSignal.timeout(1200000),headers:{'Content-Type':'application/json',
         'Content-Length':Buffer.byteLength(body),Authorization:'Bearer '+key}},res=>{
       console.log(id,'HTTP',res.statusCode,Date.now()-start)
       let data=''
@@ -84,7 +90,7 @@ async function trial(view,seed){
     if(event.type==='response.failed'||event.type==='error')throw Error(event.code||event.response?.error?.code||event.type)
   }
   assert.equal(result?.status,'completed')
-  assert.ok(result.model===model||/^gpt-6\.2-sol-\d{4}-\d{2}-\d{2}$/.test(result.model),'Unexpected model')
+  assert.ok(matchesModel(result.model,model),'Unexpected model')
   const text=result.output.filter(o=>o.role==='assistant').flatMap(o=>o.content).filter(p=>p.type==='output_text').map(p=>p.text).join('').trim()
   const truth='S'+run.slot
   const row={view,seed,model:result.model,responseId:result.id,sha256:sha(body),images:manifest.images.length,frames,scenario:settings.scenario,

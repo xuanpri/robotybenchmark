@@ -10,3 +10,14 @@ export function pilotVersion(args){
 export function pilotSeeds(args=process.argv.slice(3)){
   return args.includes('--extra') ? [15,34,22,87,16] : [0,1,2]
 }
+
+export function pilotModel(defaultModel){
+  const name=process.env.PILOT_MODEL??defaultModel
+  if(!['gpt-6.2-sol','gpt-6.2-astra'].includes(name))throw Error('Unsupported pilot model')
+  return name
+}
+
+export function matchesModel(actual,requested){
+  return actual===requested || (typeof actual==='string' && actual.startsWith(requested+'-') &&
+    /^-\d{4}-\d{2}-\d{2}$/.test(actual.slice(requested.length)))
+}

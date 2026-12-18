@@ -16,6 +16,12 @@ const base = 'https://home.conc.tech:9999'
 const model = 'gpt-6.2-sol'
 const offline = options.includes('--offline')
 const retryProvider = options.includes('--retry-provider')
+const pngOptimizer = process.env.CROSS3_PNG_OPTIMIZER
+const nonStreaming = process.env.CROSS3_NON_STREAMING === '1'
+const retrySchedule = [0, 8000, 20000, 45000]
+const maxRequestAttempts = Number(process.env.CROSS3_MAX_REQUEST_ATTEMPTS ?? retrySchedule.length)
+assert(Number.isInteger(maxRequestAttempts) && maxRequestAttempts >= 1 && maxRequestAttempts <= retrySchedule.length,
+  'Invalid API request attempt count')
 const conditions = [['T-Known', 'T-Known'], ['E-Unknown', 'E-Unknown'], ['P-无遮挡', 'P-Unshielded']]
 const only = options.find(option => option.startsWith('--only='))?.slice('--only='.length)
 const selected = only === undefined ? conditions : conditions.filter(([, id]) => id === only)
@@ -82,8 +88,32 @@ function parseAction(message) {
   throw new Error('invalid_action')
 }
 
+async function readWireBody(response, contentType) {
+  if (!contentType?.includes('text/event-stream') || !response.body) return response.text()
+  const decoder = new TextDecoder()
+  let body = ''
+  let pending = ''
+  for await (const chunk of response.body) {
+    const text = decoder.decode(chunk, { stream: true })
+    body += text
+    pending += text
+    const records = pending.split(/\r?\n\r?\n/)
+    pending = records.pop()
+    for (const record of records) {
+      const data = record.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).join('\n')
+      if (!/"(?:response\.completed|response\.failed|response\.incomplete|error)"/.test(data)) continue
+      try {
+        if (['response.completed', 'response.failed', 'response.incomplete', 'error'].includes(JSON.parse(data).type)) return body
+      } catch (failure) {
+        if (!(failure instanceof SyntaxError)) throw failure
+      }
+    }
+  }
+  return body + decoder.decode()
+}
+
 async function call(request, attempts, checkpoint) {
-  for (const backoff of [0, 8000, 20000, 45000]) {
+  for (const backoff of retrySchedule.slice(0, maxRequestAttempts)) {
     if (backoff) await sleep(backoff)
     const start = performance.now()
     let status, contentType, body = '', error, decoded, transient, retryAfter
@@ -95,7 +125,7 @@ async function call(request, attempts, checkpoint) {
       status = response.status
       contentType = response.headers.get('content-type')
       retryAfter = Number(response.headers.get('retry-after'))
-      body = (await response.text()).replaceAll(key, '[REDACTED]')
+      body = (await readWireBody(response, contentType)).replaceAll(key, '[REDACTED]')
       transient = [429, 502, 503, 504].includes(status)
       if (!response.ok) error = 'http_' + status
       else {
@@ -104,7 +134,7 @@ async function call(request, attempts, checkpoint) {
         try { decoded = parseResponse(body, contentType) }
         catch (failure) {
           const malformedStream = failure instanceof SyntaxError && contentType?.includes('text/event-stream')
-          if (malformedStream) transient = true
+          if (malformedStream || failure.message === 'gateway_concurrency_limit') transient = true
           error = malformedStream ? 'malformed_sse' : failure.message
         }
       }
@@ -136,6 +166,20 @@ async function archiveInput(request, expectedWidth) {
   }
   assert(imageCount <= 50)
   return { imageCount, request: { ...request, input: [{ role: 'user', content }] } }
+}
+
+function optimizeImages(request) {
+  if (!pngOptimizer) return request
+  const parts = request.input[0].content
+  const images = parts.filter(part => part.type === 'input_image')
+  if (!images.length) return request
+  const optimized = JSON.parse(execFileSync(pngOptimizer, {
+    input: JSON.stringify(images.map(part => part.image_url)), encoding: 'utf8', maxBuffer: 96 * 1024 * 1024,
+  }))
+  assert.equal(optimized.length, images.length)
+  let index = 0
+  const content = parts.map(part => part.type === 'input_image' ? { ...part, image_url: optimized[index++] } : part)
+  return { ...request, input: [{ ...request.input[0], content }] }
 }
 
 const source = new URL('../exports/Cross-3-Validation/index.html', import.meta.url)
@@ -182,12 +226,15 @@ async function trial(page, condition, id, seed) {
     if (!turn || (!turn.action && !turn.attempts.at(-1)?.decoded && retryProvider)) {
       const request = await page.evaluate(() => window.cross3Run.request())
       if (!turn) turn = { timeMs: state.timeMs, location: state.location, ...await archiveInput(request, expectedWidth), attempts: [] }
+      const encoded = optimizeImages(request)
+      const outgoing = nonStreaming ? { ...encoded, stream: false } : encoded
+      if (outgoing !== request) turn.optimizedTransport = await archiveInput(outgoing, expectedWidth)
       const checkpoint = () => save(path, turn)
       await checkpoint()
       console.log(id, seed, 'turn', turns.length + 1, 't=', state.timeMs, 'images=', turn.imageCount)
       const response = offline
         ? { decoded: { message: '{"type":"WAIT","durationMs":65000}' }, elapsedMs: 0 }
-        : await call(request, turn.attempts, checkpoint)
+        : await call(outgoing, turn.attempts, checkpoint)
       if (offline) turn.attempts.push(response)
     }
     const last = turn.attempts.at(-1)

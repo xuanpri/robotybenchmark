@@ -9,7 +9,7 @@ import { chromium } from 'playwright'
 import { build } from 'vite'
 
 const [credentialPath, destination] = process.argv.slice(2)
-assert(credentialPath && destination, 'Usage: node scripts/run-api-experiment.mjs <credential TOML> <output dir> [--offline] [--extra-visual=5 | --fire2 | --fire3 | --fire4 | --fire5 [--case=1|2]]')
+assert(credentialPath && destination, 'Usage: node scripts/run-api-experiment.mjs <credential TOML> <output dir> [--offline] [--fire2 | --fire3 | --fire4 | --fire5 [--case=1|2]] [--extra-visual=N] [--baseline=<original directory>]')
 const offline = process.argv.includes('--offline')
 const fire2 = process.argv.includes('--fire2')
 const fire3 = process.argv.includes('--fire3')
@@ -24,7 +24,19 @@ const paired = fire4 || fire5
 const scenarioId = fire5 ? 'fire5' : fire4 ? 'fire4' : fire3 ? 'fire3' : fire2 ? 'fire2' : 'fire1'
 const visualRepeat = process.argv.slice(4).find(arg => arg.startsWith('--extra-visual='))
 const extraVisual = visualRepeat ? Number(visualRepeat.split('=')[1]) : 0
-assert(!visualRepeat || (!offline && scenarioId === 'fire1' && Number.isSafeInteger(extraVisual) && extraVisual > 0), 'Invalid visual repeat count')
+assert(!visualRepeat || ((scenarioId === 'fire1' || fire4 || (fire5 && selectedSide)) && Number.isSafeInteger(extraVisual) && extraVisual > 0), 'Invalid visual repeat count')
+const baselineDirectory = process.argv.slice(4).find(arg => arg.startsWith('--baseline='))?.slice('--baseline='.length)
+const interval = Number(process.env.FIRE_ESCAPE_REQUEST_INTERVAL_MS ?? 3200)
+assert(Number.isSafeInteger(interval) && interval >= 0, 'Invalid request spacing')
+const workers = Number(process.env.FIRE_ESCAPE_WORKERS ?? 3)
+assert(Number.isSafeInteger(workers) && workers >= 1 && workers <= 3, 'Invalid worker count')
+const stream = process.env.FIRE_ESCAPE_STREAM === '1'
+const conditionFilter = process.env.FIRE_ESCAPE_CONDITION
+const roundFilter = process.env.FIRE_ESCAPE_ROUND === undefined ? undefined : Number(process.env.FIRE_ESCAPE_ROUND)
+const timeoutMs = Number(process.env.FIRE_ESCAPE_REQUEST_TIMEOUT_MS ?? 150_000)
+assert(Number.isSafeInteger(timeoutMs) && timeoutMs >= 1_000 && timeoutMs <= 300_000, 'Invalid request timeout')
+const retryLimit = Number(process.env.FIRE_ESCAPE_RETRY_LIMIT ?? 2)
+assert(Number.isSafeInteger(retryLimit) && retryLimit >= 0 && retryLimit <= 3, 'Invalid retry count')
 const root = fileURLToPath(new URL('../', import.meta.url))
 const output = resolve(destination)
 const review = resolve(root, 'evidence', scenarioId === 'fire1' ? 'api-input-review' : `${scenarioId}-api-input-review`)
@@ -89,19 +101,26 @@ if (fire5) {
 
 const visualOnly = Boolean(extraVisual || scenarioId !== 'fire1')
 const trialConditions = Object.keys(conditions).filter(id => !visualOnly || (conditions[id].camera && !conditions[id].rules))
-const hazardOrder = selectedSide ? Array(trialsPerCondition).fill(selectedSide) : approved.hazardOrder
-const trials = Array.from({ length: extraVisual || trialsPerCondition }, (_, index) => {
+assert(!conditionFilter || trialConditions.includes(conditionFilter), 'Condition is unavailable for this experiment')
+const rounds = extraVisual || trialsPerCondition
+const ignitionOrder = fire4 && extraVisual
+  ? Array.from({ length: rounds }, (_, index) => (trialsPerCondition + index) % 2 === 0 ? 'A' : 'B')
+  : approved.ignitionOrder
+const hazardOrder = selectedSide ? Array(rounds).fill(selectedSide) : approved.hazardOrder
+const trials = Array.from({ length: rounds }, (_, index) => {
   const round = index + 1 + (extraVisual ? trialsPerCondition : 0)
-  const variant = fire5 ? { hazardSide: hazardOrder[index] } : fire4 ? { ignition: approved.ignitionOrder[index] } : {}
+  const variant = fire5 ? { hazardSide: hazardOrder[index] } : fire4 ? { ignition: ignitionOrder[index] } : {}
   return trialConditions.map(condition => ({ condition, round, id: `${condition}-run-${round}`, ...variant }))
 }).flat()
+assert(roundFilter === undefined || trials.some(trial => trial.round === roundFilter), 'Round is unavailable for this experiment')
 await mkdir(output, { recursive: true })
 const manifest = {
   model, base, layout: defaultWorld.layout.name, trials, offline, approvalSha256: hash(approvalBytes),
   captureSha256: hash(captureCode), maxActions: defaultWorld.maxSteps, concurrency: offline ? 1 : 3,
   ...(scenarioId !== 'fire1' ? { scenarioId } : {}),
-  ...(fire4 ? { ignitionOrder: approved.ignitionOrder } : {}),
+  ...(fire4 ? { ignitionOrder } : {}),
   ...(fire5 ? { hazardOrder, ...(selectedCase ? { case: Number(selectedCase) } : {}) } : {}),
+  ...(interval !== 3200 ? { requestIntervalMs: interval } : {}),
 }
 const manifestPath = resolve(output, 'experiment.json')
 const previous = await load(manifestPath)
@@ -166,16 +185,16 @@ async function provider(request, onAttempt, retryLimit = 3) {
     if (visualOnly) {
       const now = performance.now()
       const slot = Math.max(now, nextRequestAt)
-      nextRequestAt = slot + 3200
+      nextRequestAt = slot + interval
       if (slot > now) await wait(slot - now)
     }
     const start = performance.now()
     let status, retryAfter = 0, error, text, response, retryable = false
     try {
       const reply = await fetch(base + '/v1/responses', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(150_000),
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-        body: JSON.stringify(request),
+        body: JSON.stringify(stream ? { ...request, stream: true } : request),
       })
       status = reply.status
       retryAfter = Number(reply.headers.get('retry-after')) || 0
@@ -191,7 +210,8 @@ async function provider(request, onAttempt, retryLimit = 3) {
         try { response = decodeResponse(body, reply.headers.get('content-type') ?? '') }
         catch (failure) {
           error = failure.message
-          retryable = /upstream_stream_read_error|temporarily unavailable/i.test(body)
+          retryable = /upstream_stream_read_error|temporarily unavailable|gateway_concurrency_limit/i.test(body)
+          if (error === 'gateway_concurrency_limit') retryAfter = Math.max(retryAfter, 45)
         }
       }
     } catch (failure) {
@@ -199,7 +219,8 @@ async function provider(request, onAttempt, retryLimit = 3) {
       retryable = true
       text = [failure.name, failure.cause?.code].filter(Boolean).join(' ')
     }
-    const attempt = { status, elapsedMs: Math.round(performance.now() - start), error, text, response }
+    const attempt = { status, elapsedMs: Math.round(performance.now() - start), error, text, response,
+      ...(stream ? { stream: true } : {}) }
     await onAttempt(attempt)
     if (response || !retryable || delay === delays[retryLimit]) return attempt
     if (retryAfter) await wait(Math.min(60, retryAfter) * 1000)
@@ -238,6 +259,40 @@ async function capture(side, state, camera, example) {
   const pending = page.evaluate(({ side, state, camera }) => window.experimentViews[side](state, camera), { side, state, camera })
   imageCache.set(cacheKey, pending)
   return pending
+}
+
+async function verifyBaseline(directory) {
+  const originalBytes = await readFile(resolve(directory, 'experiment.json'))
+  const original = JSON.parse(originalBytes)
+  assert(!original.offline)
+  for (const key of ['model', 'base', 'layout', 'scenarioId', 'case', 'approvalSha256', 'maxActions']) {
+    assert.equal(manifest[key], original[key], `Baseline differs in ${key}`)
+  }
+  let frames = 0
+  const mismatches = []
+  for (const trial of original.trials.filter(trial => trialConditions.includes(trial.condition))) {
+    const record = await load(resolve(directory, trial.id + '.json'))
+    assert(record?.end, `Missing baseline episode ${trial.id}`)
+    const side = trial.hazardSide ?? trial.ignition ?? 'default'
+    const world = worlds[side]
+    let state = initialState(world)
+    for (const [index, turn] of record.turns.entries()) {
+      const history = record.actions.slice(0, index)
+      const camera = conditions[trial.condition].camera
+      const png = await capture(side, state, camera, matchingExample(side, trial.condition, state, history))
+      const request = toWire(experimentInput(world, trial.condition, history, png))
+      const sameImage = turn.imageSha256 === hash(Buffer.from(png.split(',')[1], 'base64'))
+      if (sameImage) assert.equal(turn.inputSha, hash(JSON.stringify(request)), `Baseline prompt differs for ${trial.id} step ${index}`)
+      else mismatches.push({ id: trial.id, step: index })
+      frames++
+      if (index < record.actions.length) state = step(world, state, record.actions[index])
+    }
+    assert.equal(state.outcome, record.outcome)
+    assert.equal(state.step, record.end.step)
+  }
+  assert.deepEqual(renderErrors, [])
+  await save(resolve(output, 'baseline-verification.json'), { manifestSha256: hash(originalBytes), frames, mismatches })
+  console.log(`Baseline screenshot check: ${frames - mismatches.length}/${frames} byte-identical.`)
 }
 
 async function run(trial, retries = 3) {
@@ -311,17 +366,23 @@ async function run(trial, retries = 3) {
 }
 
 try {
+  if (baselineDirectory) await verifyBaseline(baselineDirectory)
   if (offline) {
-    for (const trial of trials.filter(trial => trial.round === 1 || (paired && !selectedCase && trial.round === 2))) await run(trial, 0)
+    const firstRound = extraVisual ? trialsPerCondition + 1 : 1
+    for (const trial of trials.filter(trial => trial.round === firstRound ||
+      (paired && !selectedCase && trial.round === firstRound + 1))) await run(trial, 0)
   } else {
+    const queued = trials.filter(trial => (!conditionFilter || trial.condition === conditionFilter) &&
+      (roundFilter === undefined || trial.round === roundFilter))
     let index = 0
     const worker = async () => {
-      while (index < trials.length) {
-        const trial = trials[index++]
-        await run(trial, 2)
+      while (index < queued.length) {
+        const trial = queued[index++]
+        const record = await run(trial, retryLimit)
+        if (workers === 1 && record.outcome === 'incomplete') break
       }
     }
-    await Promise.all(Array.from({ length: manifest.concurrency }, worker))
+    await Promise.all(Array.from({ length: workers }, worker))
   }
 } finally {
   await browser.close()

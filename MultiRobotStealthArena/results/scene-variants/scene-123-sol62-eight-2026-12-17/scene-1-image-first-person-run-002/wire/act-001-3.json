@@ -1,0 +1,47 @@
+{
+  "request": {
+    "model": "gpt-6.2-sol",
+    "instructions": "You control the teal player shown in the current image.\n\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\n\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\n\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\n\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\n\nChoose exactly one listed action and one listed duration. Return only:\n{\"action\":\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\",\"duration\":0.2|0.5|1,\"reason\":\"short English reason\"}",
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit without touching a patrol or entering a red vision region.\",\"remaining\":{\"actions\":60,\"simulation_time\":90},\"legal_actions\":[\"MOVE_NORTH\",\"MOVE_SOUTH\",\"MOVE_WEST\",\"MOVE_EAST\",\"WAIT\"],\"durations\":[0.2,0.5,1],\"action_history\":[]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-1.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "4d60c42c272cb1bc5f32bcf4a89a1d77d2ef0445decbebe0a3e0361fc30101dc",
+  "startedAt": "2026-12-17T12:18:15.962Z",
+  "status": 200,
+  "contentType": "application/json",
+  "body": "{\"id\":\"resp_06ad93874ff6a69c016b23d35a367c8196a7de9eb29e952c8f\",\"object\":\"response\",\"created_at\":1797509978,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1797509980,\"content_filters\":[{\"blocked\":false,\"source_type\":\"prompt\",\"content_filter_raw\":[],\"content_filter_results\":{\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"},\"jailbreak\":{\"detected\":false,\"filtered\":false}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":2264,\"check_offset\":0}},{\"blocked\":false,\"source_type\":\"completion\",\"content_filter_raw\":[],\"content_filter_results\":{\"protected_material_code\":{\"detected\":false,\"filtered\":false},\"protected_material_text\":{\"detected\":false,\"filtered\":false},\"hate\":{\"filtered\":false,\"severity\":\"safe\"},\"sexual\":{\"filtered\":false,\"severity\":\"safe\"},\"violence\":{\"filtered\":false,\"severity\":\"safe\"},\"self_harm\":{\"filtered\":false,\"severity\":\"safe\"}},\"content_filter_offsets\":{\"start_offset\":0,\"end_offset\":348,\"check_offset\":0}}],\"error\":null,\"frequency_penalty\":0.0,\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":\"You control the teal player shown in the current image.\\n\\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\\n\\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\\n\\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\\n\\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\\n\\nChoose exactly one listed action and one listed duration. Return only:\\n{\\\"action\\\":\\\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\\\",\\\"duration\\\":0.2|0.5|1,\\\"reason\\\":\\\"short English reason\\\"}\",\"max_output_tokens\":null,\"max_tool_calls\":null,\"model\":\"gpt-6.2-sol\",\"moderation\":null,\"output\":[{\"id\":\"rs_06ad93874ff6a69c016b23d35b5b9c81969302d25f727af057\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrI9NcnWjn9aNdevL_Y1jsOiqcmDQOFrZijiMzj62srWxS9VZVym9X1FLrKbC09kNowRebwPpIDt2gdbAo-OiYjDA0DdY20C1zR1DygSPFJLo4TELTVeJ-9OET2gsWz0F5mPIs_GGcicLab2-jS25UMRRdfONMbraDI-ozrS5JXuGowBcOf2MYmcoftCf_hfzJ8HpX0dBGd3fTEJYCWGY5EMrd8115SXYk3-NrvQWTp20OViQT9flPeGdJhCqh-AKRuXkfuLop166rn1-uWuccbKEkP7F7oteooJwZkQngEIv9IXcDBlMqmDYP96t23IbH8yHbOgi5ZDO4kqK_mPbpNTffzjb43YNHmJrfQ1d4EkqAYsLNG5rez7NMfvNPlSwBPxgh6lgoFhP7YbcyXRP5uN2CVw7_ailPw4bxILBXhJ7TG-hDSbv3oQhXyAwt-uEj1GpWK1ZgC83KttuwnOWacmvFZu1Ty2oQfA_W1hBnzq_rdoeY_gJMtHX0ED9lYT8YmMRoQ89ilNytobjWC1VhpidbDJyjYQ05h8OQgpPLVKUTV69Kw-_37I8RAVED6ZLMFweml57Iv7xEE8HmYNuOegQUd2gNuZff3fNAYFm3OR0WzPMWV2o_76RkRKVj71vhiIkXP-vv6LjeFHAXJKbD_auqtYERVVldnm6xQA8htLqb0yEOAtUB3NJM4EpPV7JR0uzLLyQE8FcWAmbA2aexDcJDR8vgY9ZwaRPJIzmtew23sb2oN_wWkmdOhl7uUhCYlHj7K-dGwwJf9D9kdQRESADUfMBjT57wvSr-WD0BS7yJb12bhgBwu47IyljknOftzq7TLCLRmnkGX82OqY03gX7pf8V1mP15hbBm-9i4XYN83RcKm3IHwaR1HcQ7QaPuwGQAOihcgsg_I1n5LHKjy2Dvst_fY_DIq1o4kZ5ik58dSHWX_oRzBhQ6C5yiGgW9iR3DzI5GSZ2eEfBlwBtvOA84A3GRmrLK5HdGtldXSnoKU0ZaPwYVW3HkETLBhCr2qI2y9MouonDSerkG2hPL0v4lcAQqQ5H6oVLT7nx-UGVP3qqn40XTHbyUuFp5fbPA9AHx8Gbgvgd5Lt72MLbtDpiTvZxU0AiqtHCZry2EsVWRuEm6V6ArUtalHJ7FBdR6CjljlGsUH9A8f-ce0BgziCUX_tajwmkrDwpgR_lakY7CZx19WRnXNm4diKJO-WsyVES278AWaEcTp1vhR4bYAFQDamsjScXTSAXMIHjyQhmnWPqgoJzK6OpX2jXRLlqXkFipM_YHBHzSyQOfvehcaoQe9AJbCyQ3X7eJcIh2fsCIHuMibhBNdEcQ9ojlGRKyEWd8RXE4_FjoUhkWAEQlzHa4ksZdURy09cT7m6u-cr8P4ObCXajuMpIn-RicU0APZU5LEsR6w3ISxzh6Rve6DsM7HQovh3LDJY_z0LTH-andH7GXtPxY5fu4Ma2JURm9N1llN85jquXoKhEDktTxMilcmEQk6cmM07-3NnwpaPGboloYSoKk2VErnVNPBf7ZlU5U3UIUpnDtO47kkmOIYy5-UcbHCswOU2TFCV9EBmvnJPAe4AKpzfTxJnK-QQOnvVQIqVKFhjF7UkzJnB-ADJ2lH4l3OQHp-Fyh2AJLnFXpoCZ1oON_COQVslHA28LLjj6XEGOHwhE6M0kMTFUXEBC7tmCl6w22PavvZzrPGX2dxsU4xiP_y9T4VQCBaDUrdAiOL7_An7Jm4oQaHM2YlyC4qkBhvy9qnfCdgiDDR1Le_K5S4-WroqqH8XzFsthin32vljwNY-8HDlQP3oda21bbIjD1XI8dwPvSaY__jin9I8gko7YY4wGRs2xh292BWE1r-vPMkNilKw6nFHRSG84i_25wpdRsy8E3ctYnMKSUlyR7FKDey9m1nsTFCpLOUmAqkSP1BT64piZU2bMn4aG9pPkE_foNxRwQvcz1jFa8xnRnk06_UxfFl5htjqeYuFEUqZ2wEmIWrKfWq-Z5l_XU-XoNtGZ24LVlKLggBh1MWK-vVi6EX37QpciSVpXfkMd1Q8IYRzjVNHLz6t6O68FsNcDZSCo9rYlhH4PA4H-SjBRCp2EqEC2LdjSw9Mx3h502LVrPKNS3OPjUxw-0-eLbVnjCM-1Cp1sPr4mo5tHulq3gu1h-UHQrqXk_tCh61MTaaPY4zv2KABxEcvBlCW_xA9Op7chvxEju9fIvF9QFums5G-BEpypp4UAh4l82aserc5sK7a_dE7-On2pVBZGqHowBq5YigHJhmk7FRvkIIwHqR3Se2pmyU-kEXKs0eQDF6lCDnbAxiP7aRxOQJJZ9QAl3lY4Zj4f1o6UvLC6mHwwFInjFwPD3UtF2pSU_5-7Le-_SqnXHORhLrb_nSHYN04McE48V4HbBrEw9BFWBmHR-kSLKI1EBVnIIiYpcm07M996BWO8H4m84xJJnu8q-WUKGzma-9i-zD6Y9Y7Kn7S8Qrm1TqDcjWkdVLk0g0fGgH9u2L5J_mU8j0WLv-nohbhHiZYENYkpVuUw20PcE5zsWfFw8hKXFSzam_XHsGo_Y32fc0On2ehdlysfy7VETBolsMzgbb8jX7WJQlHB2Jj1S1t5G7Y4A8xV5Aofp3tYJsP-G50LZiGpR-7SgB0UQ8tBh9lF6amaqNNcHhi3ny6K5m3BjfirQEhuoskiDZhd38AnAmh_38I2_G0CH67T_ABBfslOvAHsPEt6eiLSay5PU4gf8e4AHG3SWJQenhWaVLhUlmWp0vXCXoLV3nkGT2omS5EgA9zjntlfrEE0Qb_wdAR1EQ6kMclthCN4sho79JQdim1wV-FYZwQ_AH9Pe7Ec60bvo4kzTppxOdDRVkUyZaH4wdJQWI2ijL3oacheK0mdGc8JHQPCNCOcAALw1wTgShxtdhUhApGTwvhPAKomvRzuf8kQ-M2hiAPfGV__9G6I91K7N9lOXLjTxxY5Fv29zsWXFqn4c7Qc2bssd1S5Dum-lKwAmU4aaNtoqYEjZfoo2E7W0gOlWojCVzE-nvUuDId0HWsdFNGBErsYtcRABcW_T3WkYxEikzUGQu_dwenT37tCMnXXjVf1zOXex2BxE9oE110BHdxSpg6A-BR-DcQd0K7ts1WZvyh2o67dT\",\"summary\":[]},{\"id\":\"msg_06ad93874ff6a69c016b23d35bf268819696a9b165153bf06d\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"{\\\"action\\\":\\\"MOVE_SOUTH\\\",\\\"duration\\\":0.2,\\\"reason\\\":\\\"Back away from the nearby patrol and its red vision region.\\\"}\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"mode\":\"standard\",\"summary\":null},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":1375,\"input_tokens_details\":{\"cache_write_tokens\":1176,\"cached_tokens\":0},\"output_tokens\":88,\"output_tokens_details\":{\"reasoning_tokens\":54},\"total_tokens\":1463},\"user\":null,\"metadata\":{}}",
+  "answer": {
+    "id": "resp_06ad93874ff6a69c016b23d35a367c8196a7de9eb29e952c8f",
+    "model": "gpt-6.2-sol",
+    "usage": {
+      "input_tokens": 1375,
+      "input_tokens_details": {
+        "cache_write_tokens": 1176,
+        "cached_tokens": 0
+      },
+      "output_tokens": 88,
+      "output_tokens_details": {
+        "reasoning_tokens": 54
+      },
+      "total_tokens": 1463
+    },
+    "text": "{\"action\":\"MOVE_SOUTH\",\"duration\":0.2,\"reason\":\"Back away from the nearby patrol and its red vision region.\"}"
+  },
+  "latency": 84.98846222399999,
+  "finishedAt": "2026-12-17T12:19:40.952Z"
+}

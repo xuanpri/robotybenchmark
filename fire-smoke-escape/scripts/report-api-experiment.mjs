@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { relative, resolve } from 'node:path'
 
@@ -62,24 +63,45 @@ if (paired) {
     const group = complete.filter(record => record.condition === condition)
     const safe = group.filter(record => record.firstBranch?.safe).length
     const unsafe = group.filter(record => record.firstBranch?.safe === false).length
-    lines.push(`| ${labels[condition]} | ${safe}/${group.length} | ${unsafe} | ${group.length - safe - unsafe} |`)
+    lines.push(`| ${labels[condition]} | ${group.length ? `${safe}/${group.length}` : '—'} | ${unsafe} | ${group.length - safe - unsafe} |`)
   }
 }
 if (original) {
-  const baseline = await load('experiment.json', original)
+  const baselineBytes = await readFile(resolve(original, 'experiment.json'))
+  const baseline = JSON.parse(baselineBytes)
   assert(baseline && !baseline.offline, 'Expected an original live experiment manifest')
-  for (const key of ['model', 'base', 'layout', 'approvalSha256', 'captureSha256', 'maxActions']) {
+  for (const key of ['model', 'base', 'layout', 'scenarioId', 'case', 'approvalSha256', 'maxActions']) {
     assert.equal(experiment[key], baseline[key], `Incompatible original experiment: ${key}`)
   }
   const prior = await Promise.all(baseline.trials.filter(trial => conditionIds.includes(trial.condition))
     .map(trial => load(trial.id + '.json', original)))
   assert(prior.every(record => record && ended.has(record.outcome)))
-  const score = group => `${group.filter(record => record.outcome === 'escaped').length}/${group.filter(record => ended.has(record.outcome)).length}`
-  lines.push('', '## 与原实验合并', '', '| 设定 | 原有成功 / 完成 | 新增成功 / 完成 | 合计成功 / 完成 |', '| --- | ---: | ---: | ---: |')
+  const baselineCheck = await load('baseline-verification.json')
+  const baselineTurns = prior.reduce((total, record) => total + record.turns.length, 0)
+  if (baselineCheck) {
+    assert.equal(baselineCheck.manifestSha256, createHash('sha256').update(baselineBytes).digest('hex'))
+    assert.equal(baselineCheck.frames, baselineTurns)
+    assert(Array.isArray(baselineCheck.mismatches))
+  }
+  const comparable = baselineCheck ? baselineCheck.mismatches.length === 0 : experiment.captureSha256 === baseline.captureSha256
+  const score = (group, predicate) => {
+    const finished = group.filter(record => ended.has(record.outcome))
+    return finished.length ? `${finished.filter(predicate).length}/${finished.length}` : '—'
+  }
+  if (baselineCheck) {
+    const matches = baselineCheck.frames - baselineCheck.mismatches.length
+    lines.push('', `重渲染核对原实验的截图，${matches}/${baselineCheck.frames} 张与原实验逐字节一致。[核对记录](./baseline-verification.json)`)
+  }
+  lines.push('', comparable ? '## 与原实验合并' : '## 与原实验对照', '',
+    `| 设定 | 原有成功 | 新增成功 |${comparable ? ' 累计成功 |' : ''}${paired ? ` 原有首次选对 | 新增首次选对 |${comparable ? ' 累计首次选对 |' : ''}` : ''}`,
+    `| --- |${' ---: |'.repeat((comparable ? 3 : 2) * (paired ? 2 : 1))}`)
   for (const id of conditionIds) {
     const before = prior.filter(record => record.condition === id)
     const added = records.filter(record => record.condition === id)
-    lines.push(`| ${labels[id]} | ${score(before)} | ${score(added)} | ${score([...before, ...added])} |`)
+    const groups = comparable ? [before, added, [...before, ...added]] : [before, added]
+    const cells = groups.map(group => score(group, record => record.outcome === 'escaped'))
+    if (paired) cells.push(...groups.map(group => score(group, record => record.firstBranch?.safe)))
+    lines.push(`| ${labels[id]} | ${cells.join(' | ')} |`)
   }
   lines.push('', `[原实验报告](${relative(directory, resolve(original, 'REPORT.md'))})`)
 }
