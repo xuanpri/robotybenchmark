@@ -5,15 +5,23 @@ import {matchesModel} from './pilot-version.mjs'
 
 const read=async path=>JSON.parse(await readFile('results/'+path,'utf8'))
 const ids=new Set()
-const lines=['# GPT-6.2 Astra and Sol · matched V2 and V3 runs','',
+const include63=process.argv.includes('--astra63')
+const labels=include63?['6.3 Astra','6.2 Astra','6.2 Sol']:['Astra','Sol']
+const columns=labels.flatMap(label=>[label+' front',label+' overhead'])
+const lines=[include63?'# GPT-6.3 Astra, GPT-6.2 Astra and Sol · matched V2 and V3 runs':'# GPT-6.2 Astra and Sol · matched V2 and V3 runs','',
   'Each model received the same prompt and images for each track, seed and camera. The Sol reference uses its first three runs. Each trial included eight white calibration runs and 22 red target frames from 0 to 10.5 seconds at 0.5-second intervals.','',
-  '| Track | Camera | Astra | Sol |','|---|---|---:|---:|']
-const cases=['','| Track | Round | Speed (m/s) | Truth | Astra front | Astra overhead | Sol front | Sol overhead |','|---|---:|---:|---|---|---|---|---|']
+  '| Track | Camera | '+labels.join(' | ')+' |','|---|---|'+'---:|'.repeat(labels.length)]
+const cases=['','| Track | Round | Speed (m/s) | Truth | '+columns.join(' | ')+' |','|---|---:|---:|---|'+'---|'.repeat(columns.length)]
 for(const v of [2,3]){
   const roots=['astra62-v'+v,'sol62-v'+v+'-half-second']
+  const models=['gpt-6.2-astra','gpt-6.2-sol']
+  if(include63){
+    roots.unshift('astra63-v'+v)
+    models.unshift('gpt-6.3-astra')
+  }
   const data=await Promise.all(roots.map(r=>read(r+'/summary.json')))
-  for(const key of ['prompt','scenario','apiBase','intervalSeconds','cutoffSeconds','calibration'])assert.deepEqual(data[0][key],data[1][key])
-  assert.deepEqual(data.map(d=>d.model),['gpt-6.2-astra','gpt-6.2-sol'])
+  for(const key of ['prompt','scenario','apiBase','intervalSeconds','cutoffSeconds','calibration'])for(const other of data.slice(1))assert.deepEqual(data[0][key],other[key])
+  assert.deepEqual(data.map(d=>d.model),models)
   for(const view of ['front','top']){
     const scores=data.map(d=>d.rows.filter(r=>r.view===view&&r.correct).length)
     lines.push('| V'+v+' | '+(view==='top'?'Overhead':'Front')+' | '+scores.join('/3 | ')+'/3 |')
@@ -30,7 +38,7 @@ for(const v of [2,3]){
       assert.ok(row.responseId&&!ids.has(row.responseId))
       ids.add(row.responseId)
       const id=view+'-'+seed
-      const dir=roots[1]+'/grids/'
+      const dir=roots.at(-1)+'/grids/'
       const manifest=await read(dir+id+'.json')
       const content=[{type:'input_text',text:d.prompt}]
       for(const file of manifest.images){
@@ -44,7 +52,7 @@ for(const v of [2,3]){
     cases.push('| V'+v+' | '+[seed+1,speed,truth,...answers].join(' | ')+' |')
   }
 }
-assert.equal(ids.size,24)
-lines.push(...cases,'','All 24 response IDs are distinct. The saved request hashes match the same image bytes and prompt with only the model changed. Each case is scored once by exact label match after trimming whitespace. These three repeated speeds cover S1, S3 and S0. S2 is absent, so the scores are descriptive.','')
-await writeFile('results/astra-sol.md',lines.join('\n'))
+assert.equal(ids.size,12*labels.length)
+lines.push(...cases,'','All ' + ids.size + ' response IDs are distinct. The saved request hashes match the same image bytes and prompt with only the model changed. Each case is scored once by exact label match after trimming whitespace. These three repeated speeds cover S1, S3 and S0. S2 is absent, so the scores are descriptive.','')
+await writeFile(include63?'results/astra63-comparison.md':'results/astra-sol.md',lines.join('\n'))
 console.log(lines.slice(4,18).join('\n'))

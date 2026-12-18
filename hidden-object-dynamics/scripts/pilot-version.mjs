@@ -13,7 +13,7 @@ export function pilotSeeds(args=process.argv.slice(3)){
 
 export function pilotModel(defaultModel){
   const name=process.env.PILOT_MODEL??defaultModel
-  if(!['gpt-6.2-sol','gpt-6.2-astra'].includes(name))throw Error('Unsupported pilot model')
+  if(!['gpt-6.2-sol','gpt-6.2-astra','gpt-6.3-astra'].includes(name))throw Error('Unsupported pilot model')
   return name
 }
 

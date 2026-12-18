@@ -3,7 +3,8 @@ import {setTimeout as delay} from 'node:timers/promises'
 import {pilotSeeds} from './pilot-version.mjs'
 import {access} from 'node:fs/promises'
 
-const astra=process.argv.includes('--astra')
+const astra63=process.argv.includes('--astra63')
+const astra=astra63||process.argv.includes('--astra')
 const flags=astra?[]:['--extra']
 const tasks=[]
 for(const v of astra?[2,3]:[1,2,3,4,5]){
@@ -12,8 +13,8 @@ for(const v of astra?[2,3]:[1,2,3,4,5]){
   }
 }
 async function request({v,id}){
-  const root=astra?'results/astra62-v'+v:'results/sol62-v'+v+'-extra'
-  const env=astra?{...process.env,PILOT_MODEL:'gpt-6.2-astra',PILOT_REFERENCE:'results/sol62-v'+v+'-half-second'}:process.env
+  const root=astra?'results/astra'+(astra63?'63':'62')+'-v'+v:'results/sol62-v'+v+'-extra'
+  const env=astra?{...process.env,PILOT_MODEL:astra63?'gpt-6.3-astra':'gpt-6.2-astra',PILOT_REFERENCE:'results/sol62-v'+v+'-half-second'}:process.env
   await access(root+'/grids/'+id+'.json')
   const child=spawn(process.execPath,['scripts/run-pilot.mjs',root,'--v'+v,...flags,id],{env,stdio:['ignore','pipe','pipe']})
   let err=''
