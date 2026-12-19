@@ -1,0 +1,32 @@
+{
+  "request": {
+    "model": "gpt-6.3-astra",
+    "instructions": "You control the teal player shown in the current image.\n\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\n\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\n\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\n\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\n\nChoose exactly one listed action and one listed duration. Return only:\n{\"action\":\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\",\"duration\":0.2|0.5|1,\"reason\":\"short English reason\"}",
+    "store": false,
+    "stream": true,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit without touching a patrol or entering a red vision region.\",\"remaining\":{\"actions\":52,\"simulation_time\":85.4},\"legal_actions\":[\"MOVE_NORTH\",\"MOVE_SOUTH\",\"MOVE_WEST\",\"MOVE_EAST\",\"WAIT\"],\"durations\":[0.2,0.5,1],\"action_history\":[{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"Observe the nearby patrol's movement before choosing a safe route.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"Let the nearby patrol clear the view before moving.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.5,\"reason\":\"Let the nearby patrol move farther left and clear the route north.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":1,\"reason\":\"Advance through the clear passage behind the left-facing patrol.\",\"feedback\":\"active\"},{\"action\":\"MOVE_EAST\",\"duration\":0.2,\"reason\":\"Shift right toward cover and away from the red vision region.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.5,\"reason\":\"Advance through the clear passage ahead, away from the patrol’s red vision region.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":1,\"reason\":\"Continue along the clear corridor, away from the red vision region on the left.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":1,\"reason\":\"Advance along the clear corridor toward the opening beyond the right-hand wall.\",\"feedback\":\"active\"}]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-9.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "fa4bcbb679cb0c7dd86b71875467faea42a6c97deb93f84b5c99a4484c17005f",
+  "startedAt": "2026-12-19T00:15:40.583Z",
+  "status": 502,
+  "contentType": "text/event-stream",
+  "body": "{\"error\":{\"message\":\"Upstream service temporarily unavailable\",\"type\":\"upstream_error\"}}",
+  "error": "http_502",
+  "latency": 10.326220984000015,
+  "finishedAt": "2026-12-19T00:15:50.910Z"
+}

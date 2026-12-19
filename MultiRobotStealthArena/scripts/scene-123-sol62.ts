@@ -9,7 +9,16 @@ import { LearningWorld, parseChoice, settings, type PublicTurn } from '../src/le
 import type { AttemptFilm, Replay } from '../src/video/replay'
 
 const base = 'https://home.conc.tech:9999'
-const model = 'gpt-6.2-sol'
+const model = process.env.SCENE_BATCH_MODEL ?? 'gpt-6.2-sol'
+if (!['gpt-6.2-sol', 'gpt-6.3-astra'].includes(model)) throw Error('Invalid SCENE_BATCH_MODEL')
+const scenes = (process.env.SCENE_BATCH_SCENES ?? '1,2,3').split(',').map(Number)
+if (new Set(scenes).size !== scenes.length || scenes.some(scene => ![1, 2, 3, 4].includes(scene))) throw Error('Invalid SCENE_BATCH_SCENES')
+const runs = Number(process.env.SCENE_BATCH_RUNS ?? 8)
+if (!Number.isInteger(runs) || runs < 1 || runs > 8) throw Error('Invalid SCENE_BATCH_RUNS')
+const stream = process.env.SCENE_BATCH_STREAM === '1'
+const queuePauseFile = process.env.SCENE_BATCH_QUEUE_PAUSE_FILE
+const queuePaused = () => !!queuePauseFile && existsSync(queuePauseFile)
+const validateOne = process.env.TECH9999_QUEUE_VALIDATE_ONE === '1'
 const referenceModel = 'gpt-5.6-sol'
 const views = ['image-overhead', 'image-first-person'] as const
 const [credentialFile, outputDir, flag] = process.argv.slice(2)
@@ -63,8 +72,8 @@ const runLabel = (run: number) => String(run).padStart(3, '0')
 const trialName = ({ scene, view, run }: Trial) => `scene-${scene}-${view}-run-${runLabel(run)}`
 const dataURI = (image: Buffer) => 'data:image/png;base64,' + image.toString('base64')
 
-const cases = Array.from({ length: 8 }, (_, index) => 1 + index).flatMap(run =>
-  [1, 2, 3].flatMap(scene => views.map(view => {
+const cases = Array.from({ length: runs }, (_, index) => 1 + index).flatMap(run =>
+  scenes.flatMap(scene => views.map(view => {
     const trial = { scene, view, run }
     const legacy = scene === 1 && run <= 3
     const archive = legacy
@@ -99,7 +108,7 @@ type Page = {
 type Browser = { newPage(): Promise<Page>; close(): Promise<void> }
 const puppeteer = require('puppeteer-core') as { launch(options: object): Promise<Browser> }
 const bundle = (await build({ entryPoints: ['src/video/capture.ts'], bundle: true, globalName: 'ArenaFilm', write: false })).outputFiles[0].text
-const manifest = { base, model, referenceModel, crossRunMemory: false, captureSha256: sha256(bundle),
+const manifest = { base, model, referenceModel, crossRunMemory: false, ...(stream && { stream }), captureSha256: sha256(bundle),
   capture: { size: [1280, 720], visionRange: 5, visionDegrees: 90 },
   trials: cases.map(c => ({ ...c.trial, seed: c.seed, reference: c.archive, startImageSha256: sha256(c.opening),
     instructionsSha256: sha256(c.instructions), configSha256: sha256(JSON.stringify(c.config)),
@@ -109,10 +118,32 @@ const manifestPath = join(root, 'manifest.json')
 if (existsSync(manifestPath) && JSON.stringify(read(manifestPath)) !== JSON.stringify(manifest)) throw Error('manifest_mismatch')
 save(manifestPath, manifest)
 
+const preflightPath = join(root, 'preflight.json')
+if (!preflight && !existsSync(preflightPath)) throw Error('Run --preflight before calling the API')
+const key = preflight ? undefined : gatewayKey()
 const chromium = require('@sparticuz/chromium')
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN ?? await chromium.executablePath(),
-  headless: true, args: [...chromium.args, '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-  handleSIGINT: false, handleSIGTERM: false, protocolTimeout: 120_000 })
+console.log('Starting Chromium for', cases.length, 'trials')
+const launchWatchdog = setTimeout(() => {
+  // Puppeteer also cleans up its browser process on driver exit, even if CDP is stuck.
+  console.error('Chromium did not finish initializing within 45 seconds')
+  process.exit(queuePauseFile && !preflight ? 75 : 1)
+}, 45_000)
+let browser: Browser
+try {
+  browser = await puppeteer.launch({ executablePath: process.env.CHROME_BIN ?? await chromium.executablePath(),
+    headless: true, pipe: true,
+    args: [...chromium.args, '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    handleSIGINT: false, handleSIGTERM: false, protocolTimeout: 120_000 })
+} catch (error) {
+  if (queuePauseFile && !preflight && error instanceof Error && error.name === 'TimeoutError') {
+    console.error('Chromium startup timed out:', error.message)
+    process.exit(75)
+  }
+  throw error
+} finally {
+  clearTimeout(launchWatchdog)
+}
+console.log('Chromium ready')
 async function setupCapture(page: Page, entry: TrialCase) {
   await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 })
   await page.addScriptTag({ content: bundle })
@@ -145,7 +176,9 @@ function decode(body: string, contentType: string): Answer {
     }
   } else response = JSON.parse(body) as ResponseEnvelope
   if (response?.status !== 'completed' || !response.id || !response.model) throw Error('response_not_completed')
-  if (response.model !== model && !/^gpt-6\.2-sol-\d{4}-\d{2}-\d{2}$/.test(response.model)) throw Error('response_model_mismatch')
+  if (response.model !== model && !(response.model.startsWith(model + '-') && /^\d{4}-\d{2}-\d{2}$/.test(response.model.slice(model.length + 1)))) {
+    throw Error('response_model_mismatch')
+  }
   const message = (response.output ?? []).flatMap(item => item.type === 'message' && item.role === 'assistant' ? item.content ?? [] : [])
   return { id: response.id, model: response.model, usage: response.usage,
     text: message.filter(part => part.type === 'output_text').map(part => part.text ?? '').join('') }
@@ -166,9 +199,15 @@ sys.stdout.write(key)
 `, credentialFile, base], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 }
 
-async function runBatch() {
-  const key = gatewayKey()
+async function runBatch(key: string) {
   const queue = [...cases].sort((a, b) => a.baseline.actions - b.baseline.actions || a.trial.run - b.trial.run || b.trial.scene - a.trial.scene)
+  if (validateOne) {
+    const first = queue.find(entry => {
+      const result = join(root, trialName(entry.trial), 'result.json')
+      return !existsSync(result) || read<Result>(result).outcome === 'incomplete'
+    })
+    queue.splice(0, queue.length, ...(first ? [first] : []))
+  }
   let dispatchStopped = false
   let next = 0
   let inflight = 0, concurrency = gatewayWorkers, cooldown = 0
@@ -177,6 +216,7 @@ async function runBatch() {
 
   async function schedule() {
     for (;;) {
+      if (queuePaused()) stop()
       if (dispatchStopped) return false
       if (Date.now() < cooldown) await sleep(cooldown - Date.now())
       else if (inflight >= concurrency) await new Promise<void>(resolve => waiting.push(resolve))
@@ -190,7 +230,7 @@ async function runBatch() {
 
   async function send(dir: string, step: number, entry: TrialCase, payload: Payload, image: Buffer): Promise<Receipt[]> {
     const imageName = `decision-${step}.png`
-    const request = (image_url: string) => ({ model, instructions: entry.instructions, store: false, input: [{ role: 'user', content: [
+    const request = (image_url: string) => ({ model, instructions: entry.instructions, store: false, ...(stream && { stream }), input: [{ role: 'user', content: [
       { type: 'input_text', text: JSON.stringify(payload) }, { type: 'input_image', image_url, detail: 'auto' },
     ] }] })
     const archived = request('../' + imageName)
@@ -212,8 +252,9 @@ async function runBatch() {
       const timedOut = (item?: Receipt) => item?.finishedAt && item.status === undefined && /aborted due to timeout/i.test(item.error ?? '')
       const timeouts = receipts.filter(timedOut)
       const beforeRecovery = recoveryTime !== undefined && timeouts.every(item => Date.parse(item.finishedAt!) < recoveryTime)
-      const afterTimeout = flag === '--resume' && timedOut(previous) && (timeouts.length === 1 || beforeRecovery) && sessionSends === 0
-      if (dispatchStopped || sessionSends >= 4 || (previous && !retryable && !afterRecharge && !afterTimeout)) return receipts
+      const afterTimeout = flag === '--resume' && timedOut(previous) && (timeouts.length === 1 || beforeRecovery || queuePauseFile) && sessionSends === 0
+      const afterConnectionError = queuePauseFile && previous?.status === undefined && previous?.error === 'fetch failed' && sessionSends === 0
+      if (dispatchStopped || sessionSends >= 4 || (previous && !retryable && !afterRecharge && !afterTimeout && !afterConnectionError)) return receipts
       if (sessionSends > 0) await sleep(2000 * sessionSends)
       if (!await schedule()) return receipts
       const receipt: Receipt = { request: archived, imageSha256, startedAt: new Date().toISOString() }
@@ -326,20 +367,36 @@ async function runBatch() {
   }
 
   await Promise.all(Array.from({ length: workers }, async () => {
-    while (!dispatchStopped && next < queue.length) await run(queue[next++])
+    while (!dispatchStopped && !queuePaused() && next < queue.length) await run(queue[next++])
   }))
   const results = cases.flatMap(entry => {
     const path = join(root, trialName(entry.trial), 'result.json')
     return existsSync(path) ? [read<Result>(path)] : []
   })
   save(join(root, 'summary.json'), results)
-  console.log('Completed', results.filter(r => r.outcome !== 'incomplete').length, '/', cases.length)
+  const incomplete = results.filter(r => r.outcome === 'incomplete')
+  const completed = results.length - incomplete.length
+  console.log('Completed', completed, '/', cases.length)
+  if (validateOne && queue.length) {
+    const trial = trialName(queue[0].trial)
+    if (results.some(row => trialName(row) === trial && row.outcome !== 'incomplete')) {
+      console.log('Validated', trial)
+      process.exitCode = 76
+      return
+    }
+  }
+  if (queuePauseFile && completed !== cases.length) {
+    const transient = /^(?:dispatch_paused|auth_or_balance|http_(?:429|502|503|504)|The operation was aborted due to timeout|fetch failed)$/
+    process.exitCode = incomplete.every(r => !r.error || transient.test(r.error)) ? 75 : 1
+  }
 }
 
+let finished = false
 try {
-  if (preflight) {
+  if (key === undefined) {
     const rows = []
-    for (const entry of cases.filter(c => c.trial.run === 4)) {
+    const samples = cases.filter(c => c.trial.run === Math.min(4, runs))
+    for (const entry of samples) {
       const page = await browser.newPage()
       try {
         await setupCapture(page, entry)
@@ -356,10 +413,17 @@ try {
         }
       } finally { await page.close() }
     }
-    save(join(root, 'preflight.json'), { historicalTrials: cases.length, openingRendersMatched: 6, subsequentFramesMatched: rows })
+    save(preflightPath, { historicalTrials: cases.length, openingRendersMatched: samples.length, subsequentFramesMatched: rows })
     console.log('Preflight passed for', cases.length, 'historical trials')
   } else {
-    if (!existsSync(join(root, 'preflight.json'))) throw Error('Run --preflight before calling the API')
-    await runBatch()
+    await runBatch(key)
   }
-} finally { await browser.close() }
+  finished = true
+} finally {
+  const closeWatchdog = setTimeout(() => {
+    console.error('Chromium did not shut down within 15 seconds')
+    process.exit(finished ? process.exitCode ?? 0 : 1)
+  }, 15_000)
+  try { await browser.close() }
+  finally { clearTimeout(closeWatchdog) }
+}

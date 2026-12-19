@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -9,8 +9,10 @@ import { chromium } from 'playwright'
 import { build } from 'vite'
 
 const [credentialPath, destination] = process.argv.slice(2)
-assert(credentialPath && destination, 'Usage: node scripts/run-api-experiment.mjs <credential TOML> <output dir> [--offline] [--fire2 | --fire3 | --fire4 | --fire5 [--case=1|2]] [--extra-visual=N] [--baseline=<original directory>]')
+assert(credentialPath && destination, 'Usage: node scripts/run-api-experiment.mjs <credential TOML> <output dir> [--offline | --plan-only] [--model=ID] [--fire2 | --fire3 | --fire4 | --fire5 [--case=1|2]] [--extra-visual=N | --visual-rounds=N] [--ignition-order=A,B,...] [--baseline=<original directory>]')
 const offline = process.argv.includes('--offline')
+const planOnly = process.argv.includes('--plan-only')
+assert(!(offline && planOnly), 'Select one local verification mode')
 const fire2 = process.argv.includes('--fire2')
 const fire3 = process.argv.includes('--fire3')
 const fire4 = process.argv.includes('--fire4')
@@ -25,6 +27,14 @@ const scenarioId = fire5 ? 'fire5' : fire4 ? 'fire4' : fire3 ? 'fire3' : fire2 ?
 const visualRepeat = process.argv.slice(4).find(arg => arg.startsWith('--extra-visual='))
 const extraVisual = visualRepeat ? Number(visualRepeat.split('=')[1]) : 0
 assert(!visualRepeat || ((scenarioId === 'fire1' || fire4 || (fire5 && selectedSide)) && Number.isSafeInteger(extraVisual) && extraVisual > 0), 'Invalid visual repeat count')
+const visualArgument = process.argv.slice(4).find(arg => arg.startsWith('--visual-rounds='))
+const visualRounds = visualArgument ? Number(visualArgument.slice('--visual-rounds='.length)) : 0
+assert(!visualArgument || (!visualRepeat && Number.isSafeInteger(visualRounds) && visualRounds > 0 && (!fire5 || selectedSide)), 'Invalid visual round count')
+const ignitionArgument = process.argv.slice(4).find(arg => arg.startsWith('--ignition-order='))
+const requestedIgnition = ignitionArgument?.slice('--ignition-order='.length).split(',')
+assert(!requestedIgnition || (fire4 && visualRounds && requestedIgnition.length === visualRounds &&
+  requestedIgnition.every(side => side === 'A' || side === 'B')), 'Invalid Fire4 ignition schedule')
+const modelArgument = process.argv.slice(4).find(arg => arg.startsWith('--model='))
 const baselineDirectory = process.argv.slice(4).find(arg => arg.startsWith('--baseline='))?.slice('--baseline='.length)
 const interval = Number(process.env.FIRE_ESCAPE_REQUEST_INTERVAL_MS ?? 3200)
 assert(Number.isSafeInteger(interval) && interval >= 0, 'Invalid request spacing')
@@ -67,7 +77,9 @@ const [protocol, scenario, simulator, captureCode] = await Promise.all([
   bundle('src/simulator.ts').then(importBundle),
   bundle('scripts/api-experiment-render.ts', 'EscapeCapture', 'iife'),
 ])
-const { experimentModel: model, experimentApiBase: base, experimentConditions: conditions, trialsPerCondition, experimentInput } = protocol
+const { experimentModel: defaultModel, experimentApiBase: base, experimentConditions: conditions, trialsPerCondition, experimentInput } = protocol
+const model = modelArgument ? modelArgument.slice('--model='.length) : defaultModel
+assert([defaultModel, 'gpt-6.3-astra'].includes(model), 'Unknown experiment model')
 const { createExpanded, createFire2, createFire3, createFire4, createFire5, auditScenario } = scenario
 const { initialState, step, actions, exitAt } = simulator
 const createPair = fire5 ? createFire5 : createFire4
@@ -84,7 +96,7 @@ for (const [side, variant] of Object.entries(approvedCases)) {
     approvedImages.set(`${side}:${frame.step}:${frame.camera}`, 'data:image/png;base64,' + bytes.toString('base64'))
   }
 }
-assert.equal(approved.model, model)
+assert.equal(approved.model, defaultModel)
 assert.equal(approved.apiBase, base)
 assert.equal(approved.trialsPerCondition, trialsPerCondition)
 assert.equal(approved.layout, defaultWorld.layout.name)
@@ -99,13 +111,13 @@ if (fire5) {
   assert.equal(approvedImages.get('A:0:smoke-overview'), approvedImages.get('B:0:smoke-overview'))
 }
 
-const visualOnly = Boolean(extraVisual || scenarioId !== 'fire1')
+const visualOnly = Boolean(extraVisual || visualRounds || scenarioId !== 'fire1')
 const trialConditions = Object.keys(conditions).filter(id => !visualOnly || (conditions[id].camera && !conditions[id].rules))
 assert(!conditionFilter || trialConditions.includes(conditionFilter), 'Condition is unavailable for this experiment')
-const rounds = extraVisual || trialsPerCondition
-const ignitionOrder = fire4 && extraVisual
-  ? Array.from({ length: rounds }, (_, index) => (trialsPerCondition + index) % 2 === 0 ? 'A' : 'B')
-  : approved.ignitionOrder
+const rounds = extraVisual || visualRounds || trialsPerCondition
+const ignitionOrder = requestedIgnition ?? (fire4 && (extraVisual || visualRounds)
+  ? Array.from({ length: rounds }, (_, index) => ((extraVisual ? trialsPerCondition : 0) + index) % 2 === 0 ? 'A' : 'B')
+  : approved.ignitionOrder)
 const hazardOrder = selectedSide ? Array(rounds).fill(selectedSide) : approved.hazardOrder
 const trials = Array.from({ length: rounds }, (_, index) => {
   const round = index + 1 + (extraVisual ? trialsPerCondition : 0)
@@ -116,8 +128,9 @@ assert(roundFilter === undefined || trials.some(trial => trial.round === roundFi
 await mkdir(output, { recursive: true })
 const manifest = {
   model, base, layout: defaultWorld.layout.name, trials, offline, approvalSha256: hash(approvalBytes),
-  captureSha256: hash(captureCode), maxActions: defaultWorld.maxSteps, concurrency: offline ? 1 : 3,
-  ...(scenarioId !== 'fire1' ? { scenarioId } : {}),
+  captureSha256: hash(captureCode), maxActions: defaultWorld.maxSteps, concurrency: offline ? 1 : visualRounds ? workers : 3,
+  ...(scenarioId !== 'fire1' || visualRounds ? { scenarioId } : {}),
+  ...(visualRounds ? { visualRounds } : {}),
   ...(fire4 ? { ignitionOrder } : {}),
   ...(fire5 ? { hazardOrder, ...(selectedCase ? { case: Number(selectedCase) } : {}) } : {}),
   ...(interval !== 3200 ? { requestIntervalMs: interval } : {}),
@@ -126,6 +139,10 @@ const manifestPath = resolve(output, 'experiment.json')
 const previous = await load(manifestPath)
 if (previous) assert.deepEqual(previous, manifest)
 else await save(manifestPath, manifest)
+if (planOnly) {
+  console.log(`Planned ${trials.length} trials for ${model}. Model API requests: 0.`)
+  process.exit(0)
+}
 
 const key = offline ? '' : execFileSync('python3', ['-c', `
 import sys, tomllib
@@ -154,7 +171,9 @@ function decodeResponse(body, contentType) {
     }
   } else response = JSON.parse(body)
   if (response?.status !== 'completed' || !response.id) throw Error('response_not_completed')
-  if (response.model !== model && !/^gpt-6\.2-sol-\d{4}-\d{2}-\d{2}$/.test(response.model)) throw Error('response_model_mismatch')
+  const responseModel = String(response.model)
+  if (responseModel !== model && !(responseModel.startsWith(model + '-') &&
+    /^\d{4}-\d{2}-\d{2}$/.test(responseModel.slice(model.length + 1)))) throw Error('response_model_mismatch')
   const parts = (response.output ?? []).flatMap(item => item.role === 'assistant' ? item.content : [])
   return {
     id: response.id, model: response.model, usage: response.usage ?? null,
@@ -300,6 +319,7 @@ async function run(trial, retries = 3) {
   const world = worlds[side]
   const baseline = offline ? auditScenario(world).oracle.actions : undefined
   const resultPath = resolve(output, trial.id + '.json')
+  const pendingFramePath = visualRounds && !offline ? resolve(output, trial.id + '.pending.png') : undefined
   const record = await load(resultPath) ?? { ...trial, startedAt: new Date().toISOString(), turns: [], actions: [] }
   if (record.outcome && !['incomplete', 'running'].includes(record.outcome)) return record
   let state = record.actions.reduce((current, action) => step(world, current, action), initialState(world))
@@ -308,7 +328,12 @@ async function run(trial, retries = 3) {
   while (state.outcome === 'running') {
     const { camera } = conditions[trial.condition]
     const example = matchingExample(side, trial.condition, state, record.actions)
-    const png = await capture(side, state, camera, example)
+    const savedTurn = record.turns[state.step]
+    const savedPng = pendingFramePath && savedTurn?.imageSha256
+      ? await readFile(pendingFramePath).catch(error => { if (error.code !== 'ENOENT') throw error })
+      : undefined
+    const sameFrame = savedPng && hash(savedPng) === savedTurn.imageSha256
+    const png = sameFrame ? 'data:image/png;base64,' + savedPng.toString('base64') : await capture(side, state, camera, example)
     assert.deepEqual(renderErrors, [])
     const input = experimentInput(world, trial.condition, record.actions, png)
     const request = toWire(input)
@@ -324,6 +349,12 @@ async function run(trial, retries = 3) {
     }
     assert.equal(turn.inputSha, inputSha)
     let reply = turn.attempts.find(attempt => attempt.response)
+    if (!reply && pendingFramePath && png && !sameFrame) {
+      const temporary = pendingFramePath + '.partial'
+      await writeFile(temporary, Buffer.from(png.split(',')[1], 'base64'), { mode: 0o600 })
+      await rename(temporary, pendingFramePath)
+      await save(resultPath, record)
+    }
     if (!reply) reply = offline ? {
       status: 200, elapsedMs: 0,
       response: { id: 'offline', model, usage: null, text: JSON.stringify({ action: baseline[state.step] }) },
@@ -361,6 +392,9 @@ async function run(trial, retries = 3) {
     exit: exitAt(world.layout, state.position) ?? null, decoyTrapTriggered: state.decoyTrapTriggered }
   record.finishedAt = new Date().toISOString()
   await save(resultPath, record)
+  if (pendingFramePath && record.outcome !== 'incomplete') {
+    await unlink(pendingFramePath).catch(error => { if (error.code !== 'ENOENT') throw error })
+  }
   console.log(trial.id, record.outcome, state.step, record.error ?? '')
   return record
 }

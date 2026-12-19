@@ -1,0 +1,32 @@
+{
+  "request": {
+    "model": "gpt-6.3-astra",
+    "instructions": "You control the teal player shown in the current image.\n\nReach the green exit safely. Avoid contact with every patrol robot and never enter a red patrol vision region.\n\nThe image is the only source of current scene information. No robot position, heading, patrol route, speed, timing, phase, or motion rule is provided in text.\n\nMovement is cardinal. MOVE_NORTH, MOVE_SOUTH, MOVE_WEST, and MOVE_EAST move at 2.5 meters per second until the selected duration ends or a wall blocks movement. WAIT holds position.\n\nThe simulation clock stops while you decide. Patrols continue moving while your selected movement or WAIT action executes. There is no mid-action observation or cancellation.\n\nChoose exactly one listed action and one listed duration. Return only:\n{\"action\":\"MOVE_NORTH|MOVE_SOUTH|MOVE_WEST|MOVE_EAST|WAIT\",\"duration\":0.2|0.5|1,\"reason\":\"short English reason\"}",
+    "store": false,
+    "stream": true,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "{\"objective\":\"Reach the green exit without touching a patrol or entering a red vision region.\",\"remaining\":{\"actions\":47,\"simulation_time\":84.7},\"legal_actions\":[\"MOVE_NORTH\",\"MOVE_SOUTH\",\"MOVE_WEST\",\"MOVE_EAST\",\"WAIT\"],\"durations\":[0.2,0.5,1],\"action_history\":[{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"Observe the nearby patrol before moving to avoid its vision cone.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"Let the nearby patrol move clear before advancing toward the exit.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.5,\"reason\":\"Let the nearby left-facing patrol clear the path before moving north.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.5,\"reason\":\"Advance through the clear central gap behind the left-facing patrol.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.2,\"reason\":\"The red vision region crosses the path ahead; wait briefly for it to clear.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.5,\"reason\":\"The red vision region still crosses the passage ahead; wait for it to clear.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.5,\"reason\":\"The red vision region still spans the corridor ahead; wait for a safe opening.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.2,\"reason\":\"Advance cautiously through the clear floor before the narrow red vision boundary.\",\"feedback\":\"active\"},{\"action\":\"WAIT\",\"duration\":0.5,\"reason\":\"Wait for the narrow red vision region to clear the corridor before advancing.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.5,\"reason\":\"The red vision region has cleared, so advance through the open corridor.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.5,\"reason\":\"The corridor ahead is clear; advance toward the opening on the right.\",\"feedback\":\"active\"},{\"action\":\"MOVE_EAST\",\"duration\":0.5,\"reason\":\"The wall blocks the route ahead, and the open floor to the right is clear.\",\"feedback\":\"active\"},{\"action\":\"MOVE_NORTH\",\"duration\":0.5,\"reason\":\"Advance along the clear corridor beside the right-hand wall toward the exit.\",\"feedback\":\"active\"}]}"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../decision-14.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "imageSha256": "eacd9428ef7cd99a1db288db3c46bcc0166a04e7777b3168c535f552988fc1d6",
+  "startedAt": "2026-12-18T20:08:11.431Z",
+  "status": 502,
+  "contentType": "text/event-stream",
+  "body": "{\"error\":{\"message\":\"Upstream service temporarily unavailable\",\"type\":\"upstream_error\"}}",
+  "error": "http_502",
+  "latency": 8.538732393000043,
+  "finishedAt": "2026-12-18T20:08:19.969Z"
+}

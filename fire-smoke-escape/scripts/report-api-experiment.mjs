@@ -26,6 +26,10 @@ const successful = records.filter(record => record.outcome === 'escaped')
 const complete = records.filter(record => ended.has(record.outcome))
 const paired = experiment.ignitionOrder || experiment.hazardOrder
 const caseLabel = experiment.case ? ` · Case ${experiment.case}` : ''
+const modelLabel = ({
+  'gpt-6.2-sol': 'GPT‑6.2 Sol',
+  'gpt-6.3-astra': 'GPT‑6.3 Astra',
+})[experiment.model] ?? experiment.model
 const fire5Design = experiment.case
   ? `两组各局均为 Case ${experiment.case}。第 7 步打开 ${experiment.case === 1 ? 'A 侧 D1' : 'B 侧 D2'}，第一人称疏散牌指向出口 ${experiment.case === 1 ? 'B' : 'A'}。最短逃生需要 10 步。单案例结果无法检验模型是否会随安全出口变化而改变选路。`
   : experiment.hazardOrder ? `两组按相同顺序配对，第 7 步打开防火门的一侧依次为 ${paired.join('、')}。两个案例的全景首帧完全相同，第一人称首帧的疏散牌指向各自的安全出口。两侧最短逃生均为 10 步。` : undefined
@@ -35,8 +39,8 @@ for (const { error } of attempts) {
 }
 
 const lines = [
-  experiment.scenarioId ? `# ${experiment.layout.split(' · ')[0]}${caseLabel} · GPT‑6.2 Sol 纯截图实验`
-    : original ? '# Fire1 · GPT‑6.2 Sol 纯视觉追加实验' : '# Fire1 · GPT‑6.2 Sol 五组实验',
+  experiment.scenarioId ? `# ${experiment.scenarioId.replace(/^fire/, 'Fire')}${caseLabel} · ${modelLabel} 纯截图实验`
+    : original ? `# Fire1 · ${modelLabel} 纯视觉追加实验` : `# Fire1 · ${modelLabel} 五组实验`,
   '',
   `模型 \`${experiment.model}\`，网关 \`${experiment.base}\`，地图 **${experiment.layout}**。各局独立、同一起点，推理期间停表。每局最多 ${experiment.maxActions} 步。`,
   ...(fire5Design ? ['', fire5Design]

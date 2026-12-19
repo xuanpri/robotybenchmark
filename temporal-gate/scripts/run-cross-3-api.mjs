@@ -10,10 +10,11 @@ import { chromium } from 'playwright'
 import { crossReport, crossTrialMetrics } from './cross-3-report.mjs'
 
 const [credentialPath, outputPath, executablePath, ...options] = process.argv.slice(2)
-assert(credentialPath && outputPath && executablePath, 'Usage: node scripts/run-cross-3-api.mjs <credential TOML> <output dir> <Chromium executable> [--world=world-cross-3|world-cross-3-hard] [--offline] [--retry-provider] [--only=<condition>] [--seed=<seed>] [--panorama=baseline|readability]')
+assert(credentialPath && outputPath && executablePath, 'Usage: node scripts/run-cross-3-api.mjs <credential TOML> <output dir> <Chromium executable> [--model=<model>] [--world=world-cross-3|world-cross-3-hard] [--offline] [--retry-provider] [--only=<condition>] [--seed=<seed>] [--panorama=baseline|readability]')
 const root = resolve(outputPath)
 const base = 'https://home.conc.tech:9999'
-const model = 'gpt-6.2-sol'
+const model = options.find(option => option.startsWith('--model='))?.slice('--model='.length) ?? 'gpt-6.2-sol'
+assert(['gpt-6.2-sol', 'gpt-6.3-astra'].includes(model), 'Unknown Cross-3 model')
 const offline = options.includes('--offline')
 const retryProvider = options.includes('--retry-provider')
 const pngOptimizer = process.env.CROSS3_PNG_OPTIMIZER
@@ -74,7 +75,9 @@ function parseResponse(body, contentType) {
     }
   } else result = JSON.parse(body)
   assert(result?.id && result.status === 'completed', 'response_not_completed')
-  assert(result.model === model || /^gpt-6\.2-sol-\d{4}-\d{2}-\d{2}$/.test(result.model), 'response_model_mismatch')
+  const dated = typeof result.model === 'string' && result.model.startsWith(model + '-')
+    && /^\d{4}-\d{2}-\d{2}$/.test(result.model.slice(model.length + 1))
+  assert(result.model === model || dated, 'response_model_mismatch')
   const content = result.output.flatMap(item => item.type === 'message' && item.role === 'assistant' ? item.content : [])
   const message = content.filter(part => part.type === 'output_text').map(part => part.text).join('')
   return { message, responseId: result.id, model: result.model, usage: result.usage ?? null }
@@ -224,7 +227,7 @@ async function trial(page, condition, id, seed) {
       }
     }
     if (!turn || (!turn.action && !turn.attempts.at(-1)?.decoded && retryProvider)) {
-      const request = await page.evaluate(() => window.cross3Run.request())
+      const request = { ...await page.evaluate(() => window.cross3Run.request()), model }
       if (!turn) turn = { timeMs: state.timeMs, location: state.location, ...await archiveInput(request, expectedWidth), attempts: [] }
       const encoded = optimizeImages(request)
       const outgoing = nonStreaming ? { ...encoded, stream: false } : encoded
