@@ -170,9 +170,11 @@ function decode(body: string, contentType: string): Answer {
     for (const record of body.split(/\r?\n\r?\n/)) {
       const data = record.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => line.slice(5).trim()).join('\n')
       if (!data || data === '[DONE]') continue
-      const event = JSON.parse(data) as { type: string; code?: string; response?: ResponseEnvelope }
+      const event = JSON.parse(data) as { type: string; code?: string; error?: { code?: string; type?: string }; response?: ResponseEnvelope }
       if (event.type === 'response.completed') response = event.response
-      if (['error', 'response.failed', 'response.incomplete'].includes(event.type)) throw Error(event.code ?? event.response?.error?.code ?? event.type)
+      if (['error', 'response.failed', 'response.incomplete'].includes(event.type)) {
+        throw Error(event.code ?? event.response?.error?.code ?? event.error?.code ?? event.error?.type ?? event.type)
+      }
     }
   } else response = JSON.parse(body) as ResponseEnvelope
   if (response?.status !== 'completed' || !response.id || !response.model) throw Error('response_not_completed')
@@ -182,6 +184,15 @@ function decode(body: string, contentType: string): Answer {
   const message = (response.output ?? []).flatMap(item => item.type === 'message' && item.role === 'assistant' ? item.content ?? [] : [])
   return { id: response.id, model: response.model, usage: response.usage,
     text: message.filter(part => part.type === 'output_text').map(part => part.text ?? '').join('') }
+}
+
+function isQuotaError(message: string): boolean {
+  return /credit_balance_exhausted|insufficient.quota|insufficient.balance|余额不足|额度不足/i.test(message)
+}
+
+function isBalanceReceipt(receipt?: Receipt): boolean {
+  return receipt?.error === 'auth_or_balance' || (receipt?.status === 200 && receipt.error === 'error' &&
+    isQuotaError(receipt.body ?? ''))
 }
 
 function gatewayKey() {
@@ -248,7 +259,7 @@ async function runBatch(key: string) {
       }
       const previous = receipts.at(-1)
       const retryable = previous && [429, 502, 503, 504].includes(previous.status ?? 0)
-      const afterRecharge = flag === '--resume' && previous && previous.error === 'auth_or_balance' && sessionSends === 0
+      const afterRecharge = flag === '--resume' && isBalanceReceipt(previous) && sessionSends === 0
       const timedOut = (item?: Receipt) => item?.finishedAt && item.status === undefined && /aborted due to timeout/i.test(item.error ?? '')
       const timeouts = receipts.filter(timedOut)
       const beforeRecovery = recoveryTime !== undefined && timeouts.every(item => Date.parse(item.finishedAt!) < recoveryTime)
@@ -280,7 +291,7 @@ async function runBatch(key: string) {
               console.log('Gateway 429. Active request limit:', concurrency)
             }
           }
-          if ([401, 402, 403].includes(reply.status) || /insufficient.quota|insufficient.balance|余额不足|额度不足/i.test(receipt.body)) {
+          if ([401, 402, 403].includes(reply.status) || isQuotaError(receipt.body)) {
             stop()
             throw Error('auth_or_balance')
           }
@@ -292,6 +303,10 @@ async function runBatch(key: string) {
       } catch (failure) {
         if (!receipts.includes(receipt)) throw failure
         receipt.error = (failure as Error).message
+        if (isQuotaError(receipt.error)) {
+          receipt.error = 'auth_or_balance'
+          stop()
+        }
         if ([502, 503, 504].includes(receipt.status ?? 0) || /aborted due to timeout/i.test(receipt.error)) upstreamFailures++
         if (upstreamFailures >= gatewayFailureLimit || singleRequestRateLimits >= 6) {
           console.log('Pausing new requests after repeated gateway errors.', { upstreamFailures, singleRequestRateLimits })

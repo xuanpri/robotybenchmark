@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
@@ -17,6 +18,8 @@ const model = options.find(option => option.startsWith('--model='))?.slice('--mo
 assert(['gpt-6.2-sol', 'gpt-6.3-astra'].includes(model), 'Unknown Cross-3 model')
 const offline = options.includes('--offline')
 const retryProvider = options.includes('--retry-provider')
+const pauseFile = process.env.CROSS3_PAUSE_FILE
+const shouldPause = () => pauseFile && existsSync(pauseFile)
 const pngOptimizer = process.env.CROSS3_PNG_OPTIMIZER
 const nonStreaming = process.env.CROSS3_NON_STREAMING === '1'
 const retrySchedule = [0, 8000, 20000, 45000]
@@ -70,7 +73,7 @@ function parseResponse(body, contentType) {
       const event = JSON.parse(data)
       if (event.type === 'response.completed') result = event.response
       if (['error', 'response.failed', 'response.incomplete'].includes(event.type)) {
-        throw new Error(event.code ?? event.response?.error?.code ?? event.type)
+        throw new Error(event.code ?? event.response?.error?.code ?? event.error?.code ?? event.error?.type ?? event.type)
       }
     }
   } else result = JSON.parse(body)
@@ -118,6 +121,7 @@ async function readWireBody(response, contentType) {
 async function call(request, attempts, checkpoint) {
   for (const backoff of retrySchedule.slice(0, maxRequestAttempts)) {
     if (backoff) await sleep(backoff)
+    if (shouldPause()) return { error: 'dispatch_paused' }
     const start = performance.now()
     let status, contentType, body = '', error, decoded, transient, retryAfter
     try {
@@ -130,7 +134,12 @@ async function call(request, attempts, checkpoint) {
       retryAfter = Number(response.headers.get('retry-after'))
       body = (await readWireBody(response, contentType)).replaceAll(key, '[REDACTED]')
       transient = [429, 502, 503, 504].includes(status)
-      if (!response.ok) error = 'http_' + status
+      if (!response.ok) {
+        error = 'http_' + status
+        if ([400, 402, 429].includes(status) && /"(?:code|type)"\s*:\s*"(?:credit_balance_exhausted|insufficient_quota)"/.test(body)) {
+          error = 'insufficient_quota'
+        }
+      }
       else {
         transient = !body.includes('response.completed') &&
           /upstream_stream_read_error|temporarily unavailable/i.test(body)
@@ -148,6 +157,7 @@ async function call(request, attempts, checkpoint) {
     attempts.push({ status, contentType, elapsedMs: Math.round(performance.now() - start), error, body, decoded })
     await checkpoint()
     if (decoded || !transient) return attempts.at(-1)
+    if (shouldPause()) return { error: 'dispatch_paused' }
     console.log('    retryable API failure', error, status ?? '')
     if (retryAfter > backoff / 1000 && backoff < 45000) await sleep(Math.min(45000, retryAfter * 1000))
   }
@@ -238,6 +248,9 @@ async function trial(page, condition, id, seed) {
       const response = offline
         ? { decoded: { message: '{"type":"WAIT","durationMs":65000}' }, elapsedMs: 0 }
         : await call(outgoing, turn.attempts, checkpoint)
+      if (response?.error === 'dispatch_paused') {
+        errorKind = 'API_ERROR'; error = response.error; break
+      }
       if (offline) turn.attempts.push(response)
     }
     const last = turn.attempts.at(-1)
