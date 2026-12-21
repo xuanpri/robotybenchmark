@@ -24,6 +24,7 @@ const pngOptimizer = process.env.CROSS3_PNG_OPTIMIZER
 const nonStreaming = process.env.CROSS3_NON_STREAMING === '1'
 const retrySchedule = [0, 8000, 20000, 45000]
 const maxRequestAttempts = Number(process.env.CROSS3_MAX_REQUEST_ATTEMPTS ?? retrySchedule.length)
+const lastRetryTurn = process.env.CROSS3_LAST_RETRY_TURN
 assert(Number.isInteger(maxRequestAttempts) && maxRequestAttempts >= 1 && maxRequestAttempts <= retrySchedule.length,
   'Invalid API request attempt count')
 const conditions = [['T-Known', 'T-Known'], ['E-Unknown', 'E-Unknown'], ['P-无遮挡', 'P-Unshielded']]
@@ -118,8 +119,8 @@ async function readWireBody(response, contentType) {
   return body + decoder.decode()
 }
 
-async function call(request, attempts, checkpoint) {
-  for (const backoff of retrySchedule.slice(0, maxRequestAttempts)) {
+async function call(request, attempts, checkpoint, limit) {
+  for (const backoff of retrySchedule.slice(0, limit)) {
     if (backoff) await sleep(backoff)
     if (shouldPause()) return { error: 'dispatch_paused' }
     const start = performance.now()
@@ -223,7 +224,8 @@ async function trial(page, condition, id, seed) {
   let errorKind
   let error
   while (!state.result) {
-    const path = resolve(dir, 'turn-' + String(turns.length + 1).padStart(3, '0') + '.json')
+    const turnFile = 'turn-' + String(turns.length + 1).padStart(3, '0') + '.json'
+    const path = resolve(dir, turnFile)
     let turn = await load(path)
     const recorded = turn?.attempts.at(-1)
     if (recorded?.status === 200 && !recorded.decoded && recorded.error === 'unparseable_response' &&
@@ -247,7 +249,7 @@ async function trial(page, condition, id, seed) {
       console.log(id, seed, 'turn', turns.length + 1, 't=', state.timeMs, 'images=', turn.imageCount)
       const response = offline
         ? { decoded: { message: '{"type":"WAIT","durationMs":65000}' }, elapsedMs: 0 }
-        : await call(outgoing, turn.attempts, checkpoint)
+        : await call(outgoing, turn.attempts, checkpoint, turnFile === lastRetryTurn ? 1 : maxRequestAttempts)
       if (response?.error === 'dispatch_paused') {
         errorKind = 'API_ERROR'; error = response.error; break
       }

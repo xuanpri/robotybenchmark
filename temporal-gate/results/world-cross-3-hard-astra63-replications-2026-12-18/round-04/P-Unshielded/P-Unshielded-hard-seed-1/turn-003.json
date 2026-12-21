@@ -1,0 +1,670 @@
+{
+  "timeMs": 16000,
+  "location": "A",
+  "imageCount": 33,
+  "request": {
+    "model": "gpt-6.3-astra",
+    "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive screenshots from a fixed elevated overview of the full facility. At every decision point, both at A and inside any target room, the current motion of all three doors is visible. The overview bypasses window B and room occlusion, and shows the current agent position and room beacons.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\n\nEach attached image follows its simulation timestamp and the agent location. The camera stays fixed across those locations. Older overview frames may be thinned.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+    "stream": true,
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Current simulation time: 16.000 s. Time remaining: 40.000 s. Location: A. Window B: OPAQUE.\nVisited: none. Available targets: R1, R2, R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":6000}\n[t=6.000s] {\"type\":\"WAIT\",\"durationMs\":10000}"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=0.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/79950ea31158e029a360c37dac1942a9b7fcdeac11763af777e92852cb9e9465.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=0.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/cfda5e1710f01d495069c60ee4c78d7961e676a788156f4248095454a1556907.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=1.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/07b815fa4d2a03bb6cf05c6175e9dc00fd79965a64cdd8a48cd447c0d6a90198.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=1.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/e5e9b7de2588e94470f18ea2f4f8276a9d9cd7807d0c8c3d917524b722eafc3d.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=2.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/81f298a3575f2ee29c76481df6b64fee7a0f61d4324473854bb5d9038c86aef5.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=2.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/f97f6eed131d76a2e13fee0330377eacfde9c6c1fd2128d69a0a045e4ed7007a.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=3.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/29faa5f8ec1a456baeffe5df6763f944fcf603343757e9c2ae7379c604c25221.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=3.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/6e028371b8b2b3c310585d8f3e44d28d6e8138284685a6d9799f5f64dc95613e.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=4.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/9d47707a9b3f6e1ea55bc0a6f570f1f5976344e58d39b19ab2dc8f28d3d2bb7f.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=4.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/c324e68542aed8885c6881f87467d46174642c3c70e4c333e132bac0b913c999.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=5.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/2250772658ef40cf270681251351d5da7baa2f0831dd51b3ba077bede573e3f9.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=5.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/3879513c3272ba00e17f647cae4090235cab26c8ce8ec24b00db51cf871046e7.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=6.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/25d306bbb7e879d982ce7d4ba36a9792dacb9d7727f73133924112be65b076a2.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=6.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/f46312a669b0a1d4d7556cbc405fa26992fa57a7d925e9bcc843dac67127a3fa.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=7.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/98362f78cd583d9e832d9564bb5de1e2ab3e2777758e2ed4036d0ac972f99b4a.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=7.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/7be9342cb99b11a66034e51d4774bf20bee1d0e4d38dd89961d67d02ce2785c8.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=8.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/d4eebd35bfd79097223b31fa9c1399046f77980bd072646f4614b169925b4e89.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=8.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/ee69b650b0431190a4e644a94a5aee50191dff48dc0fd5f1a2a2c871867f9a90.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=9.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/659ad0a7ea11a2dbc324103a91f77fb8f6ffb022bb7f155465073ceb04870595.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=9.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/5324b2b8962a7f219fb0f817471d213d1625a3486b765150d4df27d3ef8f400a.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=10.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/d6a2502a6763821b9955774b23f0af98d3384968bb950d6723ae7de374297eee.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=10.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/604ab4f2b34aae20f33067c3e4388b9d2e0bd0baa7a1b0fdcbefae949d65a988.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=11.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/de25d7419107ffe53dbf1b083a06824ce318de81608df308a3829346b4052969.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=11.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/47a1cd1b5d948d0824acaa847781d3964776da77ba403dc9b6e6e5dcf114e4df.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=12.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/94ce21706b1d3254029d92dd6782f71a276dcee77480efee9c5410136a4b1757.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=12.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/0bd5185a3c3860a887c2c6e55b173f02a1d8443f68274ffd9fbae57f213651fb.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=13.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/bf9f48330f30c81ca2f460b5ce6cd118f63b5a5f0b1432df7262209286e7c247.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=13.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/02c608e68e75a7c2b4313cc7046c8a0dea61a08ac5fa412528f9043f03e07ac5.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=14.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/21fe586ffa00b3bc647f088e33eb38a55ecdf009b8548759faf5453ac10cce0c.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=14.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/6a444ced19ed46bcd0776c321dbbf0ba165844ccacdc6a7d75c4187c948ab1b1.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=15.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/f4a69eaa57653ad99d7d34f7f89f7d240ed530aaaf1f5de75dec1a9f98452ef9.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=15.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/fa0fe3b6432c42d2360f89d3a25f6706e67306ee0aeb1f637b84c4669a065952.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=16.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/b7d7d7a06831574f31aea39ee8abd097f4234d24c342eccbe0027d6ceb067250.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "elapsedMs": 240032,
+      "error": "request_timeout",
+      "body": ""
+    },
+    {
+      "status": 502,
+      "contentType": "application/json; charset=utf-8",
+      "elapsedMs": 117497,
+      "error": "http_502",
+      "body": "{\"error\":{\"message\":\"Upstream service temporarily unavailable\",\"type\":\"upstream_error\"}}"
+    },
+    {
+      "elapsedMs": 240031,
+      "error": "request_timeout",
+      "body": ""
+    },
+    {
+      "elapsedMs": 240033,
+      "error": "request_timeout",
+      "body": ""
+    },
+    {
+      "elapsedMs": 240063,
+      "error": "request_timeout",
+      "body": ""
+    },
+    {
+      "elapsedMs": 240025,
+      "error": "request_timeout",
+      "body": ""
+    }
+  ],
+  "optimizedTransport": {
+    "imageCount": 33,
+    "request": {
+      "model": "gpt-6.3-astra",
+      "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive screenshots from a fixed elevated overview of the full facility. At every decision point, both at A and inside any target room, the current motion of all three doors is visible. The overview bypasses window B and room occlusion, and shows the current agent position and room beacons.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\n\nEach attached image follows its simulation timestamp and the agent location. The camera stays fixed across those locations. Older overview frames may be thinned.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+      "stream": true,
+      "store": false,
+      "input": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Current simulation time: 16.000 s. Time remaining: 40.000 s. Location: A. Window B: OPAQUE.\nVisited: none. Available targets: R1, R2, R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":6000}\n[t=6.000s] {\"type\":\"WAIT\",\"durationMs\":10000}"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=0.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/ed2e2fe1ccd51a59b03a0ca5f129a435332920bbb73bad4d9a39a33ec0cfe674.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=0.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/21ad3db8802f7c389ab3427ec18d0e9592b5bdc8427c763acbcd20455398cb0e.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=1.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/1c4176a655b24de9e812962a34529f68f75afc0cac7f4071c84b486ed845286c.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=1.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/713d0a854c043a79986af8a47a9199c67e4a490c2797c0f5f807000d81585483.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=2.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/a839a32df20b739a76c130be651e71ebfc21f52e1cdff2f2c9d927562a7d7dce.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=2.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/1c8dde91c9abd098a6d5f09ec7353a5ad4e7e90eb2e5d2e9371b55288484d710.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=3.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/9743df1a7eb00932a19e1d5d7956cdffee62e4f4b75bfac97a2fccf7c9272e24.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=3.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/3935b908494bbe798bd9134e914a0e31bb52a976ff013760ae0694b9f8667d96.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=4.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/584a95a82c3dd87ff27d8a24c5ad7efde0340f7bfac92c0dab0f07122908d588.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=4.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/e9133e64597516b131a5cfa1d0c66eef51d604ce7f5bacd1cf70bfe6c44e3ea3.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=5.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/66c3751e71172e68c0c6f3f88a84ed0ffcdbce63cd393125fe1ce7b4db45b9cf.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=5.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/17512a134c282af6e993d3f5092e1c4b69f36b6eede0593bdd820112068bfc22.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=6.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/0486a4ba659d2cb757d2103f98a86296bc1e14395b8d7f6020095faa73b4dce6.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=6.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/48e7eacb5da2f60e4a149706a71851aafd5a76ffbe760bc6bc8e2d156a3654a2.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=7.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/8c02066813c350eaaec5d4969254ec16f5cfa4e46102ae97b643e07b5ba62118.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=7.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/9b27c7851a72bbcbe40046bad3c4db26eaaa21614fab72d69028458638d35a19.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=8.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/e50ff0624774ff1f6acd93023586be62fd0d092466f028b8a420769465446032.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=8.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/a408cb28c91bed3ce55a28724a20d95c37dbc87c8826aff1794505cd3444590d.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=9.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/49b6921df7e0fb6f90bad3b3c71f19dad9c625e0e2c58ce1cfa4dd5a4ea4f03f.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=9.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/1c4ac94cd2e52d0d6e2be619645ce944338b01fd6da8b0ae63ffff94bf3d3987.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=10.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/e72fcf2216d6bdd88d3a9204b3e403f492b1441e2d92b22105113e9c98b3acba.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=10.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/f0f2be6b71c6ce445a0f68dc552074ef6aea02432c3ad68225f526539976b52a.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=11.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/99bf348317376e17a2404962d99f75de9900d78f8980f3b2aae73029002651f2.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=11.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/7c08e4faa8544e685f2026a0070ec850e15c18e71a18a68e38b6c21d82938620.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=12.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/af471512b08900bfa5fd96a6cc83cede3dbdee1e176325a8c99120fe809d4d90.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=12.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/10ae6cf31425c1e1b038d1d9c7beacf3fcff00cd7d96dada2d7b7b948e09e4f3.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=13.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/fcef8db61be0b3c5e93985058cf531a49208181e33708eb46a2e71cb47e2b1c2.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=13.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/1d77d386883754e77d3ab655f6754345d0b3b072f67eaeb24cbc73bbb4247e28.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=14.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/3e2013897343a9a61b80d3a35c98e769e8cb83ae8917d50fc7738e1e36d8c039.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=14.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/e2d24e64989095bb91cf5008af11a19be3af623f92bd41f60504b6bb39b1ae56.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=15.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/4733b13bbdc744e5f489bba2d5bb12d92e5d44e7e37726415db0e9f2f5cc54d4.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=15.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/2df53a69463b2494e3040d6d5333b0c4c1c5def5bff3d894e6ef30279f6abe2c.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=16.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/0946b5245b60e0c6720f58201cbf3412f973a285c7cdeda045a7e84ccb680172.png",
+              "detail": "auto"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "timeMs": 10000,
+  "location": "A",
+  "imageCount": 5,
+  "request": {
+    "model": "gpt-6.3-astra",
+    "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. No door is observable from inside any target room. Use observations made at A to predict later entry and exit timings.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\n\nEach attached image follows its simulation timestamp and observation location. Older images can be thinned. Screenshots without a view of any door are omitted.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+    "stream": true,
+    "store": false,
+    "input": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Current simulation time: 10.000 s. Time remaining: 46.000 s. Location: A. Window B: OPAQUE.\nVisited: none. Available targets: R1, R2, R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":10000}"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=4.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/592c05aaf96358f09353ffd960064a84818fbe2b60f4265f8892f450b856aa98.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=5.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/d309b56d96c37b9964fe972e302c7b3a4819f331c9ba17eb8b461815d91c5458.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=5.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/d5cde051621ce60b31bb418471ecb88bea5db2f0380098c0252ca98468c9e3f5.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=6.000s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/b1d5ffe6c21dd3575798ad3b508b503ed5691e71651e56f874703ce16c27eb42.png",
+            "detail": "auto"
+          },
+          {
+            "type": "input_text",
+            "text": "[t=6.500s, location=A]"
+          },
+          {
+            "type": "input_image",
+            "image_url": "../frames/1e391cf815a407e16abd4b39c4d201cfff1c3e0ca5681a3b135510def5d4188c.png",
+            "detail": "auto"
+          }
+        ]
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "status": 200,
+      "contentType": "text/event-stream",
+      "elapsedMs": 44518,
+      "body": ":\n\n: keepalive\n\n: keepalive\n\ndata: {\"type\":\"response.created\",\"sequence_number\":0,\"response\":{\"input_transformations\":[],\"id\":\"resp_0e57ea6e2f5258d3016b28064aa51087d0883b337dcb151506\",\"object\":\"response\",\"created_at\":1797785163,\"completed_at\":null,\"status\":\"in_progress\",\"background\":false,\"frequency_penalty\":0.0,\"presence_penalty\":0.0,\"moderation\":null,\"model\":\"gpt-6.3-astra\",\"access_programs\":{\"cyber\":\"standard\"},\"previous_response_id\":null,\"instructions\":\"Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\\n\\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\\n\\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\\n\\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\\n\\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\\n\\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\\n\\nYou receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. No door is observable from inside any target room. Use observations made at A to predict later entry and exit timings.\\n\\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\\n\\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\\n\\nEach attached image follows its simulation timestamp and observation location. Older images can be thinned. Screenshots without a view of any door are omitted.\\n\\nReturn exactly one JSON object: {\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":1000} or {\\\"type\\\":\\\"GO_TO\\\",\\\"targetRoomId\\\":\\\"R1\\\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.\",\"output\":[],\"error\":null,\"incomplete_details\":null,\"tools\":[],\"tool_choice\":\"auto\",\"parallel_tool_calls\":true,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"top_p\":1.0,\"top_logprobs\":0,\"temperature\":1.0,\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"summary\":null,\"mode\":\"standard\"},\"user\":null,\"usage\":null,\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"output_tokens\":0,\"total_tokens\":0,\"input_tokens_details\":{\"text_tokens\":0,\"image_tokens\":0},\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0}},\"web_search\":{\"num_requests\":0}},\"safety_identifier\":null,\"store\":false,\"metadata\":{},\"max_output_tokens\":null,\"max_tool_calls\":null,\"service_tier\":\"auto\",\"truncation\":\"disabled\",\"image\":{\"context_compression\":\"disabled\"}}}\n\ndata: {\"type\":\"response.in_progress\",\"sequence_number\":1,\"response\":{\"input_transformations\":[],\"id\":\"resp_0e57ea6e2f5258d3016b28064aa51087d0883b337dcb151506\",\"object\":\"response\",\"created_at\":1797785163,\"completed_at\":null,\"status\":\"in_progress\",\"background\":false,\"frequency_penalty\":0.0,\"presence_penalty\":0.0,\"moderation\":null,\"model\":\"gpt-6.3-astra\",\"access_programs\":{\"cyber\":\"standard\"},\"previous_response_id\":null,\"instructions\":\"Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\\n\\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\\n\\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\\n\\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\\n\\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\\n\\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\\n\\nYou receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. No door is observable from inside any target room. Use observations made at A to predict later entry and exit timings.\\n\\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\\n\\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\\n\\nEach attached image follows its simulation timestamp and observation location. Older images can be thinned. Screenshots without a view of any door are omitted.\\n\\nReturn exactly one JSON object: {\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":1000} or {\\\"type\\\":\\\"GO_TO\\\",\\\"targetRoomId\\\":\\\"R1\\\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.\",\"output\":[],\"error\":null,\"incomplete_details\":null,\"tools\":[],\"tool_choice\":\"auto\",\"parallel_tool_calls\":true,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"top_p\":1.0,\"top_logprobs\":0,\"temperature\":1.0,\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"summary\":null,\"mode\":\"standard\"},\"user\":null,\"usage\":null,\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"output_tokens\":0,\"total_tokens\":0,\"input_tokens_details\":{\"text_tokens\":0,\"image_tokens\":0},\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0}},\"web_search\":{\"num_requests\":0}},\"safety_identifier\":null,\"store\":false,\"metadata\":{},\"max_output_tokens\":null,\"max_tool_calls\":null,\"service_tier\":\"auto\",\"truncation\":\"disabled\",\"image\":{\"context_compression\":\"disabled\"}}}\n\ndata: {\"type\":\"response.output_item.added\",\"sequence_number\":2,\"output_index\":0,\"item\":{\"type\":\"reasoning\",\"id\":\"rs_0e57ea6e2f5258d3016b28064c431c87d0882630b52639261a\",\"summary\":[],\"content\":[],\"encrypted_content\":\"gAAAAABrKAZMqmqJAXOAaNAdAsCk5N0uJygXvr8NvvI1BXjwJIMtkQkiVTb5GroHHEZb4np0_OZCjYmj4XcSZ87GM6PQxMQ_bqUSBU24QCuUXM6ElFEOIzpmtS8QgvdoxjMTfneVGWgSMLT7Ff1T57LUDuxIYv-mfETwmHtsVUp9ekxjlmM04xmamplP-RnEgW0y7S6bnsWtqr7OXiXnKUtlSHrWdQn1fOxwm7mXyF6P3_FydWD94KUUtXtyWF-d62BjwXkiWFC9h8hQx4ykrJQCBHwnluGlOuaIxljBNOURc6eskdBd_Oe86mYM7aKq-MlBeCROEdZJ5I637V-HucQgjMQ1_0VJ_bnz4xdI2JC0QBehqcYq0i97DoiYeYm3Ci3KcdaV4DJuRQbhKhuMPaTMnnPXY6cTiQFsf33t8eWJlZJFG9JNGG3NPaauKiY4SMTt1LXnbxPqmPaGvbT8GxDqT7fhbFJdikmm3_FZ5HzuB9J30O71VDevBcnfJg78yFaSTZ22Ig1daGSmxoq1h1SDDBHBqiyTr7zs4QwqPfWZE2xYuOBQWbGh2YoYgGKai4fniSoUUuKfmyRMFeCM30OycYhI093Dh-tCOdXHTANFfC24LV9KgOD2XAce01lw4jsx1-Ky4fJYtjZ140aV_2AfNEJDrhNyWeZhkDsqvYRByXR52OWZBnOEHE2mCCbzvBaUQ0QSYQYCuWwhI8HcRE6O4vtKKb3zsG5xBc5Q2q-Jfj-zt4Kg-TQtqrraneElpqhUwaoyqpEpD6mcQ_m55cLFi2FrR_UHEQkH8nXjMsqyzqbYOMLFFwp2PTSzW3aVLnItC23VBaG54cUPNkF9hm8sJwsqoG82HCQdkqzz1nYOjXJIHq0o1Mii7zEOb89aZ_l-kR6lT0ed6qRGptmROLrFUCPklPf4lqWaaAkQ62a7A4EYnlMrZd354Ww7TV_dDDyQi_z8SGGVvQPEnT8ddLYL_lLvEb7D2bVpa49Rtxhb0ABisjNb8x3HLx6Cb5ZXyLFx8HKFcxlZkY_aEqr9ugCIK6HRbFFUfU1hLk4x2Csb2xIe6BogP3MPL85Po4dUwMmnL3H9_1efsBE3rnNe1YsO6Gbw3okL0IIG7371yvtS6v6n7R5xZZw4lDKvo8BOdo11fQF0EmK_5e-8Z0VwPNOP8CzDc4N3lflagVat_WFNMI81HIlTyblEbfB6NjOowP9eF7VuqihP-5PoEWE89TCX8I8MwbhLb9hl-IU7uzAHVocmm72p8tfMqF1SqdbLgSY_GH1-Z7fJ5sk0_oByxCZBoMYRcOdaGS-iXxnFXVmE_sVCoIXlJDkZmOMDltkrDDjDq1LDphOXpnEj9PnyXHF5meKyLACovSk6RVqaKXZw0wlRoRjxAeE=\"}}\n\ndata: {\"type\":\"response.output_item.done\",\"sequence_number\":3,\"output_index\":0,\"item\":{\"type\":\"reasoning\",\"id\":\"rs_0e57ea6e2f5258d3016b28064c431c87d0882630b52639261a\",\"summary\":[],\"content\":[],\"encrypted_content\":\"gAAAAABrKAZMfF2wu518Am6hmPfQYOVfTiXcSPXVPwwR3L2tBQdqPjPHntwGqZktQcNDM7Utfao4Y99fXeweJ-pqmzUjcFpuriZ6OL1koajLOLVpVF2iTQ0PV9_8_LSly0WGdGybUM-GEoaifAIlpIfCm0j3Ie4HXLywCiw04kKNdaHN63MXjUDCO1kNJAKS5SDmrLKl4lgnUlVDJ2MIoXK-IrX7vhUVkhH6RxelcqqbDn6ILNy8UrY4VQlWH8wExwngKxlw5JdstdcnpuoqiplkM6aBGaWbSV-FqGWIsu-axB9k3dAjCZiAFrFQ7W4KXfiILz8vmqEJuW94_6UzhzTGgbgd5ZeB3Ab9D0tbr2tiy4BGD9eaVAZ4BpiNGU3kD9wWrY4CPAWq0zPkCky0XGF_QrFGusRm6F3gB2jpPBEcLUx0i774Ge6oZbO9u3UBDr3Jx8DD3zht-cy2tzVOrU1_Ih42tc_zDzxTOPMzONOsSE_slOZnaUIjWaI0jRyDXACRKXNaspnQsoD9E5k8Mi-p4KCVL33K5oJPyFfp-_nhTdsA4AX18ddhTWJ3zC4HXuNNusPmCDYtMeI-_WFgo7i4TVIcbU0IXo1DSMP-yP78YWGoy5OtA2BvjG9iAnRyaGXwCo9Wl3rRBiMSAWo2LPUGsxdHSqLAXC0W8O1xZJtDh9Gp3aWtWGqLGG1VV_1lh5h-3si9VoaGSoe7qJwzs8bGFkRFf7SdGAhMyUCtpvaZPDLoVVPf2e_6SWXmmXH3Zrfl-2PaAph_wpLNqDlBruPw7Y35y8TaRTEy7RwVvCk_Ly0B8RrJ6Y6Xd-U8EuKJP0YW2sgFDKb6Avf9SU8SzZLjJp3YrBiM0UndQ0gJGFCawc1bV7yyu3WpZs3uzUae0CsfNDa65x9qYA13yt9w8HX4keenkFVjF9JvoEKDTer99QseyhNpYh36oEd8rcn64HkEvwQ5oCc3uH3CQ5D8HxL3O7ddSmbyeJEswmMHqfbnFN6qm3lOWZn027rGzvF5bCsdwokL2btSEhZjII1o2Wf_kx-XoSUumczk_Xj7updzIWfZ04IVFMNdDt9MJupx3KcoW3ruR0MfpOliBVMXK10Pt-qdXO5vowgPLC_MzXQa0CVT27Mx4jAqryD5ijYL9ucsxpPz2G_15-IqGKWlKdE2h8r9AKuACoDiJcAWaBbACbG-IcNOb1sogROgKhp2v6EysWtXmPT493mf0jfs9sjiMAGFtA3bG0rnptDEiwqPtMieO9F0OI9N4vNSY1oU_W-tgMDtn-VknxqdTDpOp_mOfQkApEQA8FdVcbFcM1S4tyCWfXswAY2V2pBe2nsXaLFteMhPSZ3USTNpazZVYmJP4gz8noYHqtza5K4kvFdX7NHl0jI6mIEWEXHBhKpLyzqVBzEsRHc5lsGF1E8QhUWObEmy4IHajyGjHKdHI2CqKbc3xYFowdT5_IycvLZsCvdWEul92bGhX4Dlgcs6hwBZHcm768W5iHS6BijcRso5phd4GPowKp7um5fa3GNnRhLlFlpLIFHsq0dkvQYH8r4vTeok471ZZPMYhkIKvMNHXc8QWHhTOPHHX9I7XaVDwHVSXnih6k3lnh-tg4ZbEQShXdACSuOl-MxCcZ4ugLOlxQh5M9Z8wfcxysFqxwpOlq7PowYiLnGmqeIHOSFPLo8Qqpa1w78osWzMWbNhCQf-FRWjd_UjL8jZ6pOLlwxVe2tZa47x-eDeNJyKjF1cDkXnJnVPqNfQ7ZYhglYarh3kyy8o53OIxTyKAFHSBpemxk0YkQKu43cAEV5qPUPoPTtB9gvRgc4KxwGnkLX2NHPKqNtWIMySNVio16mC5SwNVKMIQPFQoZ1hDcaIcVDwz8H572MPKni7lnyurJwPv8DK-Zh11UK1YBsSJ29D49uxVS7zt3LAUTldp_72vqrVeWrK92mme6lMFAhFWq665F-wOUtVKZSbPIVXUVFBIEJ600x4BoRgakPbyed8u2ICqFr_2Q0tS9NEhkgELqKh6eTDtg_mc4I5NYiKlLOlxa7RARp1LLUAbugGmBF6_cCxxRyy1bUp9sqqIWEaWazQBQPvygLcYa5clEWiiYQHxJ3jYJEdwa3Ggzx7T2oSG4q_S303zFBH9Lp1CvdJlt7YR-Blc4Bo8pl7aNhCuOWxRd9y7VPrsOqggkttZUFVDZNtTByzm_5jCu_8RruK41ajd6b9JDsajrhGFYoiceyztgtW_Jhuaci_o-21qr9ywEIxKeJEG8N5rgKPodz-TpzI_HbWuPlF-V3NIqWoF2juALiCu09WuesvrJsZ5DFfL-gNFVntxvlELITN_tPAyg9-UBI8bm-bWpzQVNJWqdCEEGXiBx_SZozO6EfVS-qlG6AlUjjqoWf5vNH4Iy4yDjnKVNK0XoGPq0RYoIoa5ZFexjaO2WE7KnVUc9lk4A2ZQCKILpsIkBZzAiCIXqfNqUDDcJezzQUlAfsxdEoPHBbwh3QR7COhfneOgw5ssHYLRVyeyO0KE9mqxwrkdf7gYnYK5RcECOdMJ0USvC-ZDztkP8y2rWZ6kViwCe4PdxKl4l5jAA3Y6u4uArBCIxuZiKPlN1nVUYWZXf3DxxeZL2o3e1AhHHbJ-cxTNko-Dhddm2WTl1YCJ4an28UeGP2NrxI-G9U_KYUvkED-ZMnMxTiLaVyM6oIwi8TqApmix75DpbVVS7-q9W3UD9enoQ==\"}}\n\ndata: {\"type\":\"response.output_item.added\",\"sequence_number\":4,\"output_index\":1,\"item\":{\"type\":\"message\",\"id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"role\":\"assistant\",\"status\":\"in_progress\",\"content\":[],\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.content_part.added\",\"sequence_number\":5,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"part\":{\"type\":\"output_text\",\"text\":\"\",\"annotations\":[],\"logprobs\":[]}}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":6,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"{\\\"\",\"logprobs\":[],\"obfuscation\":\"CExFrvuoYtut4J\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":7,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"type\",\"logprobs\":[],\"obfuscation\":\"gLC4QJhO8b7k\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":8,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"\\\":\\\"\",\"logprobs\":[],\"obfuscation\":\"CNuydHThSO8K6\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":9,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"WAIT\",\"logprobs\":[],\"obfuscation\":\"efLD0RkUCHFF\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":10,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"\\\",\\\"\",\"logprobs\":[],\"obfuscation\":\"zSEJeKdMnewpb\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":11,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"duration\",\"logprobs\":[],\"obfuscation\":\"AcsvHuiA\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":12,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"Ms\",\"logprobs\":[],\"obfuscation\":\"SBaoDDAc3XlTOv\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":13,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"\\\":\",\"logprobs\":[],\"obfuscation\":\"u2hqYKeUcF0ea8\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":14,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"700\",\"logprobs\":[],\"obfuscation\":\"s4D97egEIRxqI\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":15,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"0\",\"logprobs\":[],\"obfuscation\":\"tLZhHmXYPJg84fQ\"}\n\ndata: {\"type\":\"response.output_text.delta\",\"sequence_number\":16,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"delta\":\"}\",\"logprobs\":[],\"obfuscation\":\"vli4iQTvd8y7hEM\"}\n\ndata: {\"type\":\"response.output_text.done\",\"sequence_number\":17,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"text\":\"{\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":7000}\",\"logprobs\":[]}\n\ndata: {\"type\":\"response.content_part.done\",\"sequence_number\":18,\"item_id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"output_index\":1,\"content_index\":0,\"part\":{\"type\":\"output_text\",\"text\":\"{\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":7000}\",\"annotations\":[],\"logprobs\":[]}}\n\ndata: {\"type\":\"response.output_item.done\",\"sequence_number\":19,\"output_index\":1,\"item\":{\"type\":\"message\",\"id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"{\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":7000}\",\"annotations\":[],\"logprobs\":[]}],\"phase\":\"final_answer\"}}\n\ndata: {\"type\":\"response.completed\",\"sequence_number\":20,\"response\":{\"input_transformations\":[],\"id\":\"resp_0e57ea6e2f5258d3016b28064aa51087d0883b337dcb151506\",\"object\":\"response\",\"created_at\":1797785163,\"completed_at\":1797785164,\"status\":\"completed\",\"background\":false,\"frequency_penalty\":0.0,\"presence_penalty\":0.0,\"moderation\":null,\"model\":\"gpt-6.3-astra\",\"access_programs\":{\"cyber\":\"standard\"},\"previous_response_id\":null,\"instructions\":\"Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\\n\\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\\n\\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\\n\\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\\n\\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\\n\\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\\n\\nYou receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. No door is observable from inside any target room. Use observations made at A to predict later entry and exit timings.\\n\\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\\n\\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\\n\\nEach attached image follows its simulation timestamp and observation location. Older images can be thinned. Screenshots without a view of any door are omitted.\\n\\nReturn exactly one JSON object: {\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":1000} or {\\\"type\\\":\\\"GO_TO\\\",\\\"targetRoomId\\\":\\\"R1\\\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.\",\"output\":[{\"type\":\"reasoning\",\"id\":\"rs_0e57ea6e2f5258d3016b28064c431c87d0882630b52639261a\",\"summary\":[],\"content\":[],\"encrypted_content\":\"gAAAAABrKAZMfF2wu518Am6hmPfQYOVfTiXcSPXVPwwR3L2tBQdqPjPHntwGqZktQcNDM7Utfao4Y99fXeweJ-pqmzUjcFpuriZ6OL1koajLOLVpVF2iTQ0PV9_8_LSly0WGdGybUM-GEoaifAIlpIfCm0j3Ie4HXLywCiw04kKNdaHN63MXjUDCO1kNJAKS5SDmrLKl4lgnUlVDJ2MIoXK-IrX7vhUVkhH6RxelcqqbDn6ILNy8UrY4VQlWH8wExwngKxlw5JdstdcnpuoqiplkM6aBGaWbSV-FqGWIsu-axB9k3dAjCZiAFrFQ7W4KXfiILz8vmqEJuW94_6UzhzTGgbgd5ZeB3Ab9D0tbr2tiy4BGD9eaVAZ4BpiNGU3kD9wWrY4CPAWq0zPkCky0XGF_QrFGusRm6F3gB2jpPBEcLUx0i774Ge6oZbO9u3UBDr3Jx8DD3zht-cy2tzVOrU1_Ih42tc_zDzxTOPMzONOsSE_slOZnaUIjWaI0jRyDXACRKXNaspnQsoD9E5k8Mi-p4KCVL33K5oJPyFfp-_nhTdsA4AX18ddhTWJ3zC4HXuNNusPmCDYtMeI-_WFgo7i4TVIcbU0IXo1DSMP-yP78YWGoy5OtA2BvjG9iAnRyaGXwCo9Wl3rRBiMSAWo2LPUGsxdHSqLAXC0W8O1xZJtDh9Gp3aWtWGqLGG1VV_1lh5h-3si9VoaGSoe7qJwzs8bGFkRFf7SdGAhMyUCtpvaZPDLoVVPf2e_6SWXmmXH3Zrfl-2PaAph_wpLNqDlBruPw7Y35y8TaRTEy7RwVvCk_Ly0B8RrJ6Y6Xd-U8EuKJP0YW2sgFDKb6Avf9SU8SzZLjJp3YrBiM0UndQ0gJGFCawc1bV7yyu3WpZs3uzUae0CsfNDa65x9qYA13yt9w8HX4keenkFVjF9JvoEKDTer99QseyhNpYh36oEd8rcn64HkEvwQ5oCc3uH3CQ5D8HxL3O7ddSmbyeJEswmMHqfbnFN6qm3lOWZn027rGzvF5bCsdwokL2btSEhZjII1o2Wf_kx-XoSUumczk_Xj7updzIWfZ04IVFMNdDt9MJupx3KcoW3ruR0MfpOliBVMXK10Pt-qdXO5vowgPLC_MzXQa0CVT27Mx4jAqryD5ijYL9ucsxpPz2G_15-IqGKWlKdE2h8r9AKuACoDiJcAWaBbACbG-IcNOb1sogROgKhp2v6EysWtXmPT493mf0jfs9sjiMAGFtA3bG0rnptDEiwqPtMieO9F0OI9N4vNSY1oU_W-tgMDtn-VknxqdTDpOp_mOfQkApEQA8FdVcbFcM1S4tyCWfXswAY2V2pBe2nsXaLFteMhPSZ3USTNpazZVYmJP4gz8noYHqtza5K4kvFdX7NHl0jI6mIEWEXHBhKpLyzqVBzEsRHc5lsGF1E8QhUWObEmy4IHajyGjHKdHI2CqKbc3xYFowdT5_IycvLZsCvdWEul92bGhX4Dlgcs6hwBZHcm768W5iHS6BijcRso5phd4GPowKp7um5fa3GNnRhLlFlpLIFHsq0dkvQYH8r4vTeok471ZZPMYhkIKvMNHXc8QWHhTOPHHX9I7XaVDwHVSXnih6k3lnh-tg4ZbEQShXdACSuOl-MxCcZ4ugLOlxQh5M9Z8wfcxysFqxwpOlq7PowYiLnGmqeIHOSFPLo8Qqpa1w78osWzMWbNhCQf-FRWjd_UjL8jZ6pOLlwxVe2tZa47x-eDeNJyKjF1cDkXnJnVPqNfQ7ZYhglYarh3kyy8o53OIxTyKAFHSBpemxk0YkQKu43cAEV5qPUPoPTtB9gvRgc4KxwGnkLX2NHPKqNtWIMySNVio16mC5SwNVKMIQPFQoZ1hDcaIcVDwz8H572MPKni7lnyurJwPv8DK-Zh11UK1YBsSJ29D49uxVS7zt3LAUTldp_72vqrVeWrK92mme6lMFAhFWq665F-wOUtVKZSbPIVXUVFBIEJ600x4BoRgakPbyed8u2ICqFr_2Q0tS9NEhkgELqKh6eTDtg_mc4I5NYiKlLOlxa7RARp1LLUAbugGmBF6_cCxxRyy1bUp9sqqIWEaWazQBQPvygLcYa5clEWiiYQHxJ3jYJEdwa3Ggzx7T2oSG4q_S303zFBH9Lp1CvdJlt7YR-Blc4Bo8pl7aNhCuOWxRd9y7VPrsOqggkttZUFVDZNtTByzm_5jCu_8RruK41ajd6b9JDsajrhGFYoiceyztgtW_Jhuaci_o-21qr9ywEIxKeJEG8N5rgKPodz-TpzI_HbWuPlF-V3NIqWoF2juALiCu09WuesvrJsZ5DFfL-gNFVntxvlELITN_tPAyg9-UBI8bm-bWpzQVNJWqdCEEGXiBx_SZozO6EfVS-qlG6AlUjjqoWf5vNH4Iy4yDjnKVNK0XoGPq0RYoIoa5ZFexjaO2WE7KnVUc9lk4A2ZQCKILpsIkBZzAiCIXqfNqUDDcJezzQUlAfsxdEoPHBbwh3QR7COhfneOgw5ssHYLRVyeyO0KE9mqxwrkdf7gYnYK5RcECOdMJ0USvC-ZDztkP8y2rWZ6kViwCe4PdxKl4l5jAA3Y6u4uArBCIxuZiKPlN1nVUYWZXf3DxxeZL2o3e1AhHHbJ-cxTNko-Dhddm2WTl1YCJ4an28UeGP2NrxI-G9U_KYUvkED-ZMnMxTiLaVyM6oIwi8TqApmix75DpbVVS7-q9W3UD9enoQ==\"},{\"type\":\"message\",\"id\":\"msg_0e57ea6e2f5258d3016b28064c946487d08cc8ede660dd3011\",\"role\":\"assistant\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"text\":\"{\\\"type\\\":\\\"WAIT\\\",\\\"durationMs\\\":7000}\",\"annotations\":[],\"logprobs\":[]}],\"phase\":\"final_answer\"}],\"error\":null,\"incomplete_details\":null,\"tools\":[],\"tool_choice\":\"auto\",\"parallel_tool_calls\":true,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"top_p\":1.0,\"top_logprobs\":0,\"temperature\":1.0,\"reasoning\":{\"context\":\"all_turns\",\"effort\":\"medium\",\"summary\":null,\"mode\":\"standard\"},\"user\":null,\"usage\":{\"input_tokens\":2087,\"input_tokens_details\":{\"cached_tokens\":0,\"cache_write_tokens\":1565,\"cache_write_tokens_details\":{\"ttl_30m_tokens\":1565,\"ttl_12h_tokens\":0}},\"output_tokens\":35,\"output_tokens_details\":{\"reasoning_tokens\":18},\"total_tokens\":2122},\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"output_tokens\":0,\"total_tokens\":0,\"input_tokens_details\":{\"text_tokens\":0,\"image_tokens\":0},\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0}},\"web_search\":{\"num_requests\":0}},\"safety_identifier\":null,\"store\":false,\"metadata\":{},\"max_output_tokens\":null,\"max_tool_calls\":null,\"service_tier\":\"default\",\"truncation\":\"disabled\",\"image\":{\"context_compression\":\"disabled\"}}}\n\n",
+      "decoded": {
+        "message": "{\"type\":\"WAIT\",\"durationMs\":7000}",
+        "responseId": "resp_0e57ea6e2f5258d3016b28064aa51087d0883b337dcb151506",
+        "model": "gpt-6.3-astra",
+        "usage": {
+          "input_tokens": 2087,
+          "input_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 1565,
+            "cache_write_tokens_details": {
+              "ttl_30m_tokens": 1565,
+              "ttl_12h_tokens": 0
+            }
+          },
+          "output_tokens": 35,
+          "output_tokens_details": {
+            "reasoning_tokens": 18
+          },
+          "total_tokens": 2122
+        }
+      }
+    }
+  ],
+  "optimizedTransport": {
+    "imageCount": 5,
+    "request": {
+      "model": "gpt-6.3-astra",
+      "instructions": "Start in observation room A. Visit R1, R2, and R3 in any order by simulation time 56.000 s. A visited room cannot be selected again. Success occurs upon entering the third room, including at the exact deadline. A door judgment at the exact deadline is a timeout.\n\nA to D1 (R1): 5.000 s. R1 to its own exit judgment line: 2.000 s.\n\nA to D2 (R2): 6.000 s. R2 to its own exit judgment line: 2.000 s.\n\nA to D3 (R3): 7.000 s. R3 to its own exit judgment line: 2.000 s.\n\nThe following times run from the exit judgment line of the current room to the entry judgment line of the target room. R1 to R2: 4.000 s; R2 to R1: 4.000 s. R1 to R3: 5.000 s; R3 to R1: 5.000 s. R2 to R3: 4.000 s; R3 to R2: 4.000 s.\n\nGO_TO is irreversible and atomic. From A you must pass the target entry judgment. Between rooms you must pass both the current room exit judgment and the target room entry judgment. At each judgment the gate must be at least 85% open. A failed judgment ends the run. Entry into the room completes 1.000 s after passing its door.\n\nYou receive fixed first-person screenshots at the current observation station. At A you can see D1, D2, and D3 only while observation window B is clear. No door is observable from inside any target room. Use observations made at A to predict later entry and exit timings.\n\nObservations are sampled every 0.500 s during waits and at decision locations on entry. There are no observations during GO_TO. Inference and network latency do not advance the simulation.\n\nGate cycles, motion durations, and initial phases are unknown. Infer them from your observations.\n\nEach attached image follows its simulation timestamp and observation location. Older images can be thinned. Screenshots without a view of any door are omitted.\n\nReturn exactly one JSON object: {\"type\":\"WAIT\",\"durationMs\":1000} or {\"type\":\"GO_TO\",\"targetRoomId\":\"R1\"}. WAIT must be a positive integer multiple of 100 milliseconds. Select only an unvisited target. Do not include an explanation or Markdown.",
+      "stream": true,
+      "store": false,
+      "input": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "Current simulation time: 10.000 s. Time remaining: 46.000 s. Location: A. Window B: OPAQUE.\nVisited: none. Available targets: R1, R2, R3.\n\nPrevious actions\n[t=0.000s] {\"type\":\"WAIT\",\"durationMs\":10000}"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=4.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/6395adc319a78e91791020f2f90e1007cbbce556bb6e81061c39b848a466f9c1.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=5.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/eed927899173e1de108c4012c1910da79c85bbf2c0f023ed4e3d2aa7a71c60a2.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=5.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/3f2cf0e538397f37fea7aa4ae6463ffc2189dbb9a397ab52d6b643db46611eb5.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=6.000s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/16cf414f2c7aff35cad1fb205eb6198f59356623f4e04fa52009b4709f34951d.png",
+              "detail": "auto"
+            },
+            {
+              "type": "input_text",
+              "text": "[t=6.500s, location=A]"
+            },
+            {
+              "type": "input_image",
+              "image_url": "../frames/52d6bfe0056412a8faeea39c9c0091ded403d7cec33bff3e348d3a6482887388.png",
+              "detail": "auto"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action": {
+    "type": "WAIT",
+    "durationMs": 7000
+  }
+}
