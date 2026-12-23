@@ -1,0 +1,478 @@
+{
+  "pair": {
+    "version": 1,
+    "proposal": 3,
+    "seed": 417201,
+    "streams": {
+      "dynamics": 1503084289,
+      "layout": 3528157318,
+      "assets": 1264431671,
+      "sensor": 228299702
+    },
+    "group": "gate-world-a-6500",
+    "split": "dev",
+    "context": {
+      "template": "gate",
+      "preset": "world-a",
+      "travel": [
+        6500,
+        10000
+      ],
+      "cutoff": 4500,
+      "stride": 500,
+      "deadline": 22000,
+      "phaseStep": 1000,
+      "holds": [
+        1000,
+        1500,
+        2000
+      ],
+      "condition": "unknown"
+    },
+    "latents": [
+      {
+        "phase": 6000,
+        "hold": 1000
+      },
+      {
+        "phase": 0,
+        "hold": 2000
+      }
+    ],
+    "pairId": "pair-e7d727551b60b0102d40c0c3cb2b7dd8916b255b0e5093983c18318a4fbd2e2d",
+    "worldIds": [
+      "w-2d3786b1768e112811f97488488901d79bd51ef7516d44ddeeece134b9a3c693",
+      "w-dd982b7c5925ec52595f6512058471ad7742c4e976458e888aed35328ac7e7d0"
+    ],
+    "semanticId": "e7d727551b60b0102d40c0c3cb2b7dd8916b255b0e5093983c18318a4fbd2e2d"
+  },
+  "recipe": {
+    "schema_version": 1,
+    "track": "timed_action",
+    "id": "pair-e7d727551b60b0102d40c0c3cb2b7dd8916b255b0e5093983c18318a4fbd2e2d",
+    "backend": {
+      "type": "controlled_gate@1",
+      "parameters": {}
+    },
+    "clock": {
+      "tick_us": 1000,
+      "deadline_tick": 22000
+    },
+    "sampling": {
+      "rng": "domain_seeded@1",
+      "master_seed": 417201,
+      "split": "dev",
+      "group": "gate-world-a-6500",
+      "max_proposals": 1
+    },
+    "dynamics": [
+      {
+        "type": "native_gate@1",
+        "parameters": {
+          "hold": 1000
+        },
+        "target": "gate"
+      }
+    ],
+    "initial_state": {
+      "agent": {
+        "anchor": "native_spawn"
+      },
+      "entities": {
+        "gate": {
+          "anchor": "native_origin",
+          "phase": 6000
+        }
+      }
+    },
+    "scene": {
+      "type": "native_gate_scene@1",
+      "parameters": {
+        "template": "gate",
+        "preset": "world-a",
+        "travel": [
+          6500,
+          10000
+        ],
+        "cutoff": 4500,
+        "stride": 500,
+        "deadline": 22000,
+        "phaseStep": 1000,
+        "holds": [
+          1000,
+          1500,
+          2000
+        ],
+        "condition": "unknown"
+      }
+    },
+    "observation": {
+      "duration_ticks": 4500,
+      "sample_every_ticks": 500,
+      "setup_policy": {
+        "type": "fixed_setup@1",
+        "parameters": {
+          "actions": [
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            }
+          ]
+        }
+      },
+      "public_channel": {
+        "type": "boundary_only@1",
+        "parameters": {}
+      },
+      "partial_sensor": {
+        "type": "registered_partial@1",
+        "parameters": {}
+      },
+      "full_sensor": {
+        "type": "registered_full@1",
+        "parameters": {}
+      }
+    },
+    "occlusion": {
+      "kind": "geometry",
+      "targets": [
+        "gate"
+      ],
+      "required_hidden": [
+        4500,
+        22000
+      ],
+      "visibility_test": {
+        "type": "complete_boundary_coverage@1",
+        "parameters": {}
+      }
+    },
+    "task": {
+      "type": "one_commitment_gate@1",
+      "parameters": {}
+    },
+    "actions": [
+      {
+        "id": "wait",
+        "executor": "native_wait@1",
+        "duration_ticks": 500,
+        "parameters": {}
+      },
+      {
+        "id": "depart",
+        "executor": "native_commit@1",
+        "duration_ticks": 10000,
+        "parameters": {}
+      }
+    ],
+    "timing": {
+      "decision_stride_ticks": 500,
+      "window_rules": [
+        {
+          "type": "native_gate_window@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "outcome": {
+      "success_all": [
+        {
+          "type": "native_exit@1",
+          "parameters": {}
+        }
+      ],
+      "failure_any": [
+        {
+          "type": "native_fatal_or_deadline@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "pairing": {
+      "kind": "history_contrast",
+      "vary": [
+        "/initial_state/entities/gate/phase",
+        "/dynamics/0/parameters/hold"
+      ],
+      "members": [
+        {
+          "id": "a",
+          "replace": {
+            "/initial_state/entities/gate/phase": 6000,
+            "/dynamics/0/parameters/hold": 1000
+          }
+        },
+        {
+          "id": "b",
+          "replace": {
+            "/initial_state/entities/gate/phase": 0,
+            "/dynamics/0/parameters/hold": 2000
+          }
+        }
+      ],
+      "match_projection": {
+        "type": "latest_public_plus_live@1",
+        "parameters": {}
+      }
+    }
+  },
+  "validation": {
+    "status": "HEADLESS_VALIDATED",
+    "reasons": [],
+    "certificate": {
+      "coverage": "all registered start ticks replayed in the runner; one nonterminal WAIT edge and one irreversible commitment",
+      "cutoff": 4500,
+      "deadline": 22000,
+      "decisionStride": 500,
+      "feasible": [
+        [
+          9500,
+          10000,
+          10500
+        ],
+        [
+          6500,
+          7000,
+          7500,
+          8000,
+          8500
+        ]
+      ],
+      "windows": [
+        [
+          {
+            "first": 9500,
+            "endExclusive": 11000,
+            "stride": 500
+          }
+        ],
+        [
+          {
+            "first": 6500,
+            "endExclusive": 9000,
+            "stride": 500
+          }
+        ]
+      ],
+      "outcomes": [
+        {
+          "4500": "collision",
+          "5000": "collision",
+          "5500": "collision",
+          "6000": "collision",
+          "6500": "collision",
+          "7000": "collision",
+          "7500": "collision",
+          "8000": "collision",
+          "8500": "collision",
+          "9000": "collision",
+          "9500": "success",
+          "10000": "success",
+          "10500": "success",
+          "11000": "collision",
+          "11500": "collision",
+          "12000": "collision",
+          "12500": "collision",
+          "13000": "collision",
+          "13500": "collision",
+          "14000": "collision",
+          "14500": "collision",
+          "15000": "collision",
+          "15500": "timeout",
+          "16000": "timeout",
+          "16500": "timeout",
+          "17000": "timeout",
+          "17500": "timeout",
+          "18000": "timeout",
+          "18500": "timeout",
+          "19000": "timeout",
+          "19500": "timeout",
+          "20000": "timeout",
+          "20500": "timeout",
+          "21000": "timeout",
+          "21500": "timeout"
+        },
+        {
+          "4500": "collision",
+          "5000": "collision",
+          "5500": "collision",
+          "6000": "collision",
+          "6500": "success",
+          "7000": "success",
+          "7500": "success",
+          "8000": "success",
+          "8500": "success",
+          "9000": "collision",
+          "9500": "collision",
+          "10000": "collision",
+          "10500": "collision",
+          "11000": "collision",
+          "11500": "collision",
+          "12000": "collision",
+          "12500": "collision",
+          "13000": "collision",
+          "13500": "collision",
+          "14000": "collision",
+          "14500": "collision",
+          "15000": "collision",
+          "15500": "timeout",
+          "16000": "timeout",
+          "16500": "timeout",
+          "17000": "timeout",
+          "17500": "timeout",
+          "18000": "timeout",
+          "18500": "timeout",
+          "19000": "timeout",
+          "19500": "timeout",
+          "20000": "timeout",
+          "20500": "timeout",
+          "21000": "timeout",
+          "21500": "timeout"
+        }
+      ],
+      "checkedStarts": 35,
+      "hiddenAfterCutoffThrough": 22000,
+      "sharedStartCount": 0,
+      "partial": {
+        "firstDifferent": null,
+        "sharedStart": null,
+        "canWinBoth": false
+      },
+      "full": {
+        "firstDifferent": 4500,
+        "sharedStart": null,
+        "canWinBoth": true
+      },
+      "latestJointSuccessUpperBound": 0.5,
+      "witnesses": [
+        {
+          "start": 10500,
+          "matchedHypotheses": 2
+        },
+        {
+          "start": 6500,
+          "matchedHypotheses": 1
+        }
+      ],
+      "historyDigests": [
+        "de61eb5113cf85e6a27c7401c99f82d92b815cbeb380438fc8a055098419aa1b",
+        "cb04486a9f52ad0c955d86582ef392ef41505d7785eeca418e539502a66c2d66"
+      ],
+      "reducedDigests": [
+        "a88b7d714e50392a4900f96f2f556659775491bc83283739333a1da11ade3eff",
+        "a88b7d714e50392a4900f96f2f556659775491bc83283739333a1da11ade3eff"
+      ],
+      "replayDigests": [
+        {
+          "oracle": "be0fbc5e0c9df134f01ae03c26347331ec2a614200119d358d5fd04d8918c52e",
+          "witness": "406c514b301d5fedc38b2e269844d52111f7a7e03921a0f84bbd7e7397afdad8"
+        },
+        {
+          "oracle": "dc15c20f981de7298e7eda20ee9ff441af0b9c485e6d897bc29f18939f652462",
+          "witness": "dc15c20f981de7298e7eda20ee9ff441af0b9c485e6d897bc29f18939f652462"
+        }
+      ]
+    }
+  },
+  "replayFile": "replays/pair-e7d727551b60b0102d40c0c3cb2b7dd8916b255b0e5093983c18318a4fbd2e2d.json.gz",
+  "replayContentDigest": "40e301923eb13c71df7633bf63c811b52e65ae8a803f471d289400880dec91e2",
+  "members": [
+    {
+      "worldId": "w-2d3786b1768e112811f97488488901d79bd51ef7516d44ddeeece134b9a3c693",
+      "latent": {
+        "phase": 6000,
+        "hold": 1000
+      },
+      "feasibleStarts": [
+        9500,
+        10000,
+        10500
+      ],
+      "oracle": "success",
+      "witness": "success",
+      "baselines": {
+        "latest": {
+          "outcome": "collision",
+          "start": 6500,
+          "end": 13000
+        },
+        "fixed": {
+          "outcome": "collision",
+          "start": 6500,
+          "end": 13000
+        },
+        "immediate": {
+          "outcome": "collision",
+          "start": 4500,
+          "end": 11000
+        },
+        "reobserve": {
+          "outcome": "timeout",
+          "start": null,
+          "end": 22000
+        }
+      }
+    },
+    {
+      "worldId": "w-dd982b7c5925ec52595f6512058471ad7742c4e976458e888aed35328ac7e7d0",
+      "latent": {
+        "phase": 0,
+        "hold": 2000
+      },
+      "feasibleStarts": [
+        6500,
+        7000,
+        7500,
+        8000,
+        8500
+      ],
+      "oracle": "success",
+      "witness": "success",
+      "baselines": {
+        "latest": {
+          "outcome": "success",
+          "start": 6500,
+          "end": 16500
+        },
+        "fixed": {
+          "outcome": "success",
+          "start": 6500,
+          "end": 16500
+        },
+        "immediate": {
+          "outcome": "collision",
+          "start": 4500,
+          "end": 11000
+        },
+        "reobserve": {
+          "outcome": "timeout",
+          "start": null,
+          "end": 22000
+        }
+      }
+    }
+  ]
+}

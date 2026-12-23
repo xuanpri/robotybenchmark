@@ -1,0 +1,2491 @@
+{
+  "version": 1,
+  "request": {
+    "recipe": {
+      "schema_version": 1,
+      "track": "timed_action",
+      "compatibility": "legacy_replay",
+      "backend": {
+        "type": "legacy_gate@1",
+        "parameters": {}
+      },
+      "clock": {
+        "tick_us": 1000,
+        "deadline_tick": 45000
+      },
+      "dynamics": [
+        {
+          "type": "legacy_gate_cycle@1",
+          "parameters": {
+            "preset": "world-a",
+            "condition": "unknown",
+            "deadlineMs": 45000,
+            "phaseMs": 0
+          },
+          "target": "gate"
+        }
+      ],
+      "initial_state": {
+        "agent": {
+          "anchor": "legacy_spawn"
+        },
+        "entities": {
+          "gate": {
+            "anchor": "legacy_origin"
+          }
+        }
+      },
+      "scene": {
+        "type": "legacy_single_gate_facility@1",
+        "parameters": {}
+      },
+      "observation": {
+        "duration_ticks": 0,
+        "sample_every_ticks": 250,
+        "setup_policy": {
+          "type": "legacy_reset@1",
+          "parameters": {}
+        },
+        "public_channel": {
+          "type": "legacy_observation@1",
+          "parameters": {
+            "condition": "unknown"
+          }
+        },
+        "partial_sensor": {
+          "type": "legacy_partial@1",
+          "parameters": {}
+        },
+        "full_sensor": {
+          "type": "legacy_full@1",
+          "parameters": {}
+        }
+      },
+      "occlusion": {
+        "kind": "mixed",
+        "targets": [
+          "gate"
+        ],
+        "visibility_test": {
+          "type": "legacy_visibility_probe@1",
+          "parameters": {}
+        }
+      },
+      "task": {
+        "type": "legacy_gate_crossing@1",
+        "parameters": {}
+      },
+      "actions": [
+        {
+          "id": "wait",
+          "executor": "legacy_gate_wait@1",
+          "duration_ticks": 1,
+          "parameters": {
+            "max_duration_ticks": 9007199254740991
+          }
+        },
+        {
+          "id": "depart",
+          "executor": "legacy_gate_depart@1",
+          "duration_ticks": 10000,
+          "parameters": {}
+        }
+      ],
+      "timing": {
+        "decision_stride_ticks": 1,
+        "window_rules": [
+          {
+            "type": "legacy_gate_audit@1",
+            "parameters": {
+              "offset_ticks": 7000,
+              "threshold": 0.8
+            }
+          }
+        ]
+      },
+      "outcome": {
+        "success_all": [
+          {
+            "type": "legacy_exit@1",
+            "parameters": {}
+          }
+        ],
+        "failure_any": [
+          {
+            "type": "legacy_physical_failure@1",
+            "parameters": {}
+          },
+          {
+            "type": "legacy_deadline@1",
+            "parameters": {}
+          }
+        ]
+      },
+      "id": "gate-aperture-threshold",
+      "sampling": {
+        "rng": "explicit_legacy_state@1",
+        "master_seed": 0,
+        "split": "dev",
+        "group": "gate-aperture-threshold",
+        "max_proposals": 1
+      }
+    },
+    "sensor": "partial",
+    "actions": [
+      {
+        "id": "wait",
+        "durationTicks": 2000
+      },
+      {
+        "id": "wait",
+        "durationTicks": 800
+      },
+      {
+        "id": "wait",
+        "durationTicks": 3800
+      },
+      {
+        "id": "depart"
+      }
+    ]
+  },
+  "commands": [
+    {
+      "accepted": true,
+      "action": {
+        "id": "wait",
+        "durationTicks": 2000
+      },
+      "startTick": 0,
+      "endTick": 2000,
+      "samples": [
+        {
+          "timeMs": 250,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 15
+          }
+        },
+        {
+          "timeMs": 500,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 25
+          }
+        },
+        {
+          "timeMs": 750,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 40
+          }
+        },
+        {
+          "timeMs": 1000,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 50
+          }
+        },
+        {
+          "timeMs": 1250,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 65
+          }
+        },
+        {
+          "timeMs": 1500,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 75
+          }
+        },
+        {
+          "timeMs": 1750,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPENING",
+            "openPercent": 90
+          }
+        },
+        {
+          "timeMs": 2000,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPEN",
+            "openPercent": 100
+          }
+        }
+      ],
+      "packet": {
+        "tick": 2000,
+        "timeUs": 2000000,
+        "deadlineTick": 45000,
+        "outcome": "running",
+        "observation": {
+          "timeMs": 2000,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPEN",
+            "openPercent": 100
+          },
+          "condition": "unknown",
+          "remainingMs": 43000,
+          "rules": {
+            "deadlineMs": 45000,
+            "passThreshold": 0.8,
+            "travelToDMs": 7000,
+            "travelToEMs": 10000
+          }
+        }
+      }
+    },
+    {
+      "accepted": true,
+      "action": {
+        "id": "wait",
+        "durationTicks": 800
+      },
+      "startTick": 2000,
+      "endTick": 2800,
+      "samples": [
+        {
+          "timeMs": 2250,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "OPEN",
+            "openPercent": 100
+          }
+        },
+        {
+          "timeMs": 2500,
+          "stage": "observe",
+          "result": null,
+          "glass": "OPAQUE",
+          "gate": "HIDDEN"
+        }
+      ],
+      "packet": {
+        "tick": 2800,
+        "timeUs": 2800000,
+        "deadlineTick": 45000,
+        "outcome": "running",
+        "observation": {
+          "timeMs": 2800,
+          "stage": "observe",
+          "result": null,
+          "glass": "OPAQUE",
+          "gate": "HIDDEN",
+          "condition": "unknown",
+          "remainingMs": 42200,
+          "rules": {
+            "deadlineMs": 45000,
+            "passThreshold": 0.8,
+            "travelToDMs": 7000,
+            "travelToEMs": 10000
+          }
+        }
+      }
+    },
+    {
+      "accepted": true,
+      "action": {
+        "id": "wait",
+        "durationTicks": 3800
+      },
+      "startTick": 2800,
+      "endTick": 6600,
+      "samples": [
+        {
+          "timeMs": 5000,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 100
+          }
+        },
+        {
+          "timeMs": 5250,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 90
+          }
+        },
+        {
+          "timeMs": 5500,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 75
+          }
+        },
+        {
+          "timeMs": 5750,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 65
+          }
+        },
+        {
+          "timeMs": 6000,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 50
+          }
+        },
+        {
+          "timeMs": 6250,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 40
+          }
+        },
+        {
+          "timeMs": 6500,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 25
+          }
+        }
+      ],
+      "packet": {
+        "tick": 6600,
+        "timeUs": 6600000,
+        "deadlineTick": 45000,
+        "outcome": "running",
+        "observation": {
+          "timeMs": 6600,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "gate": {
+            "phaseName": "CLOSING",
+            "openPercent": 20
+          },
+          "condition": "unknown",
+          "remainingMs": 38400,
+          "rules": {
+            "deadlineMs": 45000,
+            "passThreshold": 0.8,
+            "travelToDMs": 7000,
+            "travelToEMs": 10000
+          }
+        }
+      }
+    },
+    {
+      "accepted": true,
+      "action": {
+        "id": "depart",
+        "durationTicks": 10000
+      },
+      "startTick": 6600,
+      "endTick": 16600,
+      "samples": [],
+      "packet": {
+        "tick": 16600,
+        "timeUs": 16600000,
+        "deadlineTick": 45000,
+        "outcome": "success",
+        "observation": {
+          "timeMs": 16600,
+          "stage": "terminal",
+          "result": "SUCCESS",
+          "glass": "UNOBSERVED",
+          "gate": "HIDDEN",
+          "condition": "unknown",
+          "remainingMs": 28400,
+          "rules": {
+            "deadlineMs": 45000,
+            "passThreshold": 0.8,
+            "travelToDMs": 7000,
+            "travelToEMs": 10000
+          }
+        }
+      }
+    }
+  ],
+  "trace": {
+    "initial": {
+      "tick": 0,
+      "timeUs": 0,
+      "deadlineTick": 45000,
+      "outcome": "running",
+      "observation": {
+        "timeMs": 0,
+        "stage": "observe",
+        "result": null,
+        "glass": "TRANSPARENT",
+        "gate": {
+          "phaseName": "OPENING",
+          "openPercent": 0
+        },
+        "condition": "unknown",
+        "remainingMs": 45000,
+        "rules": {
+          "deadlineMs": 45000,
+          "passThreshold": 0.8,
+          "travelToDMs": 7000,
+          "travelToEMs": 10000
+        }
+      }
+    },
+    "initialState": {
+      "timeMs": 0,
+      "stage": "observe",
+      "result": null,
+      "glass": "TRANSPARENT",
+      "travelProgress": 0,
+      "gateProgress": 0.7,
+      "gateRenderState": "OPENING",
+      "openRatio": 0,
+      "mode": "debug",
+      "phaseMs": 0,
+      "arriveDAtMs": null,
+      "arriveEAtMs": null,
+      "reachedDAtMs": null,
+      "reachedEAtMs": null,
+      "gateAudit": null
+    },
+    "journal": [
+      {
+        "step": {
+          "accepted": true,
+          "action": {
+            "id": "wait",
+            "durationTicks": 2000
+          },
+          "startTick": 0,
+          "endTick": 2000,
+          "samples": [
+            {
+              "timeMs": 250,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 15
+              }
+            },
+            {
+              "timeMs": 500,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 25
+              }
+            },
+            {
+              "timeMs": 750,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 40
+              }
+            },
+            {
+              "timeMs": 1000,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 50
+              }
+            },
+            {
+              "timeMs": 1250,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 65
+              }
+            },
+            {
+              "timeMs": 1500,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 75
+              }
+            },
+            {
+              "timeMs": 1750,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPENING",
+                "openPercent": 90
+              }
+            },
+            {
+              "timeMs": 2000,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPEN",
+                "openPercent": 100
+              }
+            }
+          ],
+          "packet": {
+            "tick": 2000,
+            "timeUs": 2000000,
+            "deadlineTick": 45000,
+            "outcome": "running",
+            "observation": {
+              "timeMs": 2000,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPEN",
+                "openPercent": 100
+              },
+              "condition": "unknown",
+              "remainingMs": 43000,
+              "rules": {
+                "deadlineMs": 45000,
+                "passThreshold": 0.8,
+                "travelToDMs": 7000,
+                "travelToEMs": 10000
+              }
+            }
+          }
+        },
+        "events": [],
+        "state": {
+          "timeMs": 2000,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "travelProgress": 0,
+          "gateProgress": 0.7,
+          "gateRenderState": "OPEN",
+          "openRatio": 1,
+          "mode": "debug",
+          "phaseMs": 2000,
+          "arriveDAtMs": null,
+          "arriveEAtMs": null,
+          "reachedDAtMs": null,
+          "reachedEAtMs": null,
+          "gateAudit": null
+        }
+      },
+      {
+        "step": {
+          "accepted": true,
+          "action": {
+            "id": "wait",
+            "durationTicks": 800
+          },
+          "startTick": 2000,
+          "endTick": 2800,
+          "samples": [
+            {
+              "timeMs": 2250,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "OPEN",
+                "openPercent": 100
+              }
+            },
+            {
+              "timeMs": 2500,
+              "stage": "observe",
+              "result": null,
+              "glass": "OPAQUE",
+              "gate": "HIDDEN"
+            }
+          ],
+          "packet": {
+            "tick": 2800,
+            "timeUs": 2800000,
+            "deadlineTick": 45000,
+            "outcome": "running",
+            "observation": {
+              "timeMs": 2800,
+              "stage": "observe",
+              "result": null,
+              "glass": "OPAQUE",
+              "gate": "HIDDEN",
+              "condition": "unknown",
+              "remainingMs": 42200,
+              "rules": {
+                "deadlineMs": 45000,
+                "passThreshold": 0.8,
+                "travelToDMs": 7000,
+                "travelToEMs": 10000
+              }
+            }
+          }
+        },
+        "events": [],
+        "state": {
+          "timeMs": 2800,
+          "stage": "observe",
+          "result": null,
+          "glass": "OPAQUE",
+          "travelProgress": 0,
+          "gateProgress": 0.7,
+          "gateRenderState": "OPEN",
+          "openRatio": 1,
+          "mode": "debug",
+          "phaseMs": 2800,
+          "arriveDAtMs": null,
+          "arriveEAtMs": null,
+          "reachedDAtMs": null,
+          "reachedEAtMs": null,
+          "gateAudit": null
+        }
+      },
+      {
+        "step": {
+          "accepted": true,
+          "action": {
+            "id": "wait",
+            "durationTicks": 3800
+          },
+          "startTick": 2800,
+          "endTick": 6600,
+          "samples": [
+            {
+              "timeMs": 5000,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 100
+              }
+            },
+            {
+              "timeMs": 5250,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 90
+              }
+            },
+            {
+              "timeMs": 5500,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 75
+              }
+            },
+            {
+              "timeMs": 5750,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 65
+              }
+            },
+            {
+              "timeMs": 6000,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 50
+              }
+            },
+            {
+              "timeMs": 6250,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 40
+              }
+            },
+            {
+              "timeMs": 6500,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 25
+              }
+            }
+          ],
+          "packet": {
+            "tick": 6600,
+            "timeUs": 6600000,
+            "deadlineTick": 45000,
+            "outcome": "running",
+            "observation": {
+              "timeMs": 6600,
+              "stage": "observe",
+              "result": null,
+              "glass": "TRANSPARENT",
+              "gate": {
+                "phaseName": "CLOSING",
+                "openPercent": 20
+              },
+              "condition": "unknown",
+              "remainingMs": 38400,
+              "rules": {
+                "deadlineMs": 45000,
+                "passThreshold": 0.8,
+                "travelToDMs": 7000,
+                "travelToEMs": 10000
+              }
+            }
+          }
+        },
+        "events": [],
+        "state": {
+          "timeMs": 6600,
+          "stage": "observe",
+          "result": null,
+          "glass": "TRANSPARENT",
+          "travelProgress": 0,
+          "gateProgress": 0.7,
+          "gateRenderState": "CLOSING",
+          "openRatio": 0.2,
+          "mode": "debug",
+          "phaseMs": 6600,
+          "arriveDAtMs": null,
+          "arriveEAtMs": null,
+          "reachedDAtMs": null,
+          "reachedEAtMs": null,
+          "gateAudit": null
+        }
+      },
+      {
+        "step": {
+          "accepted": true,
+          "action": {
+            "id": "depart",
+            "durationTicks": 10000
+          },
+          "startTick": 6600,
+          "endTick": 16600,
+          "samples": [],
+          "packet": {
+            "tick": 16600,
+            "timeUs": 16600000,
+            "deadlineTick": 45000,
+            "outcome": "success",
+            "observation": {
+              "timeMs": 16600,
+              "stage": "terminal",
+              "result": "SUCCESS",
+              "glass": "UNOBSERVED",
+              "gate": "HIDDEN",
+              "condition": "unknown",
+              "remainingMs": 28400,
+              "rules": {
+                "deadlineMs": 45000,
+                "passThreshold": 0.8,
+                "travelToDMs": 7000,
+                "travelToEMs": 10000
+              }
+            }
+          }
+        },
+        "events": [
+          {
+            "tick": 13600,
+            "kind": "milestone",
+            "name": "gate_audit"
+          },
+          {
+            "tick": 16600,
+            "kind": "success",
+            "name": "success"
+          }
+        ],
+        "state": {
+          "timeMs": 16600,
+          "stage": "terminal",
+          "result": "SUCCESS",
+          "glass": "TRANSPARENT",
+          "travelProgress": 1,
+          "gateProgress": 0.7,
+          "gateRenderState": "OPEN",
+          "openRatio": 1,
+          "mode": "debug",
+          "phaseMs": 4600,
+          "arriveDAtMs": 13600,
+          "arriveEAtMs": 16600,
+          "reachedDAtMs": 13600,
+          "reachedEAtMs": 16600,
+          "gateAudit": {
+            "timeMs": 13600,
+            "openRatio": 0.8,
+            "passed": true
+          }
+        }
+      }
+    ],
+    "current": {
+      "tick": 16600,
+      "timeUs": 16600000,
+      "deadlineTick": 45000,
+      "outcome": "success",
+      "observation": {
+        "timeMs": 16600,
+        "stage": "terminal",
+        "result": "SUCCESS",
+        "glass": "UNOBSERVED",
+        "gate": "HIDDEN",
+        "condition": "unknown",
+        "remainingMs": 28400,
+        "rules": {
+          "deadlineMs": 45000,
+          "passThreshold": 0.8,
+          "travelToDMs": 7000,
+          "travelToEMs": 10000
+        }
+      }
+    },
+    "state": {
+      "timeMs": 16600,
+      "stage": "terminal",
+      "result": "SUCCESS",
+      "glass": "TRANSPARENT",
+      "travelProgress": 1,
+      "gateProgress": 0.7,
+      "gateRenderState": "OPEN",
+      "openRatio": 1,
+      "mode": "debug",
+      "phaseMs": 4600,
+      "arriveDAtMs": 13600,
+      "arriveEAtMs": 16600,
+      "reachedDAtMs": 13600,
+      "reachedEAtMs": 16600,
+      "gateAudit": {
+        "timeMs": 13600,
+        "openRatio": 0.8,
+        "passed": true
+      }
+    },
+    "legacyTrace": {
+      "public": {
+        "version": 1,
+        "condition": "unknown",
+        "rules": {
+          "deadlineMs": 45000,
+          "passThreshold": 0.8,
+          "travelToDMs": 7000,
+          "travelToEMs": 10000
+        },
+        "actions": [
+          {
+            "type": "WAIT",
+            "timeMs": 0,
+            "durationMs": 2000
+          },
+          {
+            "type": "WAIT",
+            "timeMs": 2000,
+            "durationMs": 800
+          },
+          {
+            "type": "WAIT",
+            "timeMs": 2800,
+            "durationMs": 3800
+          },
+          {
+            "type": "DEPART",
+            "timeMs": 6600
+          }
+        ],
+        "observations": [
+          {
+            "timeMs": 0,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 0
+            }
+          },
+          {
+            "timeMs": 250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 15
+            }
+          },
+          {
+            "timeMs": 500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 25
+            }
+          },
+          {
+            "timeMs": 750,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 40
+            }
+          },
+          {
+            "timeMs": 1000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 50
+            }
+          },
+          {
+            "timeMs": 1250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 65
+            }
+          },
+          {
+            "timeMs": 1500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 75
+            }
+          },
+          {
+            "timeMs": 1750,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 90
+            }
+          },
+          {
+            "timeMs": 2000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPEN",
+              "openPercent": 100
+            }
+          },
+          {
+            "timeMs": 2250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "OPEN",
+              "openPercent": 100
+            }
+          },
+          {
+            "timeMs": 2500,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "gate": "HIDDEN"
+          },
+          {
+            "timeMs": 5000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 100
+            }
+          },
+          {
+            "timeMs": 5250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 90
+            }
+          },
+          {
+            "timeMs": 5500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 75
+            }
+          },
+          {
+            "timeMs": 5750,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 65
+            }
+          },
+          {
+            "timeMs": 6000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 50
+            }
+          },
+          {
+            "timeMs": 6250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 40
+            }
+          },
+          {
+            "timeMs": 6500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "gate": {
+              "phaseName": "CLOSING",
+              "openPercent": 25
+            }
+          },
+          {
+            "timeMs": 6600,
+            "stage": "transit",
+            "result": null,
+            "glass": "UNOBSERVED",
+            "gate": "HIDDEN"
+          },
+          {
+            "timeMs": 13600,
+            "stage": "approach",
+            "result": null,
+            "glass": "UNOBSERVED",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 80
+            }
+          },
+          {
+            "timeMs": 13750,
+            "stage": "approach",
+            "result": null,
+            "glass": "UNOBSERVED",
+            "gate": {
+              "phaseName": "OPENING",
+              "openPercent": 90
+            }
+          },
+          {
+            "timeMs": 14000,
+            "stage": "approach",
+            "result": null,
+            "glass": "UNOBSERVED",
+            "gate": {
+              "phaseName": "OPEN",
+              "openPercent": 100
+            }
+          },
+          {
+            "timeMs": 14091,
+            "stage": "approach",
+            "result": null,
+            "glass": "UNOBSERVED",
+            "gate": "HIDDEN"
+          },
+          {
+            "timeMs": 16600,
+            "stage": "terminal",
+            "result": "SUCCESS",
+            "glass": "UNOBSERVED",
+            "gate": "HIDDEN"
+          }
+        ],
+        "result": "SUCCESS"
+      },
+      "researcher": {
+        "version": 1,
+        "configId": "world-a",
+        "condition": "unknown",
+        "config": {
+          "deadlineMs": 45000,
+          "glassPeriodMs": 5000,
+          "glassTransparentMs": 2500,
+          "glassPhaseOffsetMs": 0,
+          "openingDurationMs": 2000,
+          "openHoldDurationMs": 3000,
+          "closingDurationMs": 2000,
+          "closedHoldDurationMs": 5000,
+          "gatePhaseOffsetMs": 0,
+          "passThreshold": 0.8,
+          "travelToDMs": 7000,
+          "travelToEMs": 10000
+        },
+        "actions": [
+          {
+            "type": "WAIT",
+            "timeMs": 0,
+            "durationMs": 2000
+          },
+          {
+            "type": "WAIT",
+            "timeMs": 2000,
+            "durationMs": 800
+          },
+          {
+            "type": "WAIT",
+            "timeMs": 2800,
+            "durationMs": 3800
+          },
+          {
+            "type": "DEPART",
+            "timeMs": 6600
+          }
+        ],
+        "trace": [
+          {
+            "timeMs": 0,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 0,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.125,
+            "mode": "debug",
+            "phaseMs": 250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.25,
+            "mode": "debug",
+            "phaseMs": 500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 750,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.375,
+            "mode": "debug",
+            "phaseMs": 750,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 1000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.5,
+            "mode": "debug",
+            "phaseMs": 1000,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 1250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.625,
+            "mode": "debug",
+            "phaseMs": 1250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 1500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.75,
+            "mode": "debug",
+            "phaseMs": 1500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 1750,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.875,
+            "mode": "debug",
+            "phaseMs": 1750,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 2000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2000,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 2250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 2500,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 2750,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2750,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 3000,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3000,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 3250,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 3500,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 3750,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3750,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 4000,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4000,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 4250,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 4500,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 4750,
+            "stage": "observe",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4750,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 5000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 5000,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 5250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.875,
+            "mode": "debug",
+            "phaseMs": 5250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 5500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.75,
+            "mode": "debug",
+            "phaseMs": 5500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 5750,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.625,
+            "mode": "debug",
+            "phaseMs": 5750,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 6000,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.5,
+            "mode": "debug",
+            "phaseMs": 6000,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 6250,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.375,
+            "mode": "debug",
+            "phaseMs": 6250,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 6500,
+            "stage": "observe",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.25,
+            "mode": "debug",
+            "phaseMs": 6500,
+            "arriveDAtMs": null,
+            "arriveEAtMs": null,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 6600,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.2,
+            "mode": "debug",
+            "phaseMs": 6600,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 6750,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.015,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSING",
+            "openRatio": 0.125,
+            "mode": "debug",
+            "phaseMs": 6750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 7000,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.04,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 7000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 7250,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.065,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 7250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 7500,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.09,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 7500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 7750,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.115,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 7750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 8000,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.14,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 8000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 8250,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.165,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 8250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 8500,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.19,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 8500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 8750,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.215,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 8750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 9000,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.24,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 9000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 9250,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.265,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 9250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 9500,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.29,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 9500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 9750,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.315,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 9750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 10000,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.34,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 10000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 10250,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.365,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 10250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 10500,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.39,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 10500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 10750,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.415,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 10750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 11000,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.44,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 11000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 11250,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.465,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 11250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 11500,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.49,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 11500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 11750,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.515,
+            "gateProgress": 0.7,
+            "gateRenderState": "CLOSED",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 11750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 12000,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.54,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0,
+            "mode": "debug",
+            "phaseMs": 0,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 12250,
+            "stage": "transit",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.565,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.125,
+            "mode": "debug",
+            "phaseMs": 250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 12500,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.59,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.25,
+            "mode": "debug",
+            "phaseMs": 500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 12750,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.615,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.375,
+            "mode": "debug",
+            "phaseMs": 750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 13000,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.64,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.5,
+            "mode": "debug",
+            "phaseMs": 1000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 13250,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.665,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.625,
+            "mode": "debug",
+            "phaseMs": 1250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 13500,
+            "stage": "transit",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.69,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.75,
+            "mode": "debug",
+            "phaseMs": 1500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": null,
+            "reachedEAtMs": null,
+            "gateAudit": null
+          },
+          {
+            "timeMs": 13600,
+            "stage": "approach",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.7,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.8,
+            "mode": "debug",
+            "phaseMs": 1600,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 13750,
+            "stage": "approach",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.715,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPENING",
+            "openRatio": 0.875,
+            "mode": "debug",
+            "phaseMs": 1750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 14000,
+            "stage": "approach",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.74,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 14250,
+            "stage": "approach",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.765,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 14500,
+            "stage": "approach",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.79,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 14750,
+            "stage": "approach",
+            "result": null,
+            "glass": "OPAQUE",
+            "travelProgress": 0.815,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 2750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 15000,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.84,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 15250,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.865,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 15500,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.89,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 15750,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.915,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 3750,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 16000,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.94,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4000,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 16250,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.965,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4250,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 16500,
+            "stage": "approach",
+            "result": null,
+            "glass": "TRANSPARENT",
+            "travelProgress": 0.99,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4500,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": null,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          },
+          {
+            "timeMs": 16600,
+            "stage": "terminal",
+            "result": "SUCCESS",
+            "glass": "TRANSPARENT",
+            "travelProgress": 1,
+            "gateProgress": 0.7,
+            "gateRenderState": "OPEN",
+            "openRatio": 1,
+            "mode": "debug",
+            "phaseMs": 4600,
+            "arriveDAtMs": 13600,
+            "arriveEAtMs": 16600,
+            "reachedDAtMs": 13600,
+            "reachedEAtMs": 16600,
+            "gateAudit": {
+              "timeMs": 13600,
+              "openRatio": 0.8,
+              "passed": true
+            }
+          }
+        ],
+        "timeMs": 16600,
+        "departedAtMs": 6600,
+        "result": "SUCCESS"
+      }
+    }
+  }
+}

@@ -1,5 +1,8 @@
 # Out of View · 三维任务图集
 
+[打开单机位全景审阅 Gallery](gallery-panorama-review.html) · [逐关目标可见性](panorama-review/VISIBILITY.md) · [批注与复查](panorama-review/README.md)
+
+
 [打开新版同步双视角 Gallery](gallery.html) · [具身版审计、20 页图版与录像](embodied-v2/README.md)
 
 ## 原始版本 v1

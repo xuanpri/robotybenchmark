@@ -1,0 +1,571 @@
+{
+  "pair": {
+    "version": 1,
+    "proposal": 6,
+    "seed": 417201,
+    "streams": {
+      "dynamics": 1262384682,
+      "layout": 2957023414,
+      "assets": 679939809,
+      "sensor": 1709473183
+    },
+    "group": "gate-world-c-7500",
+    "split": "dev",
+    "context": {
+      "template": "gate",
+      "preset": "world-c",
+      "travel": [
+        7500,
+        11000
+      ],
+      "cutoff": 5000,
+      "stride": 250,
+      "deadline": 22000,
+      "phaseStep": 1000,
+      "holds": [
+        1000,
+        1500,
+        2000
+      ],
+      "condition": "unknown"
+    },
+    "latents": [
+      {
+        "phase": 4000,
+        "hold": 1500
+      },
+      {
+        "phase": 0,
+        "hold": 1000
+      }
+    ],
+    "pairId": "pair-f271e417cdc7468aaf38faa666b971dd2d7ba3ca24b1e0e6b338d490afe71ccc",
+    "worldIds": [
+      "w-7310a7d95c77a703f98f102c1e62c9bd6dadab4637d4f0608736d71536266c2d",
+      "w-5fd49614f320b44ae3d8f6b2a4c2b50e81236ff041e27a2405c36d8c57595925"
+    ],
+    "semanticId": "f271e417cdc7468aaf38faa666b971dd2d7ba3ca24b1e0e6b338d490afe71ccc"
+  },
+  "recipe": {
+    "schema_version": 1,
+    "track": "timed_action",
+    "id": "pair-f271e417cdc7468aaf38faa666b971dd2d7ba3ca24b1e0e6b338d490afe71ccc",
+    "backend": {
+      "type": "controlled_gate@1",
+      "parameters": {}
+    },
+    "clock": {
+      "tick_us": 1000,
+      "deadline_tick": 22000
+    },
+    "sampling": {
+      "rng": "domain_seeded@1",
+      "master_seed": 417201,
+      "split": "dev",
+      "group": "gate-world-c-7500",
+      "max_proposals": 1
+    },
+    "dynamics": [
+      {
+        "type": "native_gate@1",
+        "parameters": {
+          "hold": 1500
+        },
+        "target": "gate"
+      }
+    ],
+    "initial_state": {
+      "agent": {
+        "anchor": "native_spawn"
+      },
+      "entities": {
+        "gate": {
+          "anchor": "native_origin",
+          "phase": 4000
+        }
+      }
+    },
+    "scene": {
+      "type": "native_gate_scene@1",
+      "parameters": {
+        "template": "gate",
+        "preset": "world-c",
+        "travel": [
+          7500,
+          11000
+        ],
+        "cutoff": 5000,
+        "stride": 250,
+        "deadline": 22000,
+        "phaseStep": 1000,
+        "holds": [
+          1000,
+          1500,
+          2000
+        ],
+        "condition": "unknown"
+      }
+    },
+    "observation": {
+      "duration_ticks": 5000,
+      "sample_every_ticks": 250,
+      "setup_policy": {
+        "type": "fixed_setup@1",
+        "parameters": {
+          "actions": [
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            },
+            {
+              "id": "wait"
+            }
+          ]
+        }
+      },
+      "public_channel": {
+        "type": "boundary_only@1",
+        "parameters": {}
+      },
+      "partial_sensor": {
+        "type": "registered_partial@1",
+        "parameters": {}
+      },
+      "full_sensor": {
+        "type": "registered_full@1",
+        "parameters": {}
+      }
+    },
+    "occlusion": {
+      "kind": "geometry",
+      "targets": [
+        "gate"
+      ],
+      "required_hidden": [
+        5000,
+        22000
+      ],
+      "visibility_test": {
+        "type": "complete_boundary_coverage@1",
+        "parameters": {}
+      }
+    },
+    "task": {
+      "type": "one_commitment_gate@1",
+      "parameters": {}
+    },
+    "actions": [
+      {
+        "id": "wait",
+        "executor": "native_wait@1",
+        "duration_ticks": 250,
+        "parameters": {}
+      },
+      {
+        "id": "depart",
+        "executor": "native_commit@1",
+        "duration_ticks": 11000,
+        "parameters": {}
+      }
+    ],
+    "timing": {
+      "decision_stride_ticks": 250,
+      "window_rules": [
+        {
+          "type": "native_gate_window@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "outcome": {
+      "success_all": [
+        {
+          "type": "native_exit@1",
+          "parameters": {}
+        }
+      ],
+      "failure_any": [
+        {
+          "type": "native_fatal_or_deadline@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "pairing": {
+      "kind": "history_contrast",
+      "vary": [
+        "/initial_state/entities/gate/phase",
+        "/dynamics/0/parameters/hold"
+      ],
+      "members": [
+        {
+          "id": "a",
+          "replace": {
+            "/initial_state/entities/gate/phase": 4000,
+            "/dynamics/0/parameters/hold": 1500
+          }
+        },
+        {
+          "id": "b",
+          "replace": {
+            "/initial_state/entities/gate/phase": 0,
+            "/dynamics/0/parameters/hold": 1000
+          }
+        }
+      ],
+      "match_projection": {
+        "type": "latest_public_plus_live@1",
+        "parameters": {}
+      }
+    }
+  },
+  "validation": {
+    "status": "HEADLESS_VALIDATED",
+    "reasons": [],
+    "certificate": {
+      "coverage": "all registered start ticks replayed in the runner; one nonterminal WAIT edge and one irreversible commitment",
+      "cutoff": 5000,
+      "deadline": 22000,
+      "decisionStride": 250,
+      "feasible": [
+        [
+          10250,
+          10500,
+          10750,
+          11000
+        ],
+        [
+          5000
+        ]
+      ],
+      "windows": [
+        [
+          {
+            "first": 10250,
+            "endExclusive": 11250,
+            "stride": 250
+          }
+        ],
+        [
+          {
+            "first": 5000,
+            "endExclusive": 5250,
+            "stride": 250
+          }
+        ]
+      ],
+      "outcomes": [
+        {
+          "5000": "collision",
+          "5250": "collision",
+          "5500": "collision",
+          "5750": "collision",
+          "6000": "collision",
+          "6250": "collision",
+          "6500": "collision",
+          "6750": "collision",
+          "7000": "collision",
+          "7250": "collision",
+          "7500": "collision",
+          "7750": "collision",
+          "8000": "collision",
+          "8250": "collision",
+          "8500": "collision",
+          "8750": "collision",
+          "9000": "collision",
+          "9250": "collision",
+          "9500": "collision",
+          "9750": "collision",
+          "10000": "collision",
+          "10250": "success",
+          "10500": "success",
+          "10750": "success",
+          "11000": "success",
+          "11250": "timeout",
+          "11500": "timeout",
+          "11750": "timeout",
+          "12000": "timeout",
+          "12250": "collision",
+          "12500": "collision",
+          "12750": "collision",
+          "13000": "collision",
+          "13250": "collision",
+          "13500": "collision",
+          "13750": "collision",
+          "14000": "collision",
+          "14250": "collision",
+          "14500": "timeout",
+          "14750": "timeout",
+          "15000": "timeout",
+          "15250": "timeout",
+          "15500": "timeout",
+          "15750": "timeout",
+          "16000": "timeout",
+          "16250": "timeout",
+          "16500": "timeout",
+          "16750": "timeout",
+          "17000": "timeout",
+          "17250": "timeout",
+          "17500": "timeout",
+          "17750": "timeout",
+          "18000": "timeout",
+          "18250": "timeout",
+          "18500": "timeout",
+          "18750": "timeout",
+          "19000": "timeout",
+          "19250": "timeout",
+          "19500": "timeout",
+          "19750": "timeout",
+          "20000": "timeout",
+          "20250": "timeout",
+          "20500": "timeout",
+          "20750": "timeout",
+          "21000": "timeout",
+          "21250": "timeout",
+          "21500": "timeout",
+          "21750": "timeout"
+        },
+        {
+          "5000": "success",
+          "5250": "collision",
+          "5500": "collision",
+          "5750": "collision",
+          "6000": "collision",
+          "6250": "collision",
+          "6500": "collision",
+          "6750": "collision",
+          "7000": "collision",
+          "7250": "collision",
+          "7500": "collision",
+          "7750": "collision",
+          "8000": "collision",
+          "8250": "collision",
+          "8500": "collision",
+          "8750": "collision",
+          "9000": "collision",
+          "9250": "collision",
+          "9500": "collision",
+          "9750": "collision",
+          "10000": "collision",
+          "10250": "collision",
+          "10500": "collision",
+          "10750": "collision",
+          "11000": "collision",
+          "11250": "collision",
+          "11500": "collision",
+          "11750": "collision",
+          "12000": "collision",
+          "12250": "collision",
+          "12500": "collision",
+          "12750": "collision",
+          "13000": "collision",
+          "13250": "timeout",
+          "13500": "timeout",
+          "13750": "timeout",
+          "14000": "timeout",
+          "14250": "timeout",
+          "14500": "timeout",
+          "14750": "timeout",
+          "15000": "timeout",
+          "15250": "timeout",
+          "15500": "timeout",
+          "15750": "timeout",
+          "16000": "timeout",
+          "16250": "timeout",
+          "16500": "timeout",
+          "16750": "timeout",
+          "17000": "timeout",
+          "17250": "timeout",
+          "17500": "timeout",
+          "17750": "timeout",
+          "18000": "timeout",
+          "18250": "timeout",
+          "18500": "timeout",
+          "18750": "timeout",
+          "19000": "timeout",
+          "19250": "timeout",
+          "19500": "timeout",
+          "19750": "timeout",
+          "20000": "timeout",
+          "20250": "timeout",
+          "20500": "timeout",
+          "20750": "timeout",
+          "21000": "timeout",
+          "21250": "timeout",
+          "21500": "timeout",
+          "21750": "timeout"
+        }
+      ],
+      "checkedStarts": 68,
+      "hiddenAfterCutoffThrough": 22000,
+      "sharedStartCount": 0,
+      "partial": {
+        "firstDifferent": null,
+        "sharedStart": null,
+        "canWinBoth": false
+      },
+      "full": {
+        "firstDifferent": 6000,
+        "sharedStart": null,
+        "canWinBoth": false
+      },
+      "latestJointSuccessUpperBound": 0.5,
+      "witnesses": [
+        {
+          "start": 10250,
+          "matchedHypotheses": 1
+        },
+        {
+          "start": 5000,
+          "matchedHypotheses": 1
+        }
+      ],
+      "historyDigests": [
+        "597d4724f2508ac757a345e23bad4c0728bee600c58af3bdd3fb98285cf1bf10",
+        "55b698a25bc14a743110f949ffa36fcb25fcdfff024f127188b4bd4e6507e1a6"
+      ],
+      "reducedDigests": [
+        "168aec3a1c8d4e2108aa2782bb19ccdc32d31f4286573c5695942ce26aff3d75",
+        "168aec3a1c8d4e2108aa2782bb19ccdc32d31f4286573c5695942ce26aff3d75"
+      ],
+      "replayDigests": [
+        {
+          "oracle": "d523334b33c0a896d89a5553842e5209870ed91f37730aa6f665ba4d2c607cc5",
+          "witness": "d523334b33c0a896d89a5553842e5209870ed91f37730aa6f665ba4d2c607cc5"
+        },
+        {
+          "oracle": "0fc41000d29cffce77df80ff1999c46fc4dcd08a7b6e0cbedb2c9161050b2737",
+          "witness": "0fc41000d29cffce77df80ff1999c46fc4dcd08a7b6e0cbedb2c9161050b2737"
+        }
+      ]
+    }
+  },
+  "replayFile": "replays/pair-f271e417cdc7468aaf38faa666b971dd2d7ba3ca24b1e0e6b338d490afe71ccc.json.gz",
+  "replayContentDigest": "ac9345a5e8603ef227986281271491e081d4bd0bff839c53934d87b77dc3ce06",
+  "members": [
+    {
+      "worldId": "w-7310a7d95c77a703f98f102c1e62c9bd6dadab4637d4f0608736d71536266c2d",
+      "latent": {
+        "phase": 4000,
+        "hold": 1500
+      },
+      "feasibleStarts": [
+        10250,
+        10500,
+        10750,
+        11000
+      ],
+      "oracle": "success",
+      "witness": "success",
+      "baselines": {
+        "latest": {
+          "outcome": "collision",
+          "start": 5000,
+          "end": 12500
+        },
+        "fixed": {
+          "outcome": "collision",
+          "start": 5000,
+          "end": 12500
+        },
+        "immediate": {
+          "outcome": "collision",
+          "start": 5000,
+          "end": 12500
+        },
+        "reobserve": {
+          "outcome": "timeout",
+          "start": null,
+          "end": 22000
+        }
+      }
+    },
+    {
+      "worldId": "w-5fd49614f320b44ae3d8f6b2a4c2b50e81236ff041e27a2405c36d8c57595925",
+      "latent": {
+        "phase": 0,
+        "hold": 1000
+      },
+      "feasibleStarts": [
+        5000
+      ],
+      "oracle": "success",
+      "witness": "success",
+      "baselines": {
+        "latest": {
+          "outcome": "success",
+          "start": 5000,
+          "end": 16000
+        },
+        "fixed": {
+          "outcome": "success",
+          "start": 5000,
+          "end": 16000
+        },
+        "immediate": {
+          "outcome": "success",
+          "start": 5000,
+          "end": 16000
+        },
+        "reobserve": {
+          "outcome": "timeout",
+          "start": null,
+          "end": 22000
+        }
+      }
+    }
+  ]
+}

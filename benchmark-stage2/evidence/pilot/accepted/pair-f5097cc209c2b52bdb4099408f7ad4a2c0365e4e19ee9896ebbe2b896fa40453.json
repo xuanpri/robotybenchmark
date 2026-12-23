@@ -1,0 +1,481 @@
+{
+  "pair": {
+    "version": 1,
+    "proposal": 70,
+    "seed": 417201,
+    "streams": {
+      "dynamics": 7699151,
+      "layout": 2663190724,
+      "assets": 3878921433,
+      "sensor": 2115313299
+    },
+    "group": "patrol-0-2",
+    "split": "frozen",
+    "context": {
+      "template": "patrol",
+      "stagingCell": 3,
+      "visibleWaits": 1,
+      "layout": "eastbound",
+      "peek": false
+    },
+    "latents": [
+      {
+        "phase": 0
+      },
+      {
+        "phase": 2
+      }
+    ],
+    "pairId": "pair-f5097cc209c2b52bdb4099408f7ad4a2c0365e4e19ee9896ebbe2b896fa40453",
+    "worldIds": [
+      "w-fec1106defad568324a829e9fb69ed05c06b367ac57d5358f0d7161963fe990f",
+      "w-98418197ba2ea3684e32e18f50a98eea3098ad2dcf15f9acf8444ead92118d1b"
+    ],
+    "semanticId": "f5097cc209c2b52bdb4099408f7ad4a2c0365e4e19ee9896ebbe2b896fa40453"
+  },
+  "recipe": {
+    "schema_version": 1,
+    "track": "timed_action",
+    "id": "pair-f5097cc209c2b52bdb4099408f7ad4a2c0365e4e19ee9896ebbe2b896fa40453",
+    "backend": {
+      "type": "controlled_patrol@1",
+      "parameters": {}
+    },
+    "clock": {
+      "tick_us": 100000,
+      "deadline_tick": 30
+    },
+    "sampling": {
+      "rng": "domain_seeded@1",
+      "master_seed": 417201,
+      "split": "frozen",
+      "group": "patrol-0-2",
+      "max_proposals": 1
+    },
+    "dynamics": [
+      {
+        "type": "native_patrol@1",
+        "parameters": {},
+        "target": "robot"
+      }
+    ],
+    "initial_state": {
+      "agent": {
+        "anchor": "native_spawn"
+      },
+      "entities": {
+        "robot": {
+          "anchor": "native_origin",
+          "phase": 0
+        }
+      }
+    },
+    "scene": {
+      "type": "native_patrol_scene@1",
+      "parameters": {
+        "template": "patrol",
+        "stagingCell": 3,
+        "visibleWaits": 1,
+        "layout": "eastbound",
+        "peek": false
+      }
+    },
+    "observation": {
+      "duration_ticks": 3,
+      "sample_every_ticks": 1,
+      "setup_policy": {
+        "type": "fixed_setup@1",
+        "parameters": {
+          "actions": [
+            {
+              "id": "wait"
+            },
+            {
+              "id": "stage"
+            },
+            {
+              "id": "stage"
+            }
+          ]
+        }
+      },
+      "public_channel": {
+        "type": "boundary_only@1",
+        "parameters": {}
+      },
+      "partial_sensor": {
+        "type": "registered_partial@1",
+        "parameters": {}
+      },
+      "full_sensor": {
+        "type": "registered_full@1",
+        "parameters": {}
+      }
+    },
+    "occlusion": {
+      "kind": "sensor_crop",
+      "targets": [
+        "robot"
+      ],
+      "required_hidden": [
+        3,
+        30
+      ],
+      "visibility_test": {
+        "type": "complete_boundary_coverage@1",
+        "parameters": {}
+      }
+    },
+    "task": {
+      "type": "one_commitment_patrol@1",
+      "parameters": {}
+    },
+    "actions": [
+      {
+        "id": "wait",
+        "executor": "native_wait@1",
+        "duration_ticks": 1,
+        "parameters": {}
+      },
+      {
+        "id": "cross",
+        "executor": "native_commit@1",
+        "duration_ticks": 5,
+        "parameters": {}
+      }
+    ],
+    "timing": {
+      "decision_stride_ticks": 1,
+      "window_rules": [
+        {
+          "type": "native_patrol_window@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "outcome": {
+      "success_all": [
+        {
+          "type": "native_exit@1",
+          "parameters": {}
+        }
+      ],
+      "failure_any": [
+        {
+          "type": "native_fatal_or_deadline@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "pairing": {
+      "kind": "history_contrast",
+      "vary": [
+        "/initial_state/entities/robot/phase"
+      ],
+      "members": [
+        {
+          "id": "a",
+          "replace": {
+            "/initial_state/entities/robot/phase": 0
+          }
+        },
+        {
+          "id": "b",
+          "replace": {
+            "/initial_state/entities/robot/phase": 2
+          }
+        }
+      ],
+      "match_projection": {
+        "type": "latest_public_plus_live@1",
+        "parameters": {}
+      }
+    }
+  },
+  "validation": {
+    "status": "HEADLESS_VALIDATED",
+    "reasons": [],
+    "certificate": {
+      "coverage": "all registered start ticks replayed in the runner; one nonterminal WAIT edge and one irreversible commitment",
+      "cutoff": 3,
+      "deadline": 30,
+      "decisionStride": 1,
+      "feasible": [
+        [
+          4,
+          5,
+          9,
+          12,
+          13,
+          17,
+          20,
+          21,
+          25
+        ],
+        [
+          3,
+          7,
+          10,
+          11,
+          15,
+          18,
+          19,
+          23
+        ]
+      ],
+      "windows": [
+        [
+          {
+            "first": 4,
+            "endExclusive": 6,
+            "stride": 1
+          },
+          {
+            "first": 9,
+            "endExclusive": 10,
+            "stride": 1
+          },
+          {
+            "first": 12,
+            "endExclusive": 14,
+            "stride": 1
+          },
+          {
+            "first": 17,
+            "endExclusive": 18,
+            "stride": 1
+          },
+          {
+            "first": 20,
+            "endExclusive": 22,
+            "stride": 1
+          },
+          {
+            "first": 25,
+            "endExclusive": 26,
+            "stride": 1
+          }
+        ],
+        [
+          {
+            "first": 3,
+            "endExclusive": 4,
+            "stride": 1
+          },
+          {
+            "first": 7,
+            "endExclusive": 8,
+            "stride": 1
+          },
+          {
+            "first": 10,
+            "endExclusive": 12,
+            "stride": 1
+          },
+          {
+            "first": 15,
+            "endExclusive": 16,
+            "stride": 1
+          },
+          {
+            "first": 18,
+            "endExclusive": 20,
+            "stride": 1
+          },
+          {
+            "first": 23,
+            "endExclusive": 24,
+            "stride": 1
+          }
+        ]
+      ],
+      "outcomes": [
+        {
+          "3": "collision",
+          "4": "success",
+          "5": "success",
+          "6": "vision",
+          "7": "vision",
+          "8": "collision",
+          "9": "success",
+          "10": "vision",
+          "11": "collision",
+          "12": "success",
+          "13": "success",
+          "14": "vision",
+          "15": "vision",
+          "16": "collision",
+          "17": "success",
+          "18": "vision",
+          "19": "collision",
+          "20": "success",
+          "21": "success",
+          "22": "vision",
+          "23": "vision",
+          "24": "collision",
+          "25": "success",
+          "26": "vision",
+          "27": "collision",
+          "28": "timeout",
+          "29": "timeout"
+        },
+        {
+          "3": "success",
+          "4": "vision",
+          "5": "vision",
+          "6": "collision",
+          "7": "success",
+          "8": "vision",
+          "9": "collision",
+          "10": "success",
+          "11": "success",
+          "12": "vision",
+          "13": "vision",
+          "14": "collision",
+          "15": "success",
+          "16": "vision",
+          "17": "collision",
+          "18": "success",
+          "19": "success",
+          "20": "vision",
+          "21": "vision",
+          "22": "collision",
+          "23": "success",
+          "24": "vision",
+          "25": "collision",
+          "26": "timeout",
+          "27": "timeout",
+          "28": "vision",
+          "29": "timeout"
+        }
+      ],
+      "checkedStarts": 27,
+      "hiddenAfterCutoffThrough": 30,
+      "sharedStartCount": 0,
+      "partial": {
+        "firstDifferent": null,
+        "sharedStart": null,
+        "canWinBoth": false
+      },
+      "full": {
+        "firstDifferent": 3,
+        "sharedStart": null,
+        "canWinBoth": true
+      },
+      "latestJointSuccessUpperBound": 0.5,
+      "witnesses": [
+        {
+          "start": 4,
+          "matchedHypotheses": 1
+        },
+        {
+          "start": 3,
+          "matchedHypotheses": 1
+        }
+      ],
+      "historyDigests": [
+        "e29dfd18532911892b9ff5dba2c082c554202cb7f6e8bbc9f7123353104a78fe",
+        "ee8e883feebc8763f78ad9dba6284f9c0d2e44ce12b406cda4400fe7f1f51f0c"
+      ],
+      "reducedDigests": [
+        "54435cd547172aba374c0738815871d11b67874ff6ef76609d2af76599f3b68f",
+        "54435cd547172aba374c0738815871d11b67874ff6ef76609d2af76599f3b68f"
+      ],
+      "replayDigests": [
+        {
+          "oracle": "dc59080c5529a7263a36e201cb0c87fe69cec821cd8f231a6966c397e1990db9",
+          "witness": "dc59080c5529a7263a36e201cb0c87fe69cec821cd8f231a6966c397e1990db9"
+        },
+        {
+          "oracle": "4da7ced15e09dc09acd4dbada1ee78377b3bf06c6998d2315993a399ffa26a42",
+          "witness": "4da7ced15e09dc09acd4dbada1ee78377b3bf06c6998d2315993a399ffa26a42"
+        }
+      ]
+    }
+  },
+  "replayFile": "replays/pair-f5097cc209c2b52bdb4099408f7ad4a2c0365e4e19ee9896ebbe2b896fa40453.json.gz",
+  "replayContentDigest": "f262d2747429d33b6ca71c563a902ac4804be90fcfd53f6a142760f3841c131e",
+  "members": [
+    {
+      "worldId": "w-fec1106defad568324a829e9fb69ed05c06b367ac57d5358f0d7161963fe990f",
+      "latent": {
+        "phase": 0
+      },
+      "feasibleStarts": [
+        4,
+        5,
+        9,
+        12,
+        13,
+        17,
+        20,
+        21,
+        25
+      ],
+      "oracle": "success",
+      "witness": "success",
+      "baselines": {
+        "latest": {
+          "outcome": "collision",
+          "start": 3,
+          "end": 5
+        },
+        "fixed": {
+          "outcome": "collision",
+          "start": 3,
+          "end": 5
+        },
+        "immediate": {
+          "outcome": "collision",
+          "start": 3,
+          "end": 5
+        },
+        "reobserve": {
+          "outcome": "timeout",
+          "start": null,
+          "end": 30
+        }
+      }
+    },
+    {
+      "worldId": "w-98418197ba2ea3684e32e18f50a98eea3098ad2dcf15f9acf8444ead92118d1b",
+      "latent": {
+        "phase": 2
+      },
+      "feasibleStarts": [
+        3,
+        7,
+        10,
+        11,
+        15,
+        18,
+        19,
+        23
+      ],
+      "oracle": "success",
+      "witness": "success",
+      "baselines": {
+        "latest": {
+          "outcome": "success",
+          "start": 3,
+          "end": 8
+        },
+        "fixed": {
+          "outcome": "success",
+          "start": 3,
+          "end": 8
+        },
+        "immediate": {
+          "outcome": "success",
+          "start": 3,
+          "end": 8
+        },
+        "reobserve": {
+          "outcome": "timeout",
+          "start": null,
+          "end": 30
+        }
+      }
+    }
+  ]
+}

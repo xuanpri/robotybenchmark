@@ -1,0 +1,158 @@
+{
+  "recipe": {
+    "schema_version": 1,
+    "track": "timed_action",
+    "compatibility": "legacy_replay",
+    "backend": {
+      "type": "legacy_patrol@1",
+      "parameters": {}
+    },
+    "clock": {
+      "tick_us": 100000,
+      "deadline_tick": 30
+    },
+    "dynamics": [
+      {
+        "type": "legacy_discrete_patrol@1",
+        "parameters": {
+          "variant": "blind",
+          "phase": 0,
+          "peek": false
+        },
+        "target": "robot"
+      }
+    ],
+    "initial_state": {
+      "agent": {
+        "anchor": "legacy_spawn"
+      },
+      "entities": {
+        "robot": {
+          "anchor": "legacy_origin"
+        }
+      }
+    },
+    "scene": {
+      "type": "legacy_airlock_grid@1",
+      "parameters": {}
+    },
+    "observation": {
+      "duration_ticks": 0,
+      "sample_every_ticks": 1,
+      "setup_policy": {
+        "type": "legacy_reset@1",
+        "parameters": {}
+      },
+      "public_channel": {
+        "type": "legacy_observation@1",
+        "parameters": {
+          "condition": "passive"
+        }
+      },
+      "partial_sensor": {
+        "type": "legacy_partial@1",
+        "parameters": {}
+      },
+      "full_sensor": {
+        "type": "legacy_full@1",
+        "parameters": {}
+      }
+    },
+    "occlusion": {
+      "kind": "mixed",
+      "targets": [
+        "robot"
+      ],
+      "visibility_test": {
+        "type": "legacy_visibility_probe@1",
+        "parameters": {}
+      }
+    },
+    "task": {
+      "type": "legacy_patrol_crossing@1",
+      "parameters": {}
+    },
+    "actions": [
+      {
+        "id": "wait",
+        "executor": "legacy_patrol_wait@1",
+        "duration_ticks": 1,
+        "parameters": {}
+      },
+      {
+        "id": "right",
+        "executor": "legacy_patrol_right@1",
+        "duration_ticks": 1,
+        "parameters": {}
+      },
+      {
+        "id": "up",
+        "executor": "legacy_patrol_up@1",
+        "duration_ticks": 1,
+        "parameters": {}
+      },
+      {
+        "id": "down",
+        "executor": "legacy_patrol_down@1",
+        "duration_ticks": 1,
+        "parameters": {}
+      },
+      {
+        "id": "left",
+        "executor": "legacy_patrol_left@1",
+        "duration_ticks": 1,
+        "parameters": {}
+      }
+    ],
+    "timing": {
+      "decision_stride_ticks": 1,
+      "window_rules": [
+        {
+          "type": "legacy_patrol_transition@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "outcome": {
+      "success_all": [
+        {
+          "type": "legacy_exit@1",
+          "parameters": {}
+        }
+      ],
+      "failure_any": [
+        {
+          "type": "legacy_physical_failure@1",
+          "parameters": {}
+        },
+        {
+          "type": "legacy_deadline@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "id": "patrol-blind-vision",
+    "sampling": {
+      "rng": "explicit_legacy_state@1",
+      "master_seed": 0,
+      "split": "dev",
+      "group": "patrol-blind-vision",
+      "max_proposals": 1
+    }
+  },
+  "sensor": "partial",
+  "actions": [
+    {
+      "id": "right"
+    },
+    {
+      "id": "right"
+    },
+    {
+      "id": "right"
+    },
+    {
+      "id": "right"
+    }
+  ]
+}

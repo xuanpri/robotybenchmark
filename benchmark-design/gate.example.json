@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "gate-phase-example",
+  "track": "timed_action",
+  "backend": {"type": "analytic_webgl@1", "parameters": {}},
+  "clock": {"tick_us": 100000, "deadline_tick": 182},
+  "sampling": {"rng": "domain_seeded@1", "master_seed": 23984, "split": "dev", "group": "gate-example", "max_proposals": 1},
+  "dynamics": [{
+    "type": "cycle_gate@1", "target": "gate",
+    "parameters": {"opening_ticks": 5, "open_ticks": 10, "closing_ticks": 5, "closed_ticks": 60, "phase_ticks": 0}
+  }],
+  "initial_state": {"agent": {"anchor": "lookout"}, "entities": {"gate": {"anchor": "throat"}}},
+  "scene": {"type": "covered_gate_corridor@1", "parameters": {"layout": "one_throat", "opaque_baffle": true}},
+  "observation": {
+    "duration_ticks": 120, "sample_every_ticks": 1,
+    "setup_policy": {"type": "lookout_then_stage@1", "parameters": {"stage_tick": 120}},
+    "public_channel": {"type": "rgb_clock_actions@1", "parameters": {"width": 640, "height": 480}},
+    "partial_sensor": {"type": "fixed_camera_path@1", "parameters": {"path": "lookout_to_stage"}},
+    "full_sensor": {"type": "overhead_rgb@1", "parameters": {"include_targets": ["gate"]}}
+  },
+  "occlusion": {
+    "kind": "geometry", "targets": ["gate"], "required_hidden": [120, 182],
+    "visibility_test": {"type": "pixel_and_depth@1", "parameters": {"min_baseline_pixels": 32, "max_visible_pixels": 0}}
+  },
+  "task": {"type": "timed_crossing@1", "parameters": {"route": "stage_to_exit"}},
+  "actions": [
+    {"id": "wait", "executor": "hold_pose@1", "duration_ticks": 1, "parameters": {}},
+    {"id": "cross", "executor": "follow_route@1", "duration_ticks": 8, "parameters": {"route": "stage_to_exit"}}
+  ],
+  "timing": {
+    "decision_stride_ticks": 1,
+    "window_rules": [{
+      "type": "clearance_throughout@1",
+      "parameters": {"action": "cross", "target": "gate", "offset_ticks": [2, 6], "minimum_open_ratio": 0.8}
+    }]
+  },
+  "outcome": {
+    "success_all": [{"type": "arrive_safely@1", "parameters": {"anchor": "exit"}}],
+    "failure_any": [
+      {"type": "failed_window@1", "parameters": {}},
+      {"type": "deadline@1", "parameters": {}}
+    ]
+  },
+  "pairing": {
+    "kind": "history_contrast",
+    "vary": ["/dynamics/0/parameters/phase_ticks"],
+    "members": [
+      {"id": "a", "replace": {"/dynamics/0/parameters/phase_ticks": 0}},
+      {"id": "b", "replace": {"/dynamics/0/parameters/phase_ticks": 37}}
+    ],
+    "match_projection": {"type": "latest_public_plus_live@1", "parameters": {"through": "irreversible_commitment"}}
+  }
+}

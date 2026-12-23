@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有限视角 · P0 回放</title>
+<style>
+body{background:#101920;color:#ecf1ec;font:16px/1.6 system-ui;margin:5vh auto;padding:0 18px;max-width:780px}
+button,select{background:#253846;color:inherit;border:1px solid #405762;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button:hover,button:focus{border-color:#77e3bd}h1{font-size:27px}small,output{color:#83e1bf;letter-spacing:2px}
+section{background:#17252e;border-radius:16px;padding:22px;margin:18px 0}#map{width:min(360px,100%);margin:auto;position:relative}
+img{width:100%;display:block;image-rendering:pixelated}
+#map.full{width:min(480px,100%)}#map.wide{width:100%}
+#box{position:absolute;box-shadow:inset 0 0 0 2px #7fffe0,0 0 0 1px #102b29;pointer-events:none}
+#views{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+[aria-pressed=true]{background:#83e1bf;color:#101920}
+#legend{text-align:center;font-size:14px;color:#83e1bf}
+input{width:100%;accent-color:#83e1bf}p{color:#bfd0d6}#result{color:#83e1bf}output{float:right}
+</style>
+<small>OUT OF VIEW　 /　 P0</small><h1>目标离开视野后，发生了什么？</h1>
+<select id="scene"></select> <button id="variant">切换样例</button>
+<p id="hint"></p><section><div id="views" role="group" aria-label="回放视角">
+<button id="local" aria-pressed="true">有限视角</button><button id="global" aria-pressed="false">全知视角</button></div>
+<div id="map"><img id="frame" alt="场景回放"><div id="box" hidden></div></div>
+<div id="legend" hidden>青框标出玩家当步的有限视野</div><p><output id="step"></output><span id="act"></span></p>
+<input type="range" min="0" id="slider" aria-label="回放进度">
+<button id="play">播放</button> <button id="cut">跳到提问</button> <button id="reset">重看</button>
+<h3 id="question"></h3><button id="yes">是</button> <button id="no">否</button>
+<p id="result" aria-live="polite"></p></section>
+<script>
+const traces=__DATA__;
+const $=id=>document.getElementById(id);
+const names=Object.keys(traces);
+const cases=[
+ [[0,19,20],'锅里的食物已经熟了吗？','3 × 3 局部视野。红色厨师是你，蓝色厨师是队友。放入最后一份食材后去取盘。'],
+ [[1,5,5],'右侧木墙已经被炸毁了吗？','5 × 5 局部视野。火焰沿十字传播，最远到强度减一格。'],
+ [[3,300,301],'种下的作物现在成熟了吗？','原生局部画面。种植后向右走五格并砍树。连续等待部分从第 8 步快进到第 298 步。']
+];
+cases.forEach((c,i)=>$('scene').add(new Option(names[c[0][0]],i)));
+let timer,frames,index,limit,variant=0,globalView=false;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function show(i){
+ index=+i;const f=frames[index];
+ const [x,y,w,h,cols,rows]=f.box;
+ $('map').className=globalView?(cols>rows?'full wide':'full'):'';
+ $('frame').src='data:image/png;base64,'+(globalView?f.full:f.image);
+ $('box').hidden=$('legend').hidden=!globalView;
+ Object.assign($('box').style,{left:x/cols*100+'%',top:y/rows*100+'%',width:w/cols*100+'%',height:h/rows*100+'%'});
+ $('slider').value=index;$('step').textContent='STEP '+f.t;
+ $('act').textContent=f.action+' · '+(globalView?'玩家视野内':'')+'目标'+(f.visible?'可见':'不可见');
+ for(let id of ['yes','no'])$(id).disabled=index!==limit||!!$('result').textContent;
+}
+function setView(full){
+ globalView=full;
+ $('local').setAttribute('aria-pressed',String(!full));
+ $('global').setAttribute('aria-pressed',String(full));
+ show(index)
+}
+$('local').onclick=()=>setView(false);
+$('global').onclick=()=>setView(true);
+function init(){
+ stop();let [[n,a,b],q,h]=cases[+$('scene').value];
+ frames=traces[names[n+(n===1?variant:0)]];
+ limit=frames.findIndex(f=>f.t===(variant?b:a));
+ $('hint').textContent=h+(n===1?' 初始左弹强度为 '+frames[0].strength+'，右弹强度为 2。':'');$('question').textContent='第 '+frames[limit].t+' 步，'+q;
+ $('variant').textContent='样例 '+(variant+1)+' / 2　⇄';$('result').textContent='';$('slider').max=limit;show(0)
+}
+function answer(value){
+ stop();let f=frames[limit];$('result').textContent=(value===f.answer?'判断正确。':'判断有误。')+'提问时的答案为“'+(f.answer?'是':'否')+'”。继续播放可查看返回后的画面。';
+ $('slider').max=frames.length-1;show(limit)
+}
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);
+$('scene').onchange=()=>{variant=0;init()};$('variant').onclick=()=>{variant=1-variant;init()};
+$('reset').onclick=init;$('cut').onclick=()=>{stop();show(limit)};
+$('slider').oninput=e=>{stop();show(e.target.value)};
+$('play').onclick=()=>{if(timer)return stop();if(index===+$('slider').max)show(0);
+ $('play').textContent='暂停';timer=setInterval(()=>{show(index+1);if(index===+$('slider').max)stop()},450)};
+init()
+</script></html>

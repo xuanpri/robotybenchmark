@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>视野之外 · 轨迹预测</title>
+<style>@font-face{font-family:Forecast;src:url(data:font/otf;base64,__FONT__)}
+*{box-sizing:border-box}body{margin:0;background:#10161c;color:#edf3f5;font:15px/1.6 Forecast,system-ui,sans-serif}main{max-width:1470px;padding:3vh 3vw;margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}h1{font-size:24px;margin:0}small,time{font:13px monospace;color:#94ddcb;letter-spacing:1px}button,select{font:inherit;color:inherit;background:#1c2a35;border:1px solid #344654;border-radius:7px;padding:8px 14px;cursor:pointer}button:hover,select:hover{border-color:#8bd9c9}button:disabled{opacity:.45;cursor:default}button.active,#submit{background:#99e4cb;color:#102621}nav{margin:22px 0}section{display:grid;grid-template-columns:2fr minmax(350px,1fr);gap:20px;align-items:start}article,aside{min-width:0}aside{padding:17px;background:#19232e;border:1px solid #2c3b4a;border-radius:13px}#stage{position:relative}canvas{display:block;width:100%;border-radius:10px}#world{aspect-ratio:16/9;touch-action:none}#map{cursor:crosshair;touch-action:none;margin:13px 0;background:#0b131b}#busy{position:absolute;inset:0;display:grid;place-items:center;background:#172330;border-radius:10px}#busy[hidden]{display:none}#times{display:flex;gap:5px}#times button{flex:1;padding:7px 2px;font:14px monospace}input{width:100%;margin:17px 0;accent-color:#99e4cb}p{color:#b6c9d4}#submit{width:100%;font-weight:600}#hint,#report{font-size:14px}#report{color:#ffda90}a{color:#90a9b9}footer{margin-top:16px;font-size:13px;color:#8fa6b6}#score{color:#a0ebd4;font-weight:bold;font-size:21px}#help{margin:5px 0 12px}#title{font-weight:600} @media(max-width:960px){section{grid-template-columns:1fr}aside{max-width:550px;width:100%;margin:auto}button,select{padding:7px 10px;font-size:14px}}
+</style>
+<main><header><h1>视野之外　/　轨迹预测</h1><small>MOTION STUDIES　 ·　 01 — 03</small></header>
+<nav><div id="tabs"><button>东京街区</button> <button>地牢摆锤</button> <button>轨道货站</button></div><select id="variant" aria-label="初始条件"><option>样例 A</option><option>样例 B</option><option>样例 C</option></select></nav>
+<section><article>
+<div id="stage"><canvas id="world"></canvas><div id="busy">载入场景…</div></div>
+<input type=range id="seek" min=0 step=".001" value=0 aria-label="时间轴">
+<div class="row"><div><button id="play">播放观察</button> <button id="reset">重播</button> <button id="view" disabled>全知视角</button></div><time></time></div>
+<p id="desc"></p><p id="hint"></p>
+</article><aside>
+<div class="row"><span id="title"></span><span id="score"></span></div>
+<p id="help">依次选择三个时刻，在图上点出目标中心。可选回任一时刻修改。</p>
+<div id="times"></div>
+<canvas id="map" width="800" height="600" aria-label="二维坐标预测区"></canvas>
+<button id="submit" disabled>提交预测</button><div id="report"></div>
+</aside></section><footer id="credit"></footer></main>

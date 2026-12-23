@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视野之外 · Control Suite</title>
+<style>
+*{box-sizing:border-box}body{background:#0c141d;color:#f1f6fa;margin:0;font:15px/1.55 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:28px 20px}header,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:25px;margin:0}small,time{font:13px monospace;color:#86e6c8;letter-spacing:1px}p{color:#b3c4d2}section{display:grid;grid-template-columns:225px 1fr;gap:24px;margin-top:20px}article{min-width:0}nav{display:flex;flex-direction:column;gap:6px}button{color:inherit;background:#192837;border:1px solid #2a4051;padding:9px 14px;font:inherit;cursor:pointer;border-radius:8px}button:hover{border-color:#86e6c8}button:disabled{opacity:.48;cursor:default}button[aria-pressed=true],#play{color:#0a2421;background:#89e5c8}nav button{display:flex;gap:11px;align-items:center;text-align:left;padding:6px 9px}nav img{width:65px;height:42px;object-fit:cover;object-position:right;border-radius:4px}canvas{width:100%;display:block;border-radius:10px;background:#132333;margin:14px 0}input{width:100%;accent-color:#89e5c8}footer{border-top:1px solid #344856;margin-top:16px;padding-top:15px}#answer{color:#89e5c8}h2{font-size:18px;margin:0}#notes{font-size:13px;color:#94a9ba}a{color:inherit}#transport{margin-top:12px} @media(max-width:850px){section{display:block}nav{flex-direction:row;overflow:auto;margin-bottom:12px}nav button{white-space:nowrap}nav img{display:none}main{padding:15px 10px}button{font-size:13px;padding:8px 11px}}
+</style>
+<main><header><h1>视野之外　·　物理实验室</h1><small>02　/　CONTROL SUITE　 ·　 10 TASKS</small></header>
+<section><nav></nav><article>
+<div class="bar"><small id="name"></small><div id="views"><button>第一人称</button> <button>全知视角</button> <button>同步对照</button></div></div>
+<canvas width="576" height="324"></canvas>
+<input type="range" min="0" max="60" step="1" value="0" aria-label="回放进度" id="seek">
+<div class="bar" id="transport"><div><button id="play">播放</button> <button id="reset">重置</button> <button id="jump">提问时刻</button></div><time></time></div>
+<p id="hint"></p>
+<footer><h2 id="question"></h2><div><button id="yes">是</button> <button id="no">否</button></div></footer>
+<p id="answer" aria-live="polite"></p>
+<p id="notes">按约 5 秒慢放，时间读数为仿真时间。全知视角位于实验区上方。同步对照中左侧为第一人称，右侧为全知视角。</p>
+<small><a href="https://github.com/google-deepmind/dm_control/tree/45eab8c8187dcc87cb460cceb336c6da6a363226/dm_control/suite">DeepMind Control Suite</a>　/　MuJoCo</small>
+</article></section></main>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id),nav=document.querySelector('nav'),cv=document.querySelector('canvas'),ctx=cv.getContext('2d')
+let ep,images,mode=0,index=0,playing=false,last=0,token,answered=false
+const hints=[
+ '以摆杆不动的蓝色转轴为高度基准。','从固定轴沿两根连杆向外数，关注第二根杆的中点。',
+ '球的直径是 5 厘米，注意绳长约束。','滑车沿水平轨道移动，关注长杆的中点。',
+ '两节臂长各 12 厘米，基座指向初始画面纵深的方向为正 Y。','以躯干上段中心为准，初始高度约 135 厘米。',
+ '关注躯干中心，初始高度约 135 厘米。','关注最前方的短头部，初始高度约 94 厘米。',
+ '以头球中心为准，初始高度约 169 厘米。','以鱼初始朝向为正 Y，鱼身中心初始坐标为 0 厘米。']
+function stop(){playing=false;cancelAnimationFrame(token);$('play').textContent='播放'}
+function draw(i){
+ index=i;const frame=images[i]
+ if(frame.naturalWidth){
+  cv.width=mode===2?1152:576
+  ctx.drawImage(frame,mode===1?576:0,0,cv.width,324,0,0,cv.width,324)
+ }
+ $('seek').value=i
+ document.querySelector('time').textContent=ep.frames[i].t.toFixed(3)+' / '+ep.frames[60].t.toFixed(2)+' s'
+ for(const id of ['yes','no'])$(id).disabled=i!==ep.cut||answered
+}
+function reset(){stop();answered=false;$('answer').textContent='';draw(0)}
+function select(n){
+ stop();ep=episodes[n]
+ Array.from(nav.children,(b,k)=>b.setAttribute('aria-pressed',k===n))
+ $('name').textContent=String(n+1).padStart(2,'0')+' / '+ep.id.toUpperCase()
+ $('question').textContent=ep.frames[ep.cut].t.toFixed(3)+' 秒时，'+ep.question
+ $('hint').textContent=ep.style+"　｜　"+hints[n]
+ images=ep.frames.map((_,i)=>{const im=new Image();im.onload=()=>{if(images[i]===im&&i===index)draw(i)};im.src=src(n,i);return im})
+ ctx.clearRect(0,0,cv.width,324);reset()
+}
+episodes.forEach((e,n)=>{const b=document.createElement('button'),img=new Image();img.src=src(n,0);img.alt='';b.append(img,e.title);b.onclick=()=>select(n);nav.append(b)})
+function view(n){mode=n;Array.from($('views').children,(b,k)=>b.setAttribute('aria-pressed',k===n));draw(index)}
+Array.from($('views').children,(b,n)=>b.onclick=()=>view(n))
+function tick(now){
+ if(now-last>=1000/12&&images[index+1]?.naturalWidth){
+  last=now;draw(index+1)
+  if(index===60||index===ep.cut&&!answered)return stop()
+ }
+ token=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{if(playing)return stop();if(index===60)reset();playing=true;$('play').textContent='暂停';last=performance.now();token=requestAnimationFrame(tick)}
+$('reset').onclick=reset;$('jump').onclick=()=>{stop();draw(ep.cut)}
+$('seek').oninput=e=>{stop();draw(+e.target.value)}
+function judge(v){answered=true;stop();draw(index);$('answer').textContent=(ep.answer===v?'正确。':'判断有误。')+'答案为“'+(ep.answer?'是':'否')+'”。目标'+(ep.axis===2?'高度':'Y 坐标')+'为 '+ep.value+' 厘米。继续播放查看后续。'}
+$('yes').onclick=()=>judge(true);$('no').onclick=()=>judge(false)
+function src(n,i){return 'media/'+episodes[n].id+'/'+i+'.webp'}
+select(0);view(0)
+</script></html>

@@ -1,0 +1,149 @@
+{
+  "recipe": {
+    "schema_version": 1,
+    "track": "timed_action",
+    "compatibility": "legacy_replay",
+    "backend": {
+      "type": "legacy_gate@1",
+      "parameters": {}
+    },
+    "clock": {
+      "tick_us": 1000,
+      "deadline_tick": 45000
+    },
+    "dynamics": [
+      {
+        "type": "legacy_gate_cycle@1",
+        "parameters": {
+          "preset": "world-a",
+          "condition": "unknown",
+          "deadlineMs": 45000,
+          "phaseMs": 0
+        },
+        "target": "gate"
+      }
+    ],
+    "initial_state": {
+      "agent": {
+        "anchor": "legacy_spawn"
+      },
+      "entities": {
+        "gate": {
+          "anchor": "legacy_origin"
+        }
+      }
+    },
+    "scene": {
+      "type": "legacy_single_gate_facility@1",
+      "parameters": {}
+    },
+    "observation": {
+      "duration_ticks": 0,
+      "sample_every_ticks": 250,
+      "setup_policy": {
+        "type": "legacy_reset@1",
+        "parameters": {}
+      },
+      "public_channel": {
+        "type": "legacy_observation@1",
+        "parameters": {
+          "condition": "unknown"
+        }
+      },
+      "partial_sensor": {
+        "type": "legacy_partial@1",
+        "parameters": {}
+      },
+      "full_sensor": {
+        "type": "legacy_full@1",
+        "parameters": {}
+      }
+    },
+    "occlusion": {
+      "kind": "mixed",
+      "targets": [
+        "gate"
+      ],
+      "visibility_test": {
+        "type": "legacy_visibility_probe@1",
+        "parameters": {}
+      }
+    },
+    "task": {
+      "type": "legacy_gate_crossing@1",
+      "parameters": {}
+    },
+    "actions": [
+      {
+        "id": "wait",
+        "executor": "legacy_gate_wait@1",
+        "duration_ticks": 1,
+        "parameters": {
+          "max_duration_ticks": 9007199254740991
+        }
+      },
+      {
+        "id": "depart",
+        "executor": "legacy_gate_depart@1",
+        "duration_ticks": 10000,
+        "parameters": {}
+      }
+    ],
+    "timing": {
+      "decision_stride_ticks": 1,
+      "window_rules": [
+        {
+          "type": "legacy_gate_audit@1",
+          "parameters": {
+            "offset_ticks": 7000,
+            "threshold": 0.8
+          }
+        }
+      ]
+    },
+    "outcome": {
+      "success_all": [
+        {
+          "type": "legacy_exit@1",
+          "parameters": {}
+        }
+      ],
+      "failure_any": [
+        {
+          "type": "legacy_physical_failure@1",
+          "parameters": {}
+        },
+        {
+          "type": "legacy_deadline@1",
+          "parameters": {}
+        }
+      ]
+    },
+    "id": "gate-aperture-threshold",
+    "sampling": {
+      "rng": "explicit_legacy_state@1",
+      "master_seed": 0,
+      "split": "dev",
+      "group": "gate-aperture-threshold",
+      "max_proposals": 1
+    }
+  },
+  "sensor": "partial",
+  "actions": [
+    {
+      "id": "wait",
+      "durationTicks": 2000
+    },
+    {
+      "id": "wait",
+      "durationTicks": 800
+    },
+    {
+      "id": "wait",
+      "durationTicks": 3800
+    },
+    {
+      "id": "depart"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:out-of-view:scenario:v1",
+  "title": "Out-of-View scenario recipe v1 (proposed)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "track", "backend", "clock", "sampling", "dynamics", "initial_state", "scene", "observation", "occlusion", "task", "actions", "timing", "outcome"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "track": {"enum": ["timed_action", "forecast"]},
+    "compatibility": {"const": "legacy_replay"},
+    "backend": {"$ref": "#/$defs/plugin"},
+    "clock": {
+      "type": "object", "additionalProperties": false,
+      "required": ["tick_us", "deadline_tick"],
+      "properties": {
+        "tick_us": {"$ref": "#/$defs/positive"},
+        "deadline_tick": {"$ref": "#/$defs/positive"}
+      }
+    },
+    "sampling": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rng", "master_seed", "split", "group", "max_proposals"],
+      "properties": {
+        "rng": {"$ref": "#/$defs/pluginId"},
+        "master_seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "split": {"enum": ["dev", "frozen"]},
+        "group": {"$ref": "#/$defs/id"},
+        "max_proposals": {"$ref": "#/$defs/positive"},
+        "sampler": {"$ref": "#/$defs/plugin"}
+      }
+    },
+    "dynamics": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/boundPlugin"}},
+    "initial_state": {
+      "type": "object", "additionalProperties": false,
+      "required": ["agent", "entities"],
+      "properties": {
+        "agent": {"$ref": "#/$defs/state"},
+        "entities": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"}, "additionalProperties": {"$ref": "#/$defs/state"}}
+      }
+    },
+    "scene": {"$ref": "#/$defs/plugin"},
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["duration_ticks", "sample_every_ticks", "setup_policy", "public_channel", "partial_sensor", "full_sensor"],
+      "properties": {
+        "duration_ticks": {"$ref": "#/$defs/tick"},
+        "sample_every_ticks": {"$ref": "#/$defs/positive"},
+        "setup_policy": {"$ref": "#/$defs/plugin"},
+        "public_channel": {"$ref": "#/$defs/plugin"},
+        "partial_sensor": {"$ref": "#/$defs/plugin"},
+        "full_sensor": {"$ref": "#/$defs/plugin"}
+      }
+    },
+    "occlusion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "targets", "visibility_test"],
+      "properties": {
+        "kind": {"enum": ["geometry", "out_of_frustum", "sensor_crop", "mixed"]},
+        "targets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "required_hidden": {"$ref": "#/$defs/interval"},
+        "visibility_test": {"$ref": "#/$defs/plugin"}
+      }
+    },
+    "task": {"$ref": "#/$defs/plugin"},
+    "actions": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "executor", "duration_ticks", "parameters"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "executor": {"$ref": "#/$defs/pluginId"},
+          "duration_ticks": {"$ref": "#/$defs/positive"},
+          "parameters": {"type": "object"}
+        }
+      }
+    },
+    "timing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision_stride_ticks", "window_rules"],
+      "properties": {
+        "decision_stride_ticks": {"$ref": "#/$defs/positive"},
+        "window_rules": {"type": "array", "items": {"$ref": "#/$defs/plugin"}}
+      }
+    },
+    "outcome": {
+      "type": "object", "additionalProperties": false,
+      "required": ["success_all", "failure_any"],
+      "properties": {
+        "success_all": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/plugin"}},
+        "failure_any": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/plugin"}}
+      }
+    },
+    "pairing": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "vary", "members", "match_projection"],
+      "properties": {
+        "kind": {"const": "history_contrast"},
+        "vary": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^/(dynamics|initial_state)/.+$"}
+        },
+        "members": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "replace"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "replace": {"type": "object", "minProperties": 1, "propertyNames": {"type": "string", "pattern": "^/(dynamics|initial_state)/.+$"}}
+            }
+          }
+        },
+        "match_projection": {"$ref": "#/$defs/plugin"}
+      }
+    }
+  },
+  "allOf": [{
+    "if": {"required": ["compatibility"]},
+    "then": {"properties": {"track": {"const": "timed_action"}}},
+    "else": {
+      "properties": {
+        "observation": {"type": "object", "properties": {"duration_ticks": {"type": "integer", "minimum": 1}}},
+        "occlusion": {"type": "object", "required": ["required_hidden"]}
+      }
+    }
+  }, {
+    "if": {"properties": {"track": {"const": "timed_action"}}},
+    "then": {
+      "anyOf": [{"required": ["pairing"]}, {"required": ["compatibility"]}],
+      "properties": {"timing": {"type": "object", "properties": {"window_rules": {"type": "array", "minItems": 1}}}}
+    }
+  }],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "pluginId": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]*@[1-9][0-9]*$"},
+    "positive": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "tick": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "plugin": {
+      "type": "object", "additionalProperties": false, "required": ["type", "parameters"],
+      "properties": {"type": {"$ref": "#/$defs/pluginId"}, "parameters": {"type": "object"}}
+    },
+    "boundPlugin": {
+      "type": "object", "additionalProperties": false, "required": ["type", "target", "parameters"],
+      "properties": {
+        "type": {"$ref": "#/$defs/pluginId"}, "target": {"$ref": "#/$defs/id"}, "parameters": {"type": "object"}
+      }
+    },
+    "interval": {
+      "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{"$ref": "#/$defs/tick"}, {"$ref": "#/$defs/positive"}]
+    },
+    "state": {"type": "object", "minProperties": 1}
+  }
+}
