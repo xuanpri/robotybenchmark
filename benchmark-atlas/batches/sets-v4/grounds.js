@@ -26,7 +26,7 @@ function bridge(p,x,z){const h=1.8
  box(p,'oak',x,h,z,1.55,.24,3.7)
  for(const dx of signs){for(let n=0;n<4;n++)bar(p,'teal',[x+dx*.77,h+.18,z-1.8+n*.9],[x+dx*.77,h+.84,z-1.36+n*.9],.050)
  bar(p,'teal',[x+dx*.77,h+.84,z-1.83],[x+dx*.77,h+.84,z+1.83],.08)}
- for(const dz of signs)box(p,'concrete',x,.54,z+dz*1.65,.68,2.35,.42)
+ for(const dz of signs){const pier=box(p,'concrete',x,.54,z+dz*1.65,.68,2.35,.42);if(dz<0)pier.userData.viewPart='inspection-pier'}
  for(const dx of signs){box(p,'teal',x+dx*.74,h+.26,z,.09,.5,3.7);bar(p,'brass',[x+dx*.74,h+.59,z-1.87],[x+dx*.74,h+.59,z+1.87],.045)}
 }
 function glasshouse(p){
@@ -88,7 +88,7 @@ const builders={
  for(let j=0;j<4;j++)for(const dx of [-.45,.43])pot(p,x+dx,.44,-2.95+j*.63,.76)}
  for(let n=0;n<7;n++)slab(p,'linen',0,-3+n*.62,.92,.56,.015)
  bench(p,3.4,-2.7,1.65,'oak',.81)},
- carousel(p){cyl(p,'wood',0,.11,-1.18,2.55,.22);cyl(p,'teal',0,1.28,-1.18,.23,2.56);cyl(p,'clay',0,2.69,-1.18,2.65,.42,.44)
+ carousel(p){cyl(p,'wood',0,.11,-1.18,2.55,.22);cyl(p,'teal',0,1.28,-1.18,.23,2.56);cyl(p,'clay',0,2.69,-1.18,2.65,.42,.44).userData.viewPart='carousel-canopy'
  for(let n=0;n<12;n++){const a=2*Math.PI*n/12;bar(p,'brass',[0,2.58,-1.18],[2.48*Math.cos(a),2.48,-1.18+2.48*Math.sin(a)],.04)
  oval(p,'lit',2.55*Math.cos(a),2.51,-1.18+2.55*Math.sin(a),.09,.09,.09)}
  for(const x of [-2.4,2.4])rail(p,[x,1.2],[x,2.2],.65)},

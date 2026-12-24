@@ -1,8 +1,14 @@
 # Out of View · 三维任务图集
 
+[全部 104 关 · 图库浏览版](collection/gallery.html) · [逐帧批注版](collection/gallery-review.html) · [新增 26 个场地的逐关验收记录](batches/completion/验收记录.md) · [建模前确认的文字设计](collection/待建场景设计-确认稿.md)
+
+[21 关修订 · 可批注 Gallery](batches/places-v6/gallery.html) · [同刻图版与逐级指标](batches/places-v6/审阅索引.html) · [造景与机位改动](batches/places-v6/场地卡.md)
+
+[15 个场地 v5 · 可批注时间线](batches/places-v5/gallery.html) · [逐级三阶段审阅](batches/places-v5/审阅索引.html) · [造景与验收流程](SCENE-PIPELINE.md)
+
 [04 双锅出餐档口 · 本轮造景](batches/04-stall/gallery.html) · [04 同步图版与验收记录](batches/04-stall/验收记录.md)
 
-[场地与动线 v4 · 32 关可批注时间线](batches/sets-v4/review.html) · [16 个场地同刻双视角图](batches/sets-v4/preview/contact.jpg)
+[场地与动线 v4 · 32 关可批注时间线](batches/sets-v4/review-pre-places.html) · [16 个场地同刻双视角图](batches/sets-v4/preview/contact.jpg)
 
 [三维造景 v3 · 逐关时间线与批注](batches/sets-v3/review.html) · [前后对照与盲审](batches/sets-v3/review-images.html) · [16 主题美术审计与逐关复验](batches/sets-v3/ART-AUDIT.md) · [新版 30 关 Gallery](batches/sets-v3/gallery.html) · [新版双锅厨房](batches/kitchen-v3/gallery.html)
 

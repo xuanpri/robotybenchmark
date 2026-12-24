@@ -17,18 +17,18 @@ export function station(p,k){
   block('concrete',-2.46,.51,.13,.58,1.02,.94)
   break
  case 'parcel':
-  block('teal',-.25,1.07,-.04,2.38,.92,.12);block('teal',-.25,1.53,-.64,2.38,.10,1.28)
+  block('teal',-.25,1.07,-.04,2.38,.92,.12).userData.viewPart='drive-side';block('teal',-.25,1.53,-.64,2.38,.10,1.28).userData.viewPart='drive-lid'
   for(const x of [.34,.68]){bar(p,'steel',[x,.56,.08],[x,.94,.35],.048);oval(p,'orange',x,.94,.35,.085,.085,.085)}
   break
  case 'traffic':{
-  const van=group(p,-1.68,0,.05);block('porcelain',-1.68,.88,.05,2.15,1.37,.81)
+  const van=group(p,-1.68,0,.05);block('porcelain',-1.68,.88,.05,2.15,1.37,.81).userData.viewPart='van-body'
   box(van,'teal',1.24,.58,0,.55,.74,.8);for(const x of [-.75,.84])for(const z of [-.36,.36])cyl(van,'rubber',x,.24,z,.22,.13).rotation.x=Math.PI/2
   for(let n=0;n<7;n++)block('porcelain',2.55,.034,-2.05+.34*n,1.2,.028,.15)
   break}
  case 'walkway':{
   const ramp=block('steel',.775,.11,.84,1.60,.12,.93);ramp.rotation.z=Math.atan(.34/1.55)
   block('steel',1.56,.28,-.12,1.02,.12,2.85)
-  block('concrete',-1.45,2.02,.98,2.7,.25,2.0);block('concrete',-1.63,1.05,.11,1.75,1.9,.16)
+  block('concrete',-1.45,2.02,.98,2.7,.25,2.0);block('concrete',-1.63,1.05,.11,1.75,1.9,.16).userData.viewPart='mezzanine-side'
   for(const x of [-2.7,-.2])post(x,2.1,2)
   break
  }
@@ -50,10 +50,10 @@ export function station(p,k){
   for(const x of [-1.62,1.62])for(let j=0;j<6;j++){post(x,-3.2+j*.49,1.45);oval(p,'leaf',x,1.07,-3.2+j*.49,.56,.43,.32)}
   break
  case 'carousel':
-  cyl(p,'clay',0,.94,-1.18,.78,1.9);for(let j=0;j<12;j++){const a=j*Math.PI/6;bar(p,'brass',[.78*Math.cos(a),.13,-1.18+.78*Math.sin(a)],[.78*Math.cos(a),1.84,-1.18+.78*Math.sin(a)],.036)}
+  cyl(p,'clay',0,.94,-1.18,.78,1.9).userData.viewPart='carousel-core';for(let j=0;j<12;j++){const a=j*Math.PI/6;bar(p,'brass',[.78*Math.cos(a),.13,-1.18+.78*Math.sin(a)],[.78*Math.cos(a),1.84,-1.18+.78*Math.sin(a)],.036)}
   break
  case 'bottle':
-  for(const x of [-1.55,0,1.55]){block('concrete',x,.73,-2.40,1.62,.15,.76);block('concrete',x,.29,-2.03,1.60,.95,.12)}
+  for(const x of [-1.55,0,1.55]){block('concrete',x,.73,-2.40,1.62,.15,.76).userData.viewPart='culvert-lid';block('concrete',x,.29,-2.03,1.60,.95,.12).userData.viewPart='culvert-wall'}
   break
  case 'curtain':
   for(const x of [-1.45,1.45]){block('wood',x,.76,-.50,1.19,.10,.54);post(x-.63,-.42,1.84)}

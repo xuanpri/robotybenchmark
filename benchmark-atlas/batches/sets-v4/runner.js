@@ -1,8 +1,10 @@
 import {createEpisode} from '../../../benchmark-stage1/src/runner'
 import {parameters,initial,legal,next,duration} from './rules'
 const ids=['observe','walk','wait','unload','release','deliver','act',...['cargo','route','pick','send','store'].flatMap(k=>[k+'0',k+'1'])]
-export function session(id,seed){
+export function session(id,seed,approach=false){
  const p=parameters(id,seed),history=[]
+ if(approach==='blade-approach')p.approach=true
+ if(approach==='parallel-lanes')p.parallelLanes=true
  let state=initial()
  const episode=createEpisode({tickUs:1000000,deadlineTick:p.deadline,actions:ids.map(id=>({id,durationTicks:duration(p,state,id)})),open:()=>({
   read:()=>({observation:{},view:{}}),inspect:()=>state,readLegacyTrace:()=>[],accepts:a=>legal(p,state).includes(a),
@@ -13,7 +15,7 @@ export function session(id,seed){
  })},'partial')
  return {p,history,state:()=>state,actions:()=>legal(p,state),step:a=>episode.agent.execute({id:a})}
 }
-export function replay(id,seed,plan){const e=session(id,seed);for(const a of plan)if(!e.step(a).accepted)throw Error('Rejected '+a);return e}
+export function replay(id,seed,plan,approach=false){const e=session(id,seed,approach);for(const a of plan)if(!e.step(a).accepted)throw Error('Rejected '+a);return e}
 export function enumerate(id,seed){
  const nodes=[],wins=[]
  function visit(path){
@@ -27,8 +29,8 @@ export function enumerate(id,seed){
  visit([]);return {seed,nodes,wins}
 }
 // A truth-state planner uses dynamic programming over future transitions, independent of the runner enumeration.
-export function oracle(id,seed){
- const e=session(id,seed),memo=new Map()
+export function oracle(id,seed,approach=false){
+ const e=session(id,seed,approach),memo=new Map()
  function solve(s){
   if(s.outcome!=='running')return s.outcome==='success'?[]:null
   const key=JSON.stringify(s);if(memo.has(key))return memo.get(key)

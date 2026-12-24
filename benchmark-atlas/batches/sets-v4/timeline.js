@@ -1,5 +1,6 @@
+import reviewStages from '../places-v5/stages.json'
 import design from '../sets-v3/design.json'
-import {frame,studio,device} from './scene'
+import {frame,studio,device} from '../places-v5/scene'
 import {replay,session,oracle} from './runner'
 import {label} from './rules'
 import {episode,oracle as cook,labels} from './kitchen-kernel'
@@ -60,7 +61,7 @@ function current(){
  const commands=context.mode==='manual'?live.records().map(r=>r.action):[]
  return {...context,commands,tick,seconds:tick/4,eye:$('eye').value}
 }
-const noteKey=r=>JSON.stringify([...(r.version==='04-stall'?[r.version]:[]),r.id,r.seed,r.mode,r.commands,r.tick,r.eye])
+const noteKey=r=>JSON.stringify([...(['04-stall','places-v5'].includes(r.version)?[r.version]:[]),r.id,r.seed,r.mode,r.commands,r.tick,r.eye])
 function annotations(){
  const r=current()
  $('note').value=notes[noteKey(r)]?.text||''
@@ -86,10 +87,11 @@ function open(){
  const task=$('task').value,level=$('level').value,id=task+'-'+level,ref=refs.find(r=>r.id===task)
  $('seed').disabled=$('mode').disabled=!!ref
  if(ref){$('seed').value='0';$('mode').value='oracle'}
- context={id,level,seed:+$('seed').value,mode:$('mode').value,version:ref?'panorama-review':task==='04'?'04-stall':'sets-v4'}
+ context={id,level,seed:+$('seed').value,mode:$('mode').value,version:ref?'panorama-review':task==='04'?'04-stall':'places-v5'}
  live=openRun(task,+level.slice(1),context.seed,context.mode==='manual')
  $('title').textContent=id+' · '+(ref?'首批参照 · '+ref.zh:names.get(task))
- $('evidence').replaceChildren()
+ const stages = context.seed === 0 && context.mode === 'oracle' ? reviewStages[id] : null
+ $('evidence').replaceChildren(...Object.entries(stages || {}).map(([name,frame]) => button(name+' · '+frame/4+' s', () => seek(frame))))
  $('goal').textContent=live.goal;tick=0;markers();paint()
 }
 $('note').onfocus=pause
@@ -101,7 +103,7 @@ $('note').oninput=()=>{
 }
 $('export').onclick=()=>{
  const a=document.createElement('a'),payload={schema:'atlas-timeline-review/v1',annotations:Object.values(notes),legacyImageAnnotations:legacy}
- a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='atlas-sets-v4-timeline-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.download='atlas-places-timeline-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 for(const id of ['task','level','seed','mode'])$(id).onchange=open
 $('reset').onclick=open;$('prev').onclick=()=>seek(tick-1);$('next').onclick=()=>seek(tick+1)

@@ -8,3 +8,49 @@
 4. **先在真实机位试粗模。** 隐去标题看 Full，指出主设备、机器人位置、目标去向；在 512×320 的 Limited 近看操作面、紧固件和目标。实际观测历史中必须能读到变化。两种视角使用同一世界和同一轨迹。
 5. **用同一次回放留证。** 每级分别导出初始、持续遮挡开始、最早关键决定前一帧的双图。用目标遮罩比较正常画面，保留原始像素、时刻、目标定义及失败样本。遮挡必须持续到决定；没有合格遮挡就记录“未形成”并展示失败帧。确认关键线索仍可从 Full 看见，并检查手动操作停在边界时的画面。后续关键动作按任务补查。
 6. **修正再发布。** 找出遮挡缝、机件穿插或缺少的支承，回到模型修正，再跑受影响关卡、Gallery 手动回放、时间线、批注与已有回归。保留阶段图、动作记录和未通过项；新版备注与旧版隔离。配对认证按批次要求独立执行。
+
+### 如何把结果交给下一轮
+
+总图库按设计 ID 逐批发布。先打开候选浏览页和批注页，分别拖到同一条真实回放的初始、可见历史、遮挡开始、决定前、后续工序和末帧，把网页双画布与逐关档案比较。L1 单独检查移除第二套设备后留下的管路、吊架与接头。冻结关卡保留原封面摘要、动作标记及双视角渲染基线。[发布检查实现](batches/completion/ui-check.mjs) · [冻结关卡检查](batches/completion/frozen.mjs)
+
+以 [15 场地建模卡](batches/places-v5/场地卡.md) 和 [三阶段审阅索引](batches/places-v5/审阅索引.html) 为模板。目录内保存每级像素记录 `release/<ID>.json`、实际双视角图与动作记录 `replay/<ID>/`、时间线跳转表 `stages.json`。展示镜头另存。审阅失败也要能一键跳到对应的真实输入。美术签收以审阅者批注为准。
+
+在 benchmark-atlas 下执行以下命令。第一条检查证据与关卡是否齐全，第二条额外要求本轮逐帧抽查的 Full 和 Limited 均达标，用于发布通过结论。检查器读取已生成证据；场景改动后先重新渲染。
+
+```sh
+python3 tools/check-scene-review.py batches/places-v5
+python3 tools/check-scene-review.py batches/places-v5 --require-visual-pass
+```
+
+本批复现顺序如下。使用项目现有 Node、Playwright Chromium 与带 Pillow 的 Python。输入或动作有变化时，还需按研究协议单独安排科学复验。
+
+```sh
+node --import ../MultiRobotStealthArena/node_modules/tsx/dist/loader.mjs batches/places-v5/oracle-check.mjs
+node batches/places-v5/inspect.mjs release
+node batches/sets-v4/timeline-build.mjs
+node batches/places-v5/capture.mjs release
+python3 batches/places-v5/report.py
+node batches/sets-v4/timeline-build.mjs
+node batches/sets-v4/timeline-check.mjs
+npm test
+npm run test:embodied
+```
+
+### Stage 3A / 3B · 统一美术与独立场景族
+
+以原创、风格化写实的三维设备与空间服务论文图版。沿用 Three.js 共享资产库（assets/kit）、相机与交互组件。优先原创程序化资产；引入第三方资产时记录授权。按建筑、家具、工业设备、电器、植被、交通工具、机器人、材质与灯光组织可复用件。每个新场景先与最近场景族比较布局、主交互物、动态过程与任务语义，单纯改参数或配色退回平面设计。
+
+- 设备按真实尺度制作承重、壳体厚度、倒角、铰接和使用侧。用木纹、拉丝金属、磨砂塑料、陶瓷、混凝土、玻璃、橡胶和织物区分功能表面。基础色为深青灰、暖木与米白，交互件适量使用橙和湖蓝。
+- 保持白灰色原创机器人及统一轮组与关节语言，末端执行器按任务变化。检查落地接触、受力和操作可达性。
+- 用柔和环境光、方向主光、接触阴影、环境遮蔽和一致的色调映射组织层次。按室内、室外和水岸调整照明。展示任务的背景结构、工作边界、设备接口和动态证据；避免空地堆砌、悬浮和装饰遮住线索。
+- 在缩略图及论文画幅检查路径、主体和交付处；Full 可调整俯角、方位、焦距或裁去无关边缘，整条回放采用同一全景机位。Limited 保持具身视线，记录观察到操作时头部朝向和真正的近景工件。逐关检查早期历史与隐藏期。光学门槛和人工美术签收分列。
+- 只改待修关卡；同场地已签收的难度固定在原渲染版本。冻结对照图像与动作，批注按关卡版本隔离。
+
+v6 的[修订实例](batches/places-v6/场地卡.md)包含机位和工位两种解法。修改几何后先用 `node batches/places-v6/timeline-build.mjs` 生成新版 Gallery，再用 `node batches/places-v6/inspect.mjs release` 重测，`node batches/places-v6/capture.mjs release` 导出实际输入，`python3 batches/places-v6/report.py` 汇总，`node batches/places-v6/timeline-build.mjs` 更新可批注 Gallery。用 `python3 batches/places-v6/check-frozen.py` 对照已签收关卡，最后执行 `python3 tools/check-scene-review.py batches/places-v6 --require-visual-pass`。对弱早期线索补查静止观察姿态下首秒的图像变化，必要时重新选择焦距。
+
+### 接触、交接与图库复查（21–52）
+
+1. 机器的操作面、运动件和机身停驻区分别在平面上定位。先标出压头、立柱、滚筒或低栏的真实占地，再安排车身与手爪。车身可留在工作线外，只有夹具、接收器或货物进入操作口。坡道上分别检查机器人和载货轮的高度。
+2. 顺着一次交接观察物件的外形、支承面和持有者。重点停在离开货源、经过障碍、落到接收面、工具撤回四个阶段。案例包括 23 的热工件、26 的果筐、34 的弹球接收器。固定工位也要能看出扳手、夹具或容器从哪一侧使用。
+3. 同时检查首秒可见历史、隐藏期以及操作收尾。关键物在 Full 被遮住时试机位、焦距或外壳开口，同时复测 Limited 的遮挡边界。21 的转盘和 35 的漂流瓶分别说明了调高观察点、保留较低侧视角的适用情形。
+4. 加设备或墙体时检查基座、连接管线及检修侧；按用途选择深青灰柜架、米白墙面和木色台面。保持通行范围与操作视线。用原始版与候选版的完整时间线复看，再从浏览版和批注版的实际入口各检查一次，登记检测覆盖的种子、采样间隔和证据。

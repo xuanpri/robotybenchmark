@@ -3,7 +3,7 @@ import {episode,oracle} from '../embodied-v2/episode'
 import {hz} from '../embodied-v2/playback'
 import {sensors} from './sensors'
 export {catalog,hz}
-const views={
+export const views={
  oven:[[-3.8,2.9,5.2],[-.65,.92,.45],47],
  conveyor:[[.2,9,1.7],[0,1,.3],49],
  train:[[-4.5,8,3.4],[0,.7,-.6],65],

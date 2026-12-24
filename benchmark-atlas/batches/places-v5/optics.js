@@ -1,4 +1,4 @@
-import {studio,device,frame} from '../sets-v4/scene'
+import {studio,device,frame} from './scene'
 import {oracle,replay} from '../sets-v4/runner'
 import {sites} from '../sets-v4/rules'
 export const ids=Object.keys(sites).flatMap(n=>[n+'-L1',n+'-L2'])
@@ -14,13 +14,31 @@ export function check(id){
  function measure(f,eye,indices){r.sync(f);const normal=pixels(r.render(eye));return delta(normal,pixels(r.render(eye,indices)),eye==='limited'?0:10)}
  const targets=[0,1]
  try{
- for(let n=0;n<=tick;n++){const f=frame(e,n/4);rows.push({tick:n,limited:measure(f,'limited',targets),full:measure(f,'full',targets)})}
- const prefix=replay(id,0,plan.slice(0,plan.indexOf(first.a))),f=frame(prefix,first.before.t)
+ const individual=(f,eye)=>{
+  r.sync(f);const normal=pixels(r.render(eye));return targets.map(i=>delta(normal,pixels(r.render(eye,[i])),eye==='limited'?0:10))
+ }
+ for(let n=0;n<=tick;n++){
+  const f=frame(e,n/4),limited=measure(f,'limited',targets),full=measure(f,'full',targets)
+  rows.push({tick:n,limited,full,fullEach:individual(f,'full')})
+ }
+ const prefix=replay(id,0,plan.slice(0,e.history.indexOf(first))),f=frame(prefix,first.before.t)
  const boundary=measure(f,'limited',targets)
+ r.sync(f);const open=pixels(r.render('limited'))
+ const signalBoundary=targets.map(i=>delta(open,pixels(r.render('limited',[i],true)),0))
+ // At the command seam a preloaded movie can already point at the next action.
+ // Use the actual prefix observation for the decision, and keep the movie seam above.
  let onset=null
- for(let j=tick;j>=1&&rows[j].limited===0;j--)onset=j
- if(boundary||onset>=tick)onset=null
- const initial=targets.map(i=>measure(frame(e,0),'limited',[i]))
- return {id,seed:0,plan,first:first.a,tick,initial,onset,boundary,rows,success:e.state().outcome==='success'}
+ if(!boundary)for(let j=tick-1;j>=4&&rows[j].limited===0;j--)onset=j
+ const initial=individual(frame(e,0),'limited')
+ const prior=replay(id,0,['observe'])
+ r.sync(frame(e,0));const start=pixels(r.render('limited'))
+ r.sync(frame(prior,prior.state().t));const end=pixels(r.render('limited'))
+ const change=delta(start,end,10)
+ const later=e.history.filter(h=>h.before.t>first.before.t&&!['walk','wait','observe'].includes(h.a)).map(h=>{
+  const f=frame(e,h.before.t-.25)
+  return {a:h.a,tick:h.before.t*4-1,limited:measure(f,'limited',targets),full:individual(f,'full')}
+ })
+ return {id,seed:0,plan,first:first.a,tick,initial,onset,boundary,signalBoundary,change,rows,later,success:e.state().outcome==='success'}
+
  }finally{r.dispose()}
 }

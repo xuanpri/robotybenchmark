@@ -69,7 +69,7 @@ export function frame(e,t=e.state().t){
  }
  return {...physical,p:e.p,t,x,y,z,pushYaw}
 }
-export function studio(id,renderer){
+export function studio(id,renderer,art=null){
  const scene=new T.Scene(),stage=group(scene),kind=sites[id.slice(0,2)][0],wet=water.includes(kind)
  lighting(scene);scene.background=new T.Color(wet?0xc9e5e5:0xdfe7df)
  const supports=buildGround(stage,kind)
@@ -78,10 +78,23 @@ export function studio(id,renderer){
   const obj=group(scene);makeTarget(obj,kind,i);targets.push(obj)
   
 
+  if(art?.sideArm&&kind==='bottle'){
+   cyl(obj,'brass',0,.534,0,.095,.045)
+   ring(obj,'brass',0,.521,.116,.081,.020)
+   const strap=ring(obj,'linen',0,.45,0,.106,.019);strap.rotation.x=Math.PI/2
+  }
   const prop=group(scene)
   if(kind==='crop'){for(const [x,y] of [[-.13,.10],[.14,.10],[0,.26]])oval(prop,'orange',x,y,0,.15,.14,.15)}
   else if(kind==='tracer'){cyl(prop,'glass',0,.12,0,.16,.24);cyl(prop,warm[i],0,.13,0,.14,.18)}
-  else freight(prop,i,kind==='carousel'?.21:.54)
+  else if(art?.sideArm&&kind==='carousel'){
+   box(prop,i?'teal':'clay',0,.095,0,.26,.19,.16,.035)
+   box(prop,'oak',0,.154,.081,.24,.073,.025,.013)
+   ring(prop,'brass',0,.217,0,.056,.013)
+  }else if(art?.sideArm&&kind==='curtain'){
+   box(prop,'wood',0,.105,0,.34,.20,.25,.026)
+   box(prop,'teal',0,.208,0,.36,.052,.26,.016)
+   box(prop,'brass',0,.134,.133,.064,.073,.021,.008)
+  }else freight(prop,i,kind==='carousel'?.21:.54)
   props.push(prop)
   if(kind==='curtain'&&id.endsWith('L2')){
    const drape=group(scene)
@@ -108,7 +121,19 @@ export function studio(id,renderer){
  stage.updateWorldMatrix(true,true)
  const supportMeshes=[]
  stage.traverse(o=>{if(o.isMesh){const proxy=new T.Mesh(o.geometry,o.material);proxy.matrixAutoUpdate=false;proxy.matrixWorld.copy(o.matrixWorld);supportMeshes.push(proxy)}})
+ if(art)art.dress(stage,kind,targets,id)
+ const inspectRays=art?.probe?.(stage,targets)
  bake(stage)
+ const rescueBeam=kind==='crate'&&art?.rescue?group(scene):null
+ if(rescueBeam){
+  box(rescueBeam,'teal',0,3.21,-.16,.13,.13,5.07)
+  for(const z of [-2.65,2.33])cyl(rescueBeam,'iron',0,3.18,z,.10,.21).rotation.x=Math.PI/2
+ }
+ const shipCrane=kind==='transfer'&&art?.shipCrane?group(scene):null
+ if(shipCrane){
+  box(shipCrane,'teal',0,3.10,0,6.57,.18,.17)
+  for(const x of [-3.20,3.20])box(shipCrane,'steel',x,3.01,0,.32,.13,.29)
+ }
  const gate=group(scene,.52,.86,-.60),selector=group(scene,.54,.70,.29)
  if(kind==='parcel'){
   box(gate,'brass',.32,0,0,.75,.18,.08)
@@ -118,17 +143,24 @@ export function studio(id,renderer){
  const fingers=[-.21,.21].map(dx=>{const g=group(wrist,dx,0,0);box(g,'iron',0,.26,0,.09,.52,.12);box(g,'brass',-dx*.34,.04,0,.22,.07,.17);return g})
  box(wrist,'orange',0,.54,0,.66,.13,.23)
  const boom=bar(scene,'steel',[0,0,0],[0,1,0],.075),up=v(0,1,0)
+ const elbow=art?.sideArm?oval(scene,'teal',0,0,0,.095,.095,.095):null
+ const upper=elbow?bar(scene,'porcelain',[0,0,0],[0,1,0],.064):null
+ if(elbow){elbow.castShadow=false;upper.castShadow=false}
  box(cart,'teal',0,.20,0,.78,.14,.84);crate(cart,0,.28,0,.58)
  for(const dx of [-.36,.36]){bar(cart,'steel',[dx,.22,.38],[dx,.65,.57],.045)
  for(const dz of [-.33,.33])cyl(cart,'rubber',dx,.12,dz,.13,.12).rotation.z=Math.PI/2}
  bar(cart,'steel',[-.36,.65,.57],[.36,.65,.57],.055)
+ if(art)art.cartLoad(cart,kind)
  const harvestBasket=group(scene);harvestBasket.visible=kind==='crop'
  if(kind==='crop'){box(harvestBasket,'wood',0,-.04,0,.67,.08,.54)
  for(const dx of [-.33,.33])box(harvestBasket,'brass',dx,.08,0,.05,.22,.54)
  for(const dz of [-.26,.26])box(harvestBasket,'brass',0,.08,dz,.67,.15,.04)}
  const divider=box(scene,'orange',0,0,0,.14,.72,.57)
  const mast=group(body);cyl(mast,'steel',0,1.4,0,.045,.66)
+ const moveFittings=art?.movingFittings(scene,kind)
  const full=lens(v(...stations[kind][2]),v(0,.60,-.32),48),limited=lens(v(0,1,0),v(0,0,0),63)
+ art?.panorama?.(full,kind)
+ art?.workLens?.(limited,kind)
  for(const c of [full,limited]){c.aspect=1.6;c.updateProjectionMatrix()}
  const shade=oval(scene,'#54594d',0,.008,0,.40,.009,.30);shade.material=new T.MeshBasicMaterial({color:0x28332e,transparent:true,opacity:.26,depthWrite:false})
  for(const o of [body,wrist,boom,cart,harvestBasket,divider,shade,...targets,...props,...arms])o.traverse(n=>n.castShadow=false)
@@ -136,13 +168,45 @@ export function studio(id,renderer){
  renderer.shadowMap.needsUpdate=true
  const mask=new T.MeshBasicMaterial({color:0xff00ff})
  const originals=targets.map((g,i)=>{const m=[];for(const obj of [g,props[i]])obj.traverse(o=>{if(o.isMesh)m.push([o,o.material])});return m})
+ const signalMeshes=targets.map((g,i)=>{
+  const meshes=[]
+  for(const obj of [g,...(kind==='curtain'&&innerCurtains[i]?[innerCurtains[i]]:[])])obj.traverse(o=>{
+   if(o.isMesh&&(kind!=='crop'||o.userData.ripe))meshes.push([o,o.material])
+  })
+  return meshes
+ })
  function sync(f){
   const {p,t,x,y,z,yaw,state,hand,loads,stroke}=f
+  moveFittings?.(f)
   shade.position.set(x,.008,z);body.position.set(x,y-.00475,z);body.rotation.y=Math.PI-yaw
   const usingHand=pickupKinds.has(kind)||['crop','parcel','domino'].includes(kind)
   wrist.visible=boom.visible=usingHand;wrist.scale.setScalar(kind==='transfer'?.74:.48)
   if(stroke&&usingHand)body.rotation.y=Math.atan2(hand[0]-x,hand[2]-z)
   wrist.position.fromArray(hand);const shoulder=kind==='transfer'?v(state.route===1?1.65:-1.05,2.68,-1.26):v(x,y+.78,z),tip=v(hand[0],hand[1]+.55,hand[2])
+  if(shipCrane){
+   const working=stroke?.a==='act'||stroke?.a==='deliver'||state.held!=null
+   const hook=working?hand:[-2.90,1.96,-1.18]
+   wrist.position.fromArray(hook);shipCrane.position.z=hook[2]
+   shoulder.set(hook[0],3.04,hook[2]);tip.set(hook[0],hook[1]+.26,hook[2])
+  }
+  if(rescueBeam){
+   const engaged=stroke?.a==='act'||stroke?.a==='deliver'||state.held!=null
+   const hook=engaged?hand:[3.96,2.55,2.05]
+   wrist.position.fromArray(hook);shoulder.set(hook[0],3.22,hook[2]);tip.set(hook[0],hook[1]+.25,hook[2])
+   rescueBeam.position.x=hook[0]
+  }
+  if(elbow){
+   const yrot=body.rotation.y,dx=Math.cos(yrot),dz=-Math.sin(yrot)
+   shoulder.set(x+.28*dx,y+.74,z+.28*dz)
+   tip.set(hand[0],hand[1]+wrist.scale.y*.54,hand[2])
+   elbow.position.copy(shoulder).lerp(tip,.46)
+   elbow.position.x+=.24*dx;elbow.position.z+=.24*dz
+   elbow.position.y=Math.max(shoulder.y,tip.y)+.20
+   const arm=elbow.position.clone().sub(shoulder)
+   upper.position.copy(shoulder).lerp(elbow.position,.5);upper.scale.y=arm.length()
+   upper.quaternion.setFromUnitVectors(up,arm.normalize())
+   shoulder.copy(elbow.position)
+  }
   const axis=tip.clone().sub(shoulder);boom.position.copy(shoulder).lerp(tip,.5);boom.scale.y=axis.length();boom.quaternion.setFromUnitVectors(up,axis.normalize())
   const closed=state.held!=null||stroke?.a==='deliver'&&stroke.f<1
   const gap=closed?.24:.34
@@ -157,6 +221,7 @@ export function studio(id,renderer){
   limited.position.set(x,y+1.48,z)
   const gaze=v(...f.gaze)
   if(stroke&&usingHand&&kind!=='parcel'){gaze.y=Math.max(.30,gaze.y)}
+  art?.aim?.(gaze,f)
   limited.lookAt(gaze)
   targets.forEach((g,i)=>{
    const q=motion(p,i,t),phase=(t-1)/(p.arrivals[i]-1),lane=-.2-1.65*i
@@ -202,9 +267,9 @@ export function studio(id,renderer){
 
   })
  }
- function render(eye,masked=[]){body.visible=eye==='full';for(const i of masked)for(const [o] of originals[i])o.material=mask
+ function render(eye,masked=[],signal=false){const groups=signal?signalMeshes:originals;body.visible=eye==='full';for(const i of masked)for(const [o] of groups[i])o.material=mask
   renderer.render(scene,eye==='full'?full:limited)
-  for(const i of masked)for(const [o,m] of originals[i])o.material=m
+  for(const i of masked)for(const [o,m] of groups[i])o.material=m
   return renderer.domElement
  }
  function wheelContact(f){
@@ -219,6 +284,6 @@ export function studio(id,renderer){
   }
   return points
  }
- return {sync,render,wheelContact,dispose(){stage.traverse(o=>{if(o.isMesh&&o.geometry.userData?.merged)o.geometry.dispose()});mask.dispose()}}
+ return {sync,render,wheelContact,inspectRay:inspectRays?(eye,i)=>inspectRays(eye==='limited'?limited:full,i):undefined,dispose(){stage.traverse(o=>{if(o.isMesh&&o.geometry.userData?.merged)o.geometry.dispose()});mask.dispose()}}
 }
 export function device(){const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(512,320,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;return r}

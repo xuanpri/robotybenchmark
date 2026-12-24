@@ -8,7 +8,7 @@ const segment=(a,b,f)=>mix(a,b,Math.max(0,Math.min(1,f)))
 // Both pickup positions ride one hull. Bow and stern share its translation and heading.
 export function barge(p,t,receiving){
  const a=motion(p,0,t),b=p.l2?motion(p,1,t):a,sign=receiving?-1:1
- return {x:sign*clamp(.72*(a+b)),z:receiving?-2.36:-1.18,yaw:sign*.26*Math.tanh(a-b)}
+ return {x:sign*clamp(.72*(a+b)),z:receiving?-2.64:-1.18,yaw:sign*.12*Math.tanh(a-b)}
 }
 function cargoSeat(p,i,t,receiving){
  const boat=barge(p,t,receiving),offset=p.l2?(i?1.22:-1.22):0
@@ -16,14 +16,17 @@ function cargoSeat(p,i,t,receiving){
 }
 export function targetBase(p,i,t){
  const k=p.kind,q=motion(p,i,t),phase=(t-1)/(p.arrivals[i]-1),z=-.2-1.65*i
- if(k==='forklift'||k==='traffic')return [clamp(q+.75)-1.08+(i?2.21:0),0,z]
+ // The eastbound car enters downstream of the western zebra crossing.
+ if(k==='traffic'&&p.parallelLanes&&i===1)return [Math.min(5.00,1.96+.90*Math.max(0,q+3.7)),0,-1.98]
+ if(k==='traffic'&&p.parallelLanes&&i===0)return [clamp(q+.75)-2.04,0,-.87]
+ if(k==='forklift'||k==='traffic')return [clamp(q+.75)-1.08+(i?2.21:0),0,z-(p.parallelLanes?(i?.13:.67):0)]
  if(k==='rack')return [2.5*q,.14,z]
- if(k==='ferry')return [(i?1.9:-2.35)+1.05,-.30,-1.65+1.25*q]
+ if(k==='ferry')return [(i?1.9:-2.35)+2.03,-.30,-1.65+1.25*q]
  if(k==='parcel')return flow(i,q)
  if(k==='lift')return [side(i)*1.3,-.22+.56*q+i*.44,z]
  if(k==='crate'){
   const bank=p.l2?i:p.flip,u=Math.max(-.25,Math.min(1.65,phase)),fork=Math.max(0,u-.58)
-  return [-2.9+4.7*u+side(bank)*1.52*fork,-.31,-1.40+.32*Math.sin(2.6*u)+side(bank)*.66*fork]
+  return [-2.9+4.7*u+side(bank)*1.52*fork,-.31,-1.40+.32*Math.sin(2.6*u)+side(bank)*.66*fork+(p.parallelLanes?side(i)*.39:0)]
  }
  if(k==='crop')return [side(i)*1.63,.46,i?-.46:-1.22]
  if(k==='carousel')return [2.03*Math.sin(q*3.20+i*1.06),seatHeight(p,i,t)-.30,-1.18+1.65*Math.cos(q*3.20+i*1.06)]
@@ -52,6 +55,7 @@ export function basketSite(kind,i){
  return places[kind]??[side(i)*2.55,1.72]
 }
 export function receiver(p,i,t){
+ if(p.kind==='crate'&&p.parallelLanes)return [3.96,.19,2.05]
  if(p.kind==='parcel')return [3.44,.47,-.60]
  if(p.kind==='crop')return [2.45+side(i)*.35,.24,1.72]
  if(p.kind==='transfer')return cargoSeat(p,i,t,true)
@@ -93,7 +97,7 @@ function route(k,i,work){
 }
 export function pose(e,t){
  const p=e.p,k=p.kind,[view,work]=stations[k]
- let base=[view[0],k==='ferry'?.48:0,view[1]],hand=rest(base),state=e.history[0]?.before??e.state(),stroke=null
+ let base=[p.approach?view[0]-1.1:view[0],k==='ferry'?.48:0,view[1]],hand=rest(base),state=e.history[0]?.before??e.state(),stroke=null
  const loads=[null,null]
  const outlook={parcel:[-2.06,.75,-.83],rack:[-2.3,.78,-1.03],crate:[-2.55,.30,-1.35],curtain:[-1.45,.92,-.2],bottle:[-2.90,.25,-1.5],tracer:[-2.3,1,-1.50],domino:[-1.75,1.12,-.64],forklift:[-3,.73,-1.16],traffic:[-3,.73,-1.16]}
  let gaze=outlook[k]??[0,.7,-1.06]
@@ -111,9 +115,10 @@ export function pose(e,t){
    base=follow([b,...via,end],f);hand=rest(base)
   }else if(a==='act'&&['forklift','traffic','lift','walkway','ferry'].includes(k)){
    const [x,y,z]=targetBase(p,i,now)
-   if(k==='ferry'){const pier=i?1.90:-2.35;base=follow([b,[pier,0,.95],[pier,0,-1.65],[x,0,z]],valid?f:f*.70)}
+   if(k==='ferry'){const pier=i?1.90:-2.35;base=valid?follow([b,[pier,0,.95],[pier,0,-1.65],[pier+.96,0,-1.65],[x,.019,-1.65],[x,.019,z]],f):follow([b,[pier,0,.95],[pier,0,-1.65]],f)}
    else if(k==='lift')base=segment(b,[x,y+.22,z],f)
    else if(k==='walkway')base=follow([b,[b[0],b[1],i?-1.51:.28],[x,i*.34,z]],f)
+   else if(k==='traffic'&&p.parallelLanes&&!valid)base=b
    else base=segment(b,[b[0],0,-2.97],valid?f:f*.55)
    hand=rest(base);stroke={a,f,i}
   }else if(a.startsWith('pick')){
@@ -133,6 +138,28 @@ export function pose(e,t){
    const start=a==='release'?loads[i]:source(p,i,old.t)
    const dest=a.startsWith('store')?[.05,.49,1.62]:receiver(p,i,now)
    loads[i]=follow([start,[.52,.74,-.60],dest],f);stroke={a,f,i}
+  }else if(k==='transfer'&&a==='act'){
+   const src=source(p,i,now)
+   hand=segment([src[0],2.22,src[2]],[src[0],src[1]+.515,src[2]],f)
+   if(valid&&f===1)loads[i]=src
+   stroke={a,f,i}
+  }else if(k==='transfer'&&a==='deliver'){
+   const src=source(p,i,now),dest=receiver(p,i,now),clear=1.12
+   let pos
+   if(f<.30)pos=segment(src,[src[0],clear,src[2]],f/.30)
+   else if(f<.73)pos=segment([src[0],clear,src[2]],[dest[0],clear,dest[2]],(f-.30)/.43)
+   else pos=segment([dest[0],clear,dest[2]],dest,(f-.73)/.27)
+   loads[i]=pos;hand=[pos[0],pos[1]+.515,pos[2]];stroke={a,f,i}
+  }else if(k==='crate'&&p.parallelLanes&&a==='act'){
+   const cargo=source(p,i,now)
+   hand=segment([cargo[0],2.16,cargo[2]],[cargo[0],cargo[1]+.61,cargo[2]],f)
+   if(valid&&f===1)loads[i]=cargo
+   stroke={a,f,i}
+  }else if(k==='crate'&&p.parallelLanes&&a==='deliver'){
+   const src=loads[i],dest=receiver(p,i,now)
+   // Tow out from the bridge before hoisting. Cross the quay edge above the winches.
+   const loc=follow([src,[3.96,src[1],src[2]],[3.96,1.85,src[2]],[3.96,1.85,dest[2]],dest],f)
+   loads[i]=loc;hand=[loc[0],loc[1]+.61,loc[2]];stroke={a,f,i}
   }else if(a==='act'){
    const dest=k==='domino'?dominoPoint(i,10):source(p,i,now)
    hand=segment(h,dest,f)
@@ -148,6 +175,8 @@ export function pose(e,t){
    gaze=k==='ferry'?[base[0]+.85,.61,-1.7]:[base[0],.75,base[2]-2.45]
   }else if(a==='act'||a==='deliver'||a.startsWith('pick'))gaze=hand
   else if(a==='walk'&&!stationary.has(k))gaze=k==='ferry'?[-2.35,.9,.42]:[base[0],.75,base[2]-2.45]
+  if(k==='transfer'&&a==='walk')gaze=segment(gaze,[.76,.93,1.58],(f-.36)/.49)
+  if(k==='walkway'&&a==='walk')gaze=segment(gaze,[.40,1.06,1.94],(f-.35)/.50)
   state=f===1?r.after:old
   if(f<1)break
  }

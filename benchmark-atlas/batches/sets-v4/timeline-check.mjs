@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 await laboratory(async page=>{
  await page.unroute('**/*')
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
- await page.goto(new URL('review.html',import.meta.url).href)
+ await page.goto(new URL(process.argv[2] || 'review.html',import.meta.url).href)
  const tasks=await page.locator('#task option').evaluateAll(os=>os.map(o=>o.value))
  assert.equal(tasks.length,20)
  for(const task of tasks){
@@ -27,7 +27,7 @@ await laboratory(async page=>{
  await page.locator('#note').focus()
  const after=await pixels();assert(before.every((v,i)=>v!==after[i]))
  await page.locator('#entries button').click();assert.equal(await page.locator('#note').inputValue(),'检查货件')
- await page.reload();await page.selectOption('#level','L2');await page.locator('#entries button').click()
+ await page.reload();await page.selectOption('#task','10');await page.selectOption('#level','L2');await page.locator('#entries button').click()
  const pending=page.waitForEvent('download');await page.locator('#export').click()
  const file=await pending;const {annotations:[note]}=JSON.parse(await readFile(await file.path(),'utf8'))
  assert.equal(note.id,'10-L2');assert.equal(note.seconds,.25);assert.equal(note.level,'L2')

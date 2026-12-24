@@ -88,7 +88,7 @@ export function next(p,prev,a){
  if(end>(a==='deliver'?p.deadline:p.workDeadline)){s.outcome='timeout';return s}
  const i=side(a),fast=p.arrivals[0]<p.arrivals[1]?0:1
  function finish(ok){s.outcome=ok?'success':'failure'}
- if(a==='observe')s.phase=stationary.has(p.kind)?'work':'seen'
+ if(a==='observe')s.phase=stationary.has(p.kind)&&!p.approach?'work':'seen'
  else if(a==='walk')s.phase='work'
  else if(a.startsWith('route'))s.route=i
  else if(a.startsWith('cargo'))s.cargo=i

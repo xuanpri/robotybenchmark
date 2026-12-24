@@ -30,7 +30,7 @@ function dress(p,id,level){
  if(id==='wheel'){box(p,'wood',-3.44,.72,2.99,.44,1.44,.88,.035);plate(p,'ADMISSION','RIVERSIDE',-3.43,1.15,3.45,.77)}
  if(id==='ball'){box(p,'steel',4.82,.44,2.67,1.20,.88,.62,.055);box(p,'teal',4.82,.93,2.67,1.22,.1,.65,.035);for(const x of [4.48,4.72,4.98,5.21])cyl(p,'brass',x,1.08,2.67,.068,.23)}
 }
-export function sensors(e,width,height,panorama){
+export function sensors(e,width,height,panorama,extraDress){
  const rend=gpu(width,height),scene=new T.Scene();lighting(scene)
  const fixed=group(scene),moving=group(scene),id=e.id,r=e.r
  box(fixed,'#c7d1c6',0,-.69,0,200,.2,200)
@@ -48,7 +48,7 @@ export function sensors(e,width,height,panorama){
    plumes.push(plume)
   }
  }
- dress(fixed,id,e.level)
+ dress(fixed,id,e.level);extraDress?.(fixed)
  // Removable equipment lids have a separate static batch in the inspection edition.
  // The Limited eye still renders the complete enclosure.
  const cover=group(scene)
@@ -75,6 +75,12 @@ export function sensors(e,width,height,panorama){
  rend.shadowMap.autoUpdate=false;rend.shadowMap.needsUpdate=true
  moving.traverse(o=>{o.castShadow=false})
  const body=robot(scene,0,0,1);body.traverse(o=>{o.castShadow=false})
+ const opticalMast=id==='rotary'&&extraDress?group(body):null
+ if(opticalMast){
+  cyl(opticalMast,'steel',0,.32,0,.042,.64)
+  box(opticalMast,'porcelain',0,.65,0,.22,.18,.17,.034)
+  box(opticalMast,'ink',0,.65,.088,.14,.10,.022,.014)
+ }
  const targets=[]
  moving.traverse(o=>{if(o.userData.evidence)targets.push(o)})
  // Count the cue that carries phase, rather than the entire turning disk.
@@ -123,6 +129,15 @@ export function sensors(e,width,height,panorama){
   revise(s,body)
   limited.position.copy(body.position);limited.position.y+=1.03
   const [yaw,pitch]=b.angles;limited.lookAt(limited.position.clone().add(v(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))))
+  if(opticalMast){
+   const extension=b.phase==='observe'?(s.action==='prepare'?1-s.progress:1):0
+   opticalMast.visible=extension>.01;opticalMast.position.y=1.03
+   opticalMast.scale.y=extension
+   const gaze=limited.position.clone().add(v(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)))
+   limited.position.y+=.65*extension
+   gaze.lerp(v(e.level===2?.91:.46,1.30,.17),extension)
+   limited.lookAt(gaze)
+  }
  }
  function render(mode){
   if(!last||!eyes[mode])throw Error('Unbound sensor')
