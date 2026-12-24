@@ -27,6 +27,8 @@ function makeTarget(g,k,i){
  case 'rack':
   for(const x of [-.43,.43])for(const z of [-.22,.22])box(g,'iron',x,.69,z,.07,1.35,.07)
   for(const y of [.15,.70,1.22])box(g,'wood',0,y,0,1.02,.08,.59)
+  box(g,warm[i],0,1.27,.314,.46,.24,.037,.016)
+  for(let n=0;n<=i;n++)box(g,'porcelain',(n-i/2)*.112,1.27,.337,.057,.161,.02)
   break
  case 'lift':case 'walkway':
   box(g,'teal',0,.11,0,1.36,.19,.75)
@@ -61,7 +63,7 @@ export function frame(e,t=e.state().t){
  const physical=pose(e,t),[x,y,z]=physical.base
  let pushYaw=Math.PI
  if(['forklift','traffic','lift'].includes(e.p.kind)){
-  const leg=e.history.filter(r=>r.before.t<=t&&/^(walk|act|route)/.test(r.a)).at(-1)
+  const leg=e.history.filter(r=>r.before.t<t&&/^(walk|act|route)/.test(r.a)).at(-1)
   if(leg){
    const at=Math.min(t,leg.after.t),from=pose(e,Math.max(leg.before.t,at-.14)).base,to=pose(e,Math.min(leg.after.t,at+.10)).base
    if(Math.hypot(to[0]-from[0],to[2]-from[2])>.001)pushYaw=Math.atan2(to[0]-from[0],to[2]-from[2])
@@ -100,6 +102,13 @@ export function studio(id,renderer,art=null){
    const drape=group(scene)
    for(let j=0;j<5;j++)box(drape,j%2?'sage':'linen',j*.12-.24,.76,0,.13,1.4,.07)
    innerCurtains.push(drape)
+  }
+  if(kind==='lift'){
+   bar(obj,'teal',[.53,.19,.25],[.53,1.68,.25],.039)
+   const crank=group(obj,.53,1.56,.25)
+   cyl(crank,'marine',0,0,0,.24,.104).rotation.x=Math.PI/2
+   box(crank,warm[i],.092,0,.069,.25,.093,.047)
+   obj.userData.crank=crank
   }
   if(kind==='transfer'){
    obj.scale.x=2.95
@@ -157,6 +166,9 @@ export function studio(id,renderer,art=null){
  for(const dz of [-.26,.26])box(harvestBasket,'brass',0,.08,dz,.67,.15,.04)}
  const divider=box(scene,'orange',0,0,0,.14,.72,.57)
  const mast=group(body);cyl(mast,'steel',0,1.4,0,.045,.66)
+ const head=group(body)
+ box(head,'porcelain',0,0,0,.204,.15,.178,.022)
+ box(head,'ink',0,0,.092,.15,.079,.02)
  const moveFittings=art?.movingFittings(scene,kind)
  const full=lens(v(...stations[kind][2]),v(0,.60,-.32),48),limited=lens(v(0,1,0),v(0,0,0),63)
  art?.panorama?.(full,kind)
@@ -218,10 +230,27 @@ export function studio(id,renderer,art=null){
   }
   harvestBasket.position.set(x+.35,.64,z-.52)
   divider.visible=kind==='domino';divider.position.set(hand[0],hand[1]+.36,hand[2])
-  limited.position.set(x,y+1.48,z)
+  // Retract the raised observation head before entering the work bay.
+  const height={forklift:1.48,rack:1.87,parcel:1.32,traffic:1.45,lift:1.19,ferry:1.49,walkway:.61,crop:.90,curtain:1.01,tracer:1.82,bottle:.82,carousel:.64}[kind]||0
+  const extension=height*Math.max(0,Math.min(1,(1.75-t)/.75))
+  mast.scale.y=1+extension/.66
+  mast.position.y=-1.07*extension/.66
+  head.visible=extension>.02;head.position.y=1.67+extension
+  limited.position.set(x,y+1.48+extension,z)
   const gaze=v(...f.gaze)
   if(stroke&&usingHand&&kind!=='parcel'){gaze.y=Math.max(.30,gaze.y)}
   art?.aim?.(gaze,f)
+  if(extension){
+   const initial={forklift:[-2.56,.59,-.97],rack:[-2.35,.87,-.98],parcel:[-2.07,.76,-.58],traffic:[-1.48,.48,-.97],lift:[-.35,.17,-1.22],ferry:[1.17,.77,-2.02],walkway:[-1.32,.75,-1],crop:[0,.87,-.87],curtain:[-.02,.84,-.24],tracer:[-2.28,1,-1.60],bottle:[-2.80,.28,-1.6],carousel:[.18,1.07,-1.17]}[kind]
+   gaze.lerp(v(...initial),extension/height)
+  }
+  if(kind==='ferry'&&t>1.25&&!stroke)gaze.set(x+.53,.44,z+.31)
+  if(kind==='bottle'&&t>=2&&!stroke)gaze.set(x+.72,.19,z+.63)
+  if(kind==='transfer'&&stroke){
+   limited.position.y+=1.26*Math.min(1,stroke.f*4+(stroke.a==='deliver'?1:0))
+   gaze.fromArray(hand)
+  }
+  if(kind==='walkway'&&stroke?.a==='act')gaze.set(x+1.5,y+1.02,z)
   limited.lookAt(gaze)
   targets.forEach((g,i)=>{
    const q=motion(p,i,t),phase=(t-1)/(p.arrivals[i]-1),lane=-.2-1.65*i
@@ -242,14 +271,18 @@ export function studio(id,renderer,art=null){
     g.rotation.y=q*3.20+i*1.06
     const pole=g.children.find(o=>o.userData.suspension),length=Math.max(.2,2.48-g.position.y-.35)
     pole.scale.y=length;pole.position.y=.35+length/2;break}
+   case 'lift':g.userData.crank.rotation.z=(phase-1)*.48*Math.PI;break
    case 'bottle':g.rotation.y=-q;break
-   case 'curtain':g.scale.x=.75+.55*Math.abs(q)
+   case 'curtain':g.scale.x=.68+.44*Math.abs(q)
     if(innerCurtains[i])innerCurtains[i].position.set(sign(i)*1.45+.92*Math.cos(motion(p,1-i,t)*2.4+.72),.14,-.40)
     break
    case 'domino':{
     g.position.set(0,0,0)
     const stopped=state.outcome==='success'&&i===(state.route??0)
-    g.children.forEach((hinge,j)=>hinge.rotation.z=stopped&&j>=10?0:-1.35*Math.min(1,Math.max(0,phase*8+2-j)))
+    // Both waves leave the same physical fork at the same instant.
+    const fork=1+.36*(p.arrivals[0]-1)
+    const front=t<=fork?2+4*(t-1)/(fork-1):6+4*(t-fork)/(p.arrivals[i]-fork)
+    g.children.forEach((hinge,j)=>hinge.rotation.z=stopped&&j>=10?0:-1.35*Math.min(1,Math.max(0,front-j)))
     break}
    }
    const objectIsTarget=['parcel','crate','bottle'].includes(kind)

@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 const result=[],sites=process.argv.slice(2)
-const ids=Array.from({length:64},(_,i)=>(21+Math.floor(i/2))+'-L'+(1+i%2)).filter(id=>!sites.length||sites.includes(id.slice(0,2)))
+const ids=Array.from({length:76},(_,i)=>(15+Math.floor(i/2))+'-L'+(1+i%2)).filter(id=>sites.length?sites.includes(id.slice(0,2)):Number(id.slice(0,2))>=21)
 await laboratory(async page=>{
  await page.unroute('**/*')
  for(const file of ['gallery.html','gallery-review.html']){

@@ -1,5 +1,8 @@
+import {fitted} from '../../style-review/palette/places'
 import {servicePose,handledParts,garageDeck} from '../../style-review/process-motion'
+import {refit,revised,framing} from '../../style-review/layout/refit'
 import {decorate,enabled} from '../../style-review/range'
+import {milkService} from '../../style-review/logic/kitchen'
 import {packing} from './ice'
 import {T,robot,lighting,pot} from '../../assets/kit'
 import {coffeeService} from './coffee'
@@ -21,7 +24,7 @@ const route=(points,u)=>{
 }
 const outdoor=new Set(['rail','lock','orchard','shade','spray','swing','laundry'])
 const home=new Set(['milk','coffee','ice','bath','laundry','feeder'])
-const freight=new Set(['rail','lock','press','spray','swing','garage','collapse','power','queue'])
+const freight=new Set(['rail','press','spray','swing','garage','collapse','power','queue'])
 const collecting=new Set(['ice','orchard','forge','feeder','laundry','coffee','fluid','arms','pinball','coaster'])
 function shell(p,w,plan){
  const k=w.family,open=outdoor.has(k),floor=home.has(k)?'porcelain':open?'sage':'concrete'
@@ -43,7 +46,7 @@ function shell(p,w,plan){
  // Access strip terminates at the operator's side of the equipment.
  const [ox,,oz]=plan.here,[wx,,wz]=plan.station
  const strip=group(p,(wx+ox)/2,0,(wz+oz)/2);strip.rotation.y=-Math.atan2(wz-oz,wx-ox)
- walkway(strip,0,0,Math.hypot(wx-ox,wz-oz)+.64,.76,open?'concrete':home.has(k)?'wood':'iron')
+ if(!fitted(w.site)&&!revised(w.site))walkway(strip,0,0,Math.hypot(wx-ox,wz-oz)+.64,.76,open?'concrete':home.has(k)?'wood':'iron')
 
 }
 function luggage(p,k){
@@ -62,9 +65,10 @@ export function rig(e,renderer,inspectTrajectory){
  const prep=group(ground,...plan.point([0,0,0]));prep.rotation.y=plan.yaw
  lighting(scene);shell(ground,w,plan);architecture(ground,w);finishes(ground,w,prep)
  if(enabled(w.site))decorate(ground,w.site)
+ refit(ground,w.site,prep,w.l2)
  const env=apparatus(ground,w,prep),body=robot(scene,0,0,.94),hand=group(scene),load=luggage(scene,w.family)
  const reviewed=enabled(w.site)
- const handling=reviewed?handledParts(scene,e,env.signals,env.ports,plan):null
+ const handling=w.family==='milk'?milkService(scene,e,plan):reviewed?handledParts(scene,e,env.signals,env.ports,plan):null
  const pack=w.family==='ice'?packing(scene,e,plan,env.signals):null
  const coffee=w.family==='coffee'?coffeeService(scene,e,plan):null
  const respond=mechanisms(scene,w,env.ports,plan)
@@ -74,6 +78,14 @@ export function rig(e,renderer,inspectTrajectory){
  const full=new T.PerspectiveCamera(39,1.6,.035,80),limited=new T.PerspectiveCamera(70,1.6,.035,80)
  const eyes={milk:[-3.8,4.9,7.6],coffee:[3.6,6.9,6.7],forge:[-3.7,4.6,7.7],arms:[3.7,5.1,7.7],press:[3.1,5.4,7.9],orchard:[-3.9,5.1,7.8],bath:[-3.5,6.7,7.3],laundry:[3.7,5.0,8.2],feeder:[-4.1,4.9,8.1],spray:[-3.0,6.1,7.7],swing:[3.2,5.3,7.6],smoke:[-2.9,7.8,6.0],collapse:[3.0,7.3,7.0],queue:[-3.4,6.3,7.5],rail:[2.4,8.9,5.7],lock:[4,8.5,6.3],garage:[3.5,8.8,6],shade:[4.4,7.8,7.3],pendulum:[3.8,4.4,8],ice:[3.3,6.2,7.6],coaster:[4.5,5.4,7.4],pinball:[3.8,7.2,7.3]}
  full.position.set(...(eyes[w.family]||[4.3,6.25,8.0]));full.lookAt(.12,.65,.20)
+ if(fitted(w.site)){
+  const wide=['rail','smoke','garage'].includes(w.family)
+  full.lookAt(0,wide?.65:.79,wide?.25:-.15)
+  full.fov=wide?40:36
+  full.updateProjectionMatrix()
+ }
+ const lens=revised(w.site)&&framing[w.site.slice(0,2)]
+ if(lens){full.position.set(...lens[0]);full.lookAt(...lens[1]);full.fov=lens[2];full.updateProjectionMatrix()}
  for(const moving of [body,hand,load,link,...env.signals])moving.traverse(o=>{o.castShadow=false})
  // Material IDs in the shared kit depend on which gallery card was opened first.
  // Give coincident opaque surfaces a stable drawing order in this scene.
@@ -86,18 +98,23 @@ export function rig(e,renderer,inspectTrajectory){
  function sample(t){
   let base=here,aim=[0,1.05,-1.02],tip=[here[0]+.31,.61,here[2]-.28],state=e.history[0]?.before||e.state(),holding=false
   for(const h of e.history){
-   if(t<h.before.t)break
+   if(t<=h.before.t&&h.before.t>0)break
    const f=clamp((t-h.before.t)/(h.after.t-h.before.t)),a=h.a
-   const idx=a==='right'||a==='cover1'||a==='cold1'||a==='nozzle1'?1:a==='trigger'?h.before.locked||0:a==='finish'?1:0
+   const idx=a==='insulated'||a==='right'||a==='cover1'||a==='cold1'||a==='nozzle1'?1:a==='trigger'?h.before.locked||0:a==='finish'?1:0
    let port=targetPoint(idx)
+   if(w.family==='lift'&&['left','right'].includes(a))port=[port[0]+.75,1.04,.27]
    if(w.family==='ice'&&a.startsWith('cold'))port=plan.point([2.85+(idx?.25:-.25),.96,2.81])
-   if(w.family==='lock')port=[idx?2.90:-2.90,.87,.56]
+   if(w.family==='lock')port=plan.point([2.90,.99,2.54])
    if(w.family==='shade')port=plan.point([2.82+(idx?.19:-.19),.99,2.65])
    if(w.family==='bath')port=plan.point([2.85+(idx?.32:-.32),.83,3.01])
    const from=base,oldtip=tip
    if(a==='prepare'){
     base=route([from,[from[0],0,station[2]],station],f)
     aim=move([0,1.05,-1.02],plan.point([2.86,.91,3.08]),clamp((f-.10)/.58))
+    if(w.family==='spray'){
+     base=route([from,[-1.65,0,2.35],station],f)
+     aim=move(move([0,1.05,-1.02],[base[0]-.31,.28,base[2]+.26],clamp(f*2.5)),plan.point([2.86,.91,3.08]),clamp((f-.66)/.34))
+    }
     tip=move(oldtip,plan.point([2.85,.87,2.67]),f);holding=f>.8&&freight.has(w.family)
    }else if(['observe','wait'].includes(a)){/* preserve the last delivered pose */}
    else if(a==='bare'||a==='insulated'||(a.startsWith('cover')||a.startsWith('cold'))){
@@ -105,7 +122,7 @@ export function rig(e,renderer,inspectTrajectory){
     if(a.startsWith('cover')||a.startsWith('cold')&&w.family!=='ice')base=route([from,[port[0],0,1.7],[port[0],0,port[2]+.65]],f)
     tip=move(oldtip,dest,f);aim=move(aim,dest,f)
    }else if(a==='deliver'){
-    const port=targetPoint(state.events.at(-1)?.lane??0)
+    port=targetPoint(state.events.at(-1)?.lane??0)
     const stay=['gear','shade','bath','arms','pendulum','coffee','feeder','fluid','lift','forge','coaster','pinball'].includes(w.family)
     const dest=w.family==='lock'?[from[0],0,from[2]+.35]:w.family==='forge'?[-2.93,0,1.50]:stay?(w.family==='lift'?[port[0],0,port[2]-.70]:from):freight.has(w.family)?[from[0],0,Math.max(-2.5,from[2]-.92)]:station
     base=route([from,...(freight.has(w.family)||stay?[]:[[from[0],0,1.74],[station[0],0,1.74]]),dest],f)
@@ -121,6 +138,16 @@ export function rig(e,renderer,inspectTrajectory){
     }
     aim=move(aim,port,clamp(f*2));holding=freight.has(w.family)||f>=.80&&collecting.has(w.family)
    }
+   if(w.family==='lock'&&!['observe','prepare','wait'].includes(a)){
+    base=station
+    tip=move(oldtip,port,clamp(f*3))
+    aim=move(aim,a==='deliver'?[0,.67,-1.89]:port,f)
+    holding=false
+   }
+   if(w.family==='forge'&&['insulated','bare'].includes(a)){
+    const grab=plan.point([2.90+(idx?.29:-.32),.97,2.95])
+    tip=move(oldtip,grab,f);aim=move(aim,grab,f)
+   }
    if(w.family==='lift'&&a==='deliver'){
     const lane=h.before.events[0].lane,end=h.after.t,arrival=w.times[lane]
     const elapsed=h.before.t+f*(end-h.before.t)
@@ -130,13 +157,24 @@ export function rig(e,renderer,inspectTrajectory){
     aim=[base[0],1.10,-2.0]
    }
    if(reviewed)({base,tip,aim}=servicePose(w,a,f,base,tip,aim,from,oldtip,port,station,route,plan))
+   if(w.kind==='exit'&&a==='deliver'){
+    // Hold the receiver at the selected outlet until the simulated arrival.
+    const arrival=Math.max(h.before.t,w.times[0])
+    const u=clamp((t-arrival)/Math.max(.01,h.after.t-arrival))
+    base=route([from,[from[0],0,1.73],[station[0],0,1.73],station],clamp((u-.13)/.62))
+    const counter=plan.point([2.85,.92,2.96])
+    tip=move(move(port,[base[0]+.13,.90,base[2]-.35],clamp(u/.18)),counter,clamp((u-.72)/.28))
+    aim=tip
+   }
    state=f===1?h.after:h.before
    if(f<1)break
   }
   return {base,aim,tip,state,holding}
  }
  function sync(t){
-  pose=sample(t);coffee?.sync(t,pose);pack?.(t,pose);const {base,aim,tip,state,holding}=pose
+  pose=sample(t);coffee?.sync(t,pose);pack?.(t,pose)
+  env.update(t,pose.state);handling?.(t,pose)
+  const {base,aim,tip,state,holding}=pose
   body.position.fromArray(base);body.rotation.y=Math.atan2(aim[0]-base[0],aim[2]-base[2])
   hand.position.fromArray(tip);hand.rotation.y=body.rotation.y
   const shoulder=v(base[0]+.24,(reviewed?base[1]:0)+.68,base[2]),end=v(...tip),direction=end.clone().sub(shoulder)
@@ -145,8 +183,11 @@ export function rig(e,renderer,inspectTrajectory){
   if(reviewed&&w.family==='garage'){
    load.rotation.x=Math.atan2(garageDeck(tip[0],tip[2]-.20)-garageDeck(tip[0],tip[2]+.20),.40)
   }
-  limited.position.set(base[0],(reviewed?base[1]:0)+1.50,base[2]);limited.lookAt(...aim)
-  env.update(t,state);handling?.(t,pose);respond(t,state,e.history.find(h=>h.before.t<=t&&h.after.t>t),pose)
+  if(w.family==='gear'&&t<=1.75)aim[1]+=.24*clamp((1.75-t)/.75)
+  if(w.family==='lift'&&t<=1.75)aim[1]+=1.09*clamp((1.75-t)/.75)
+  if(w.family==='milk'&&t<=1.75)aim[1]+=.32*clamp((1.75-t)/.75)
+  limited.position.set(base[0],(reviewed?base[1]:0)+1.50+.35*(pose.inspection||0),base[2]);limited.lookAt(...aim)
+  respond(t,state,e.history.find(h=>h.before.t<=t&&h.after.t>t),pose)
  }
  function render(eye,mask=[]){
   const fullView=eye==='full';body.visible=fullView;for(const j of mask)env.signals[j].visible=false
@@ -155,7 +196,7 @@ export function rig(e,renderer,inspectTrajectory){
   for(const j of mask)env.signals[j].visible=true
   return canvas
  }
- inspectTrajectory?.(sample)
+ inspectTrajectory?.(sample,{scene,sync})
  sync(0);render('full');return {sync,render,count:env.signals.length,dispose(){
    scene.traverse(o=>{
     if(o.geometry?.type==='TubeGeometry')o.geometry.dispose()

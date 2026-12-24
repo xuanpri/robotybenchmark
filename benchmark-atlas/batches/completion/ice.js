@@ -1,4 +1,5 @@
 // One hinged cold box travels from the dispenser to the display and sealing cradle.
+import active from '../../style-review/layout/active.json'
 import {group,box,cyl,oval,bar} from './fittings'
 import {clamp,mix} from './tasks'
 const lerp=(a,b,f)=>a.map((v,i)=>mix(v,b[i],f))
@@ -21,12 +22,37 @@ export function packing(scene,e,plan,targets){
   box(carton,'lake',sign*(wide/2-.023),h/2,0,.05,h,d,.016)
   box(carton,'teal',0,h/2,sign*(d/2-.023),wide,h,.05,.016)}
  carton.rotation.y=plan.yaw
- const hinge=group(carton,0,h,-d/2)
- box(hinge,'porcelain',0,0,d/2,wide+.025,.061,d+.02,.022)
+ const rear=active.includes('05'),mount=group(carton,0,h,rear?d/2:-d/2)
+ if(rear)mount.rotation.y=Math.PI
+ const hinge=group(mount)
+ if(rear){
+  for(const sign of [-1,1]){
+   bar(mount,'steel',[wide*.25*sign,0,0],[wide*.39*sign,0,0],.033)
+   box(carton,'steel',sign*wide*.36,.31,-d/2-.008,.047,.56,.023,.009)
+  }
+  box(carton,'oak',0,.43,-d/2-.034,.31,.064,.061,.014)
+ }
+ // A clear inspection pane leaves the packed portions visible after sealing.
+ for(const side of [-1,1]){
+  box(hinge,'porcelain',side*(wide/2-.039),0,d/2,.10,.061,d+.02,.014)
+  box(hinge,'porcelain',0,0,d/2+side*(d/2-.045),wide-.17,.061,.11,.014)
+ }
+ box(hinge,'glass',0,0,d/2,wide-.17,.024,d-.18)
  box(hinge,'orange',0,0,d+.016,.14,.075,.043,.018)
+ const liners=[-.30,.30].map(x=>{
+  const pad=group(carton,x,.065,0)
+  box(pad,'lake',0,.018,0,.51,.031,.68,.014)
+  for(const z of [-.31,.31])box(pad,'steel',0,.055,z,.50,.078,.05)
+  return pad
+ })
  const dock=plan.point([2.85,.89,2.81])
  const home=targets.map(g=>g.position.toArray())
  return (t,pose)=>{
+  const cold=e.history.find(h=>h.a.startsWith('cold'))
+  liners.forEach((pad,i)=>{
+   pad.visible=!!cold&&t>cold.before.t&&cold.a==='cold'+i
+   if(pad.visible)pad.position.y=.065+.39*(1-clamp(t-cold.before.t))
+  })
   const events=e.history,prep=events.find(r=>r.a==='prepare'),delivery=events.find(r=>r.a==='deliver')
   const progress=r=>r?clamp((t-r.before.t)/(r.after.t-r.before.t)):0
   const held=[pose.base[0],.77,pose.base[2]-.46]
@@ -38,7 +64,7 @@ export function packing(scene,e,plan,targets){
   held[2]+=mix(ready[2]-station[2]+.46,0,turn)
   let position=lerp(dock,held,clamp((progress(prep)-.67)/.33))
   const drop=progress(delivery);position=lerp(position,dock,clamp((drop-.64)/.26))
-  carton.position.fromArray(position);hinge.rotation.x=-1.78*(1-clamp((drop-.82)/.18))
+  carton.position.fromArray(position);hinge.rotation.x=(rear?-1.6:-1.78)*(1-clamp((drop-.82)/.18))
   for(let i=0;i<targets.length;i++){
    const action=events.find(r=>r.a===(i?'right':'left')),f=progress(action),u=clamp((f-.52)/.48)
    const offset=e.w.l2?(i?.30:-.30):0
@@ -46,6 +72,10 @@ export function packing(scene,e,plan,targets){
    const loc=lerp(home[i],inside,u);loc[1]+=.43*Math.sin(Math.PI*u)
    targets[i].position.fromArray(loc)
    if(f>.52&&f<1){pose.tip=[loc[0]+.14,loc[1]+.14,loc[2]];pose.aim=loc}
+  }
+  if(prep){
+   const up=clamp((t-prep.before.t-1.1)/.6)*(1-turn)+clamp((drop-.42)/.37)
+   pose.inspection=up
   }
   if(prep&&t>=prep.before.t+1.6&&(!events.some(r=>['left','right'].includes(r.a)&&t>r.before.t)||drop>0))pose.aim=[position[0],position[1]+.20,position[2]]
  }

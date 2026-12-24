@@ -52,7 +52,7 @@ export function episode(level,seed){
   const pots=[-1,1].map(sign=>({x:sign*.97,y:1.25,z:.15}))
   let hand=null
   for(const r of records){
-   if(time<r.start)break
+   if(time<=r.start&&r.start>0)break
    if(r.id==='left'||r.id==='right'){
     const i=Number(r.id==='right'),sign=i?1:-1,p=progress(r),pot=pots[i]
     const grip=[pot.x,1.49,.85],lift=[pot.x,1.69,.85],drop=[sign*2.04,1.49,level===1?3.50:2.15]

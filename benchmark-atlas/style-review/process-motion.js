@@ -1,4 +1,4 @@
-import {clamp,mix,phase} from '../batches/completion/tasks'
+import {clamp,mix,phase,apparatusState} from '../batches/completion/tasks'
 import {group,box,cyl,bar,oval,ring} from '../assets/kit'
 const lerp=(a,b,f)=>a.map((x,i)=>mix(x,b[i],clamp(f)))
 // Ground clearances are measured from the apparatus front edge, in world metres.
@@ -7,6 +7,10 @@ export function garageDeck(x,z){
  if(Math.abs(Math.abs(x)-1.52)>.68||z>-.17)return 0
  if(z>-.65)return .145*clamp((-.17-z)/.48)
  return .145+.58*clamp((-.65-z)/2.27)
+}
+function powerTransfer(base,lane,portX,f,rise=0){
+ const start=[base[0]+(lane?.28:-.28),.365,base[2]-.53]
+ return lerp(start,[portX,.45+rise,-.90],(f-.77)/.23)
 }
 export function servicePose(w,a,f,base,tip,aim,from,oldtip,port,station,route,plan){
  const k=w.family
@@ -22,9 +26,18 @@ export function servicePose(w,a,f,base,tip,aim,from,oldtip,port,station,route,pl
  }
  if(['fluid','feeder','coaster','pinball'].includes(k)&&a==='deliver'){
   base=route([from,[from[0],0,1.73],[station[0],0,1.73],station],clamp((f-.19)/.57))
-  const counter=plan.point([2.85,k==='fluid'?.78:k==='feeder'?.16:.92,2.96])
+  const counter=plan.point([2.85,k==='fluid'?.78:k==='feeder'?.12:.92,2.96])
   tip=lerp(lerp(oldtip,[base[0]+.13,.86,base[2]-.35],f/.20),counter,(f-.70)/.30)
   aim=lerp(port,tip,clamp(f/.25))
+ }
+ if(k==='power'&&a==='deliver'){
+  tip=lerp(oldtip,[from[0]+.18,.75,from[2]-.26],f)
+  aim=lerp(oldtip,[from[0],1.42,-.90],f)
+ }
+ if(k==='power'&&['left','right'].includes(a)){
+  const pos=powerTransfer(base,Number(a==='right'),port[0],f)
+  const grip=[pos[0],pos[1]+.28,pos[2]+.255]
+  tip=lerp([base[0]+.14,.70,base[2]-.15],grip,clamp((f-.57)/.20));aim=lerp(aim,grip,clamp((f-.62)/.38))
  }
  if(k==='forge'&&a==='deliver'){
   const die=[-2.93,.90,.86]
@@ -34,9 +47,21 @@ export function servicePose(w,a,f,base,tip,aim,from,oldtip,port,station,route,pl
  if(['spray','swing'].includes(k)&&['left','right','finish','deliver'].includes(a)){
   // Cross the moving stream or pendulum plane beside its fixed mast.
   const side=port[0]+(port[0]<0?.74:-.74)
-  const end=[side,0,a==='deliver'?-2.12:(a==='right'?.45:-1.29)]
-  base=a==='deliver'?lerp(from,[from[0],0,-2.12],f):route([from,[from[0],0,1.54],[side,0,1.54],end],f)
+  const west=[-.78,0,-.91],east=[.78,0,-.91],rest=[0,0,-.91]
+  if(a==='deliver')base=lerp(from,[from[0],0,-2.16],f)
+  else if(a==='finish')base=route([from,east,[.78,0,-1.33]],f)
+  else{
+   const front=[-.78,0,1.54]
+   const entry=route([from,front,west],clamp(f*(a==='right'?2:3)))
+   const u=clamp((f-(a==='right'?.5:1/3))/(a==='right'?.5:2/3))
+   base=a==='right'?lerp(entry,rest,u):w.l2?route([entry,rest,east,[.78,0,-1.33]],u):lerp(entry,[side,0,-1.33],u)
+  }
   tip=[base[0],.62,base[2]-.48];aim=[base[0],.57,base[2]-.92]
+ }
+ if(k==='smoke'&&a==='deliver'){
+  base=lerp(from,[from[0],0,-3.67],f)
+  tip=[base[0]+.24,.60,base[2]-.28]
+  aim=[base[0],.92,-4.81]
  }
  if(k==='collapse'&&['left','right','deliver'].includes(a)){
   if(a==='deliver')base=lerp(from,[from[0],0,-3.03],f)
@@ -58,9 +83,51 @@ function carrier(p,height,width,offset){
 }
 export function handledParts(p,e,signals,ports,plan){
  const k=e.w.family
+ if(k==='press'){
+  const tray=group(p)
+  box(tray,'steel',0,0,0,.69,.048,.41,.01)
+  box(tray,'orange',0,.085,0,.46,.124,.26,.015)
+  const home=plan.point([2.89,1.115,2.96])
+  return (t,pose)=>{
+   let pos=home
+   for(const h of e.history){
+    const a=h.a
+    if(t<=h.before.t)break
+    const u=clamp((t-h.before.t)/(h.after.t-h.before.t))
+    if(a==='prepare')pos=lerp(home,[-2.67,.866,-.75],(u-.58)/.42)
+    if(a==='left'||a==='right'||a==='finish'){
+     const end=a==='right'?0:e.w.l2?2.67:-.42
+     const start=a==='finish'?0:-2.67
+     pos=[start+(end-start)*u,.866,-.75]
+     pose.tip=[pos[0],.96,-.52];pose.aim=pos
+    }
+    if(a==='deliver'){
+     pos=lerp(pos,[pose.base[0],.86,pose.base[2]-.43],u)
+     pose.tip=[pos[0],.95,pos[2]+.19];pose.aim=pos
+    }
+   }
+   tray.position.fromArray(pos)
+  }
+ }
  if(k==='forge'){
   const starts=signals.map(o=>o.position.toArray())
+  const tongs=[-.32,.29].map((dx,i)=>{
+   const g=group(p)
+   for(const d of [-1,1]){
+    bar(g,i?'teal':'steel',[d*.052,0,.22],[d*.046,0,-.10],i?.048:.027)
+    bar(g,'iron',[d*.046,0,-.10],[d*.155,-.12,-.24],.029)
+    bar(g,'iron',[d*.155,-.12,-.24],[d*.134,-.21,-.26],.028)
+   }
+   cyl(g,'brass',0,0,-.07,.064,.065)
+   return {g,rest:plan.point([2.90+dx,.97,2.95])}
+  })
   return (t,pose)=>{
+   const selected=e.history.find(h=>h.a==='bare'||h.a==='insulated'||(!e.w.l2&&h.a==='prepare'))
+   for(const [i,{g,rest}] of tongs.entries()){
+    const picked=selected&&t>=selected.after.t&&i===Number(selected.a==='insulated')
+    g.position.fromArray(picked?pose.tip:rest);g.rotation.y=picked?0:plan.yaw
+    g.rotation.x=picked?0:.34
+   }
    const completed=e.history.filter(h=>['left','right'].includes(h.a)&&h.after.events.at(-1)?.ok&&h.before.t<=t)
    const release=e.history.find(h=>h.a==='deliver'),f=release?clamp((t-release.before.t)/(release.after.t-release.before.t)):0
    for(let i=0;i<signals.length;i++){
@@ -77,10 +144,9 @@ export function handledParts(p,e,signals,ports,plan){
  if(k==='pinball'||k==='coaster'){
   const delivery=e.history.find(h=>h.a==='deliver')
   return(t,pose)=>{
-   if(!delivery||t<delivery.before.t)return
+   if(!delivery||t<e.w.times[0]||t<delivery.before.t)return
    const port=ports[delivery.before.events.at(-1)?.lane??0]
-   const u=clamp((t-delivery.before.t)/(delivery.after.t-delivery.before.t))
-   const tray=lerp(port,pose.tip,clamp(u/.18))
+   const tray=lerp(port,pose.tip,clamp((t-e.w.times[0])/.24))
    signals[0].position.fromArray([tray[0],tray[1],tray[2]])
   }
  }
@@ -88,6 +154,7 @@ export function handledParts(p,e,signals,ports,plan){
   const shelf=carrier(p,.35,1.11,-.53)
   const cargo=ports.map((port,i)=>{
    const g=group(p)
+   g.name='lift-cargo-'+i
    box(g,'wood',0,.22,0,.52,.42,.48,.03)
    for(const dx of [-.18,.18])box(g,'teal',dx,.22,0,.046,.44,.49,.009)
    const lift=group(p,port[0],.40,-.90)
@@ -100,11 +167,11 @@ export function handledParts(p,e,signals,ports,plan){
    const h=e.history.find(h=>h.a===(i?'right':'left')),prep=e.history.find(h=>h.a==='prepare')
    const fraction=h=>h?clamp((t-h.before.t)/(h.after.t-h.before.t)):0
    const start=plan.point([2.83+(i?.29:-.29),.78,2.96]),slot=[ports[i][0],.45,-.90]
-   const cart=[pose.base[0]+(i?.28:-.28),.35,pose.base[2]-.53]
+   const cart=[pose.base[0]+(i?.28:-.28),.365,pose.base[2]-.53]
    const u=fraction(h),rise=h&&h.after.events.at(-1)?.ok?clamp(t-h.after.t)*.85:0
    lift.position.y=.40+rise;slot[1]+=rise
-   const pos=lerp(lerp(start,cart,(fraction(prep)-.55)/.45),slot,(u-.55)/.45)
-   pos[1]+=.30*Math.sin(Math.PI*clamp((u-.55)/.45));g.position.fromArray(pos)
+   const pos=u>.77?powerTransfer(pose.base,i,slot[0],u,rise):lerp(start,cart,(fraction(prep)-.55)/.45)
+   g.position.fromArray(pos)
   })
  }
  if(k==='feeder'||k==='fluid'){
@@ -119,8 +186,11 @@ export function handledParts(p,e,signals,ports,plan){
    }
    ring(g,'steel',0,height,0,r,.013).rotation.x=Math.PI/2
    const fill=group(g)
-   if(fluid)cyl(fill,'water',0,.077,0,r*.87,.088)
-   else for(let n=0;n<11;n++){const a=n*2.4,b=r*.65*Math.sqrt(n/11);oval(fill,'oak',b*Math.cos(a),.062,b*Math.sin(a),.034,.032,.038)}
+   if(fluid){
+    cyl(fill,i?'lake':'orange',0,.088,0,r*.87,.174)
+    for(const y of [.082,.125,.168])ring(g,'steel',0,y,0,r+.005,.005).rotation.x=Math.PI/2
+   }
+   else for(let n=0;n<11;n++){const a=n*2.4,b=r*.65*Math.sqrt(n/11);oval(fill,i?'clay':'oak',b*Math.cos(a),.062,b*Math.sin(a),.034,.032,.038)}
    return {g,fill}
   })
   return(t,pose)=>cups.forEach(({g,fill},i)=>{
@@ -128,14 +198,24 @@ export function handledParts(p,e,signals,ports,plan){
    const h=e.history.find(h=>h.a===(i?'right':'left')),start=plan.point([2.85+(i?.29:-.29),fluid?.79:.12,2.96])
    const port=ports[i],end=[port[0],fluid?.805:.055,port[2]]
    const u=h?clamp((t-h.before.t)/(h.after.t-h.before.t)):0
-   const hand=[pose.base[0]+(i?.18:-.18),.73,pose.base[2]-.39]
+   const spacing=fluid?.18:.24
+   const hand=[pose.base[0]+(i?spacing:-spacing),.73,pose.base[2]-.39]
    const prep=e.history.find(h=>h.a==='prepare'),grab=prep?clamp((t-prep.before.t)/(prep.after.t-prep.before.t)):0
    g.position.fromArray(lerp(lerp(start,hand,(grab-.65)/.35),end,(u-.58)/.42))
-   fill.visible=pose.state.events.some(v=>v.ok&&v.lane===i)
+   const accepted=pose.state.events.some(v=>v.ok&&v.lane===i)
+   fill.visible=accepted||fluid&&u>.72&&u<1
+   if(fluid&&h){
+    // The dispensing valve meters one second, using the runner's four trapezoids.
+    const flow=j=>apparatusState(e.w,i,h.after.t-1+j/4).flow
+    let volume=0
+    for(let j=0;j<4;j++)volume+=(flow(j)+flow(j+1))/8
+    fill.scale.y=volume*clamp((u-.72)/.28)
+    fill.position.y=.036
+   }
    const delivery=e.history.find(h=>h.a==='deliver')
    if(fill.visible&&delivery&&t>=delivery.before.t){
     const u=clamp((t-delivery.before.t)/(delivery.after.t-delivery.before.t))
-    const carry=[pose.tip[0]+(i?.19:-.19),pose.tip[1],pose.tip[2]]
+    const carry=[pose.tip[0]+(i?1:-1)*(fluid?.19:spacing),pose.tip[1],pose.tip[2]]
     g.position.fromArray(lerp(end,carry,u/.30))
    }
   })
@@ -172,7 +252,11 @@ export function handledParts(p,e,signals,ports,plan){
    const prep=e.history.find(h=>h.a==='prepare'),grab=prep?clamp(t-prep.after.t+.38,0,.38)/.38:0
    const held=[pose.base[0]+.24,.94,pose.base[2]-.33]
    const u=h?clamp((t-h.before.t)/(h.after.t-h.before.t)):0
-   coupling.position.fromArray(lerp(lerp(start,held,grab),dest,(u-.62)/.38))
+   const arm=signals[i],theta=(i?Math.PI:0)+.97*Math.sin(3.2*(phase(e.w,i,t)-1))
+   const caught=pose.state.events.some(h=>h.ok&&h.lane===i)
+   const jaw=[arm.position.x+1.02*Math.cos(theta),1.116,arm.position.z-1.02*Math.sin(theta)]
+   coupling.position.fromArray(caught?jaw:lerp(lerp(start,held,grab),jaw,(u-.62)/.38))
+   if(caught)pose.aim=jaw
   }
  }
  return null

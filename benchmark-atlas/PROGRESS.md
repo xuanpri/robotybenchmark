@@ -77,3 +77,37 @@ The [v2 validation table](embodied-v2/VALIDATION.md) records 160 successful deve
 新增 52 关各在种子 0–7 运行单世界 Oracle，416/416 成功。视觉抽查覆盖种子 0 的真实操作轨迹，52/52 达标。两版逐关比对了时钟、观察、遮挡、关键决定和交付的归档双画面，并在批注版手动执行命令。本轮未做配对认证。原有 52 关的封面、时间线标记及开场、中段、终点的 312 幅双机位渲染与冻结基线一致，原有两套测试通过 24 + 22 项。
 
 [全量浏览图库](collection/gallery.html) · [逐帧批注图库](collection/gallery-review.html) · [五批逐关复核记录与复现命令](batches/completion/验收记录.md) · [26 个新增场地全景](batches/completion/checks/all-sites.jpg)
+
+### Collection · 场地 21–52 的风格与净空复查
+
+按场地逐一检查 32 个场地、64 个 L1/L2 关卡。29 个场地调整模型、操作动线或相机，31 摩天轮、36 客厅清洁和 41 火场保留原造景。两版图库的展示种子按 0.25 秒间隔归档 2,540 个同步时刻，逐关验证手动动作可回放至成功。指定底座和推车净空、45 的货箱与仪表间距单独记录。本轮没有新增配对认证。
+
+[逐场改动与完整时间线](style-review/21-52逐场自查.md) · [造景流程](SCENE-PIPELINE.md) · [浏览图库](collection/gallery.html) · [批注图库](collection/gallery-review.html)
+
+### Collection · 首批色调与空间密度对照
+
+参照 41、31、27、16、10、01 重做 15、22–26、30、33、34、42、43、48、49、51、52 的大面材质、场地边界和工位配套。两版图库均有 30 张封面更新，其余 74 张与本轮备份逐字节相同。开发种子 0 共 30 条回放、1,062 个同步时刻，检查了整条双视角时间线、决定前遮挡和手动操作。本轮只做视觉与交互复查。
+
+[L1 对照](style-review/palette/L1.jpg) · [L2 对照](style-review/palette/L2.jpg) · [逐场记录](style-review/风格审阅记录.md) · [本轮前的图库](style-review/palette/before.html)
+
+### Collection · 第一步风格与布局修订，等待审阅
+
+按[原审阅](style-review/01-style-layout.html)处理 18 个优先场地和 24 个局部场地，计 84 关。01、10、16、23、25、27、31、34、36、41 保留。两版图库均为 52 场地、104 关。见[按关对照与批注](style-review/01-layout-revised.html)、[逐场改动](style-review/layout/changes.txt)和[检查记录](style-review/风格审阅记录.md)。
+
+仅抽查开发种子 0 的回放起点、中段、终点。旧的视觉与配对结论不自动适用于改版。等待审阅后再进行任务语义核对、全时序可见性检查。未启动模型实验。
+
+### Collection · 第二步任务逻辑与第三步时间线复核（等待审阅）
+
+已把[浏览版](collection/gallery.html)和[批注版](collection/gallery-review.html)更新到同一份渲染代码。变更前保存了[源码与离线图库备份](style-review/logic/before.tar)和[校验和](style-review/logic/before.sha256)。[逐关审阅页](style-review/02-logic.html)支持修前、修后同刻切换及逐帧批注，[结果表](style-review/logic/audit.csv)包含设计要求、具体操作和证据路径。
+
+| 对照设计表的画面判断 | L1 | L2 | 合计 |
+|---|---:|---:|---:|
+| 主要操作与结果可直读 | 43 | 17 | 60 |
+| 状态、细节或分支需复看 | 9 | 31 | 40 |
+| 结构或规则与设计存在缺口 | 0 | 4 | 4 |
+
+开发种子 0 的默认 Oracle 回放共 4,044 组同步帧，修订前后各测一遍。按图库每秒 4 帧的实际时间轴，以 512 × 320 逐眼渲染并测目标像素。人工审阅结合关键帧和执行代码。Full 至少一帧低于筛查线的关卡由 14 降至 0，Limited 在 0 或 1 秒目标不足的关卡由 17 降至 0，首项选择或操作时残留由 1 降至 0。初次遮挡到首项实际执行起点之间的检查还覆盖选路后等待，规则见[汇总](style-review/logic/summary.json)及审阅页。41-L1 出口 B 的烟量始终为零，未生成的烟团不计入分母。46 的第二分支首秒尚未动作。14-L1 从首次持续遮挡到操作起点只有 0.25 秒，后续应检查能否仅靠最近观测解决。
+
+[832 次开发集 Oracle](style-review/logic/oracles.json)均成功。仓库测试 [24/24](style-review/logic/test.log) 与 [22/22](style-review/logic/embodied.log) 通过。[发布记录](style-review/logic/published.json)核对 104 条实际时间线。[浏览器检查](style-review/logic/browser.json)核对全部修前修后预览、审阅批注和导出，并抽测两版图库的手动交互。未改开发种子或成功规则。未重新认证世界对，未调用模型 API。
+
+优先讨论 15-L2 外绕坡、19-L2 同船转接、39-L2 内帘对判定的影响、52-L2 共用汇流段。实验前还需确定纳入范围、复测不同种子与可达动作前缀、复核失败轨迹及捷径、重做受影响配对和图像历史策略回放，并核对实际 Agent 输入及回执不含调试信息。

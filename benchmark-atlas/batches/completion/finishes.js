@@ -17,7 +17,7 @@ export function finishes(p,w,prep){
   box(p,'marine',-.45,.10,-.62,4.95,.17,.13)
   for(const x of w.l2?[-1.52,1.52]:[-1.52])cyl(p,'orange',x,.72,-.410,.093,.06).rotation.x=Math.PI/2
   box(prep,'teal',2.80,.62,3.26,1.40,1.10,.08)
-  for(const x of [2.40,2.80,3.20]){
+  for(const x of [2.40,3.20]){
    const handle=ring(prep,'lake',x+.143,1.43,2.98,.070,.022)
    handle.rotation.y=.18}
   for(const x of [2.54,3.04])for(let j=0;j<4;j++)cyl(prep,'porcelain',x,.76+j*.03,2.98,.19,.024)

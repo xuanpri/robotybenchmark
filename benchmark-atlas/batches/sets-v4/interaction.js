@@ -34,7 +34,7 @@ export function targetBase(p,i,t){
  if(k==='transfer')return [clamp(q*1.6),-.31,z-.53]
  if(k==='tracer')return tubePoint(i,q)
  if(k==='walkway')return [clamp(q*1.6),-.21+i*.34,z]
- if(k==='curtain')return [side(i)*1.45+1.05*Math.cos(q*2.4),.14,-.2]
+ if(k==='curtain')return [side(i)*1.45+.78*Math.cos(q*2.4),.14,-.2]
  if(k==='domino')return [0,.14,z]
  return [clamp(q*1.6),.14,z]
 }
@@ -56,7 +56,7 @@ export function basketSite(kind,i){
 }
 export function receiver(p,i,t){
  if(p.kind==='crate'&&p.parallelLanes)return [3.96,.19,2.05]
- if(p.kind==='parcel')return [3.44,.47,-.60]
+ if(p.kind==='parcel')return [3.44+(p.l2?-.38*side(i):0),.47,-.60]
  if(p.kind==='crop')return [2.45+side(i)*.35,.24,1.72]
  if(p.kind==='transfer')return cargoSeat(p,i,t,true)
  const [x,z]=basketSite(p.kind,i);return [x,.24,z]
@@ -69,7 +69,7 @@ function follow(points,u){
  return points.at(-1)
 }
 export function bottlePoint(i,q){
- const bends=[[-3.75,-.08,-1.0],[-2.65,-.08,-1.45],[-1.45,-.08,i?-3.05:-2.47],[1.24,-.08,i?-3.05:-2.47],[2.44,-.08,i?-1.65:-.52],[3.63,-.08,-1.0]]
+ const bends=[[-3.75,-.08,i?-1.39:-.61],[-2.65,-.08,i?-1.84:-1.06],[-1.45,-.08,i?-3.05:-2.47],[1.24,-.08,i?-3.05:-2.47],[2.44,-.08,i?-1.65:-.52],[3.63,-.08,-1.0]]
  return follow(bends,(q+1.82)/2.23)
 }
 export function tubePoint(i,q){
@@ -102,7 +102,7 @@ export function pose(e,t){
  const outlook={parcel:[-2.06,.75,-.83],rack:[-2.3,.78,-1.03],crate:[-2.55,.30,-1.35],curtain:[-1.45,.92,-.2],bottle:[-2.90,.25,-1.5],tracer:[-2.3,1,-1.50],domino:[-1.75,1.12,-.64],forklift:[-3,.73,-1.16],traffic:[-3,.73,-1.16]}
  let gaze=outlook[k]??[0,.7,-1.06]
  for(const r of e.history){
-  if(t<r.before.t)break
+  if(t<=r.before.t&&r.before.t>0)break
   const a=r.a,old=r.before,f=Math.min(1,(t-old.t)/(r.after.t-old.t)),now=old.t+(r.after.t-old.t)*f
   const i=/[01]$/.test(a)?+a.at(-1):a==='release'?old.stored:a==='unload'?old.basket:a==='deliver'?old.held:k==='crate'?(old.cargo??0):(old.route??0)
   const b=base,h=hand
@@ -161,7 +161,7 @@ export function pose(e,t){
    const loc=follow([src,[3.96,src[1],src[2]],[3.96,1.85,src[2]],[3.96,1.85,dest[2]],dest],f)
    loads[i]=loc;hand=[loc[0],loc[1]+.61,loc[2]];stroke={a,f,i}
   }else if(a==='act'){
-   const dest=k==='domino'?dominoPoint(i,10):source(p,i,now)
+   const dest=k==='domino'?segment(dominoPoint(i,9),dominoPoint(i,10),.5):source(p,i,now)
    hand=segment(h,dest,f)
    if(valid&&f===1&&pickupKinds.has(k))loads[i]=hand
    stroke={a,f,i}
@@ -175,6 +175,7 @@ export function pose(e,t){
    gaze=k==='ferry'?[base[0]+.85,.61,-1.7]:[base[0],.75,base[2]-2.45]
   }else if(a==='act'||a==='deliver'||a.startsWith('pick'))gaze=hand
   else if(a==='walk'&&!stationary.has(k))gaze=k==='ferry'?[-2.35,.9,.42]:[base[0],.75,base[2]-2.45]
+  if(k==='forklift'&&a.startsWith('route'))gaze=segment(gaze,[base[0],.85,base[2]-.33],f*2)
   if(k==='transfer'&&a==='walk')gaze=segment(gaze,[.76,.93,1.58],(f-.36)/.49)
   if(k==='walkway'&&a==='walk')gaze=segment(gaze,[.40,1.06,1.94],(f-.35)/.50)
   state=f===1?r.after:old

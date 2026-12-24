@@ -118,12 +118,13 @@ const build={
    bar(p,'brass',[.80*Math.cos(a),.226,-1.18+.80*Math.sin(a)],[2.45*Math.cos(a),.226,-1.18+2.45*Math.sin(a)],.011)}
  },
  bottle(p){
-  for(const x of [-.98,.02,1.59]){
-   for(const z of [-3.24,-2.08]){box(p,'concrete',x,.27,z,.23,.74,.25);box(p,'oak',x,.77,z,.37,.14,.36)}
-   box(p,'wood',x,.85,-2.65,.26,.14,1.53)
+  for(const x of [-.98,.02,1.11]){
+   for(const z of [-3.43,-2.08]){box(p,'concrete',x,.27,z,.23,.74,.25);box(p,'oak',x,.77,z,.37,.14,.36)}
+   for(const dx of [-.094,.094])box(p,'wood',x+dx,.85,-2.65,.056,.14,1.53)
+   for(const z of [-3.13,-2.65,-2.17])box(p,'steel',x,.87,z,.245,.087,.052)
   }
-  for(const z of [-1.04,-1.88]){column(p,-2.78,z,.96);box(p,'steel',-2.78,.96,z,.28,.14,.25)}
-  bar(p,'oak',[-2.78,.96,-1.94],[-2.78,.96,-.96],.074)
+  for(const z of [-.47,-2.23]){column(p,-2.78,z,.96);box(p,'steel',-2.78,.96,z,.28,.14,.25)}
+  bar(p,'oak',[-2.78,.96,-2.23],[-2.78,.96,-.47],.074)
   for(const x of [2.13,2.60])foot(p,x,.38,.23)
  },
  curtain(p){
@@ -214,8 +215,8 @@ function operatorFaces(p,k){
    panel.rotation.y=a}
   break}
  case 'bottle':
-  plate('concrete',.76,.40,-1.97,3.48,1.11,.14)
-  for(const x of [-1.54,.44,2.41])plate('wood',x,.48,-1.87,.17,1.05,.12)
+  plate('concrete',.07,.40,-1.97,2.10,1.11,.14)
+  for(const x of [-1.54,.44,1.11])plate('wood',x,.48,-1.87,.17,1.05,.12)
   break
  case 'curtain':
   for(const x of [-.49,2.41]){
@@ -406,7 +407,7 @@ function serviceOpenings(p){
   for(const x of [-2.69,-.67])box(p,'iron',x,1.28,.05,.085,.65,.82)
   break
  case 'carousel-core':o.scale.y=.73;o.position.y=.695;break
- case 'culvert-lid':case 'culvert-wall':
+ case 'culvert-wall':
   if(o.position.x<-.5){o.position.x=-1.22;o.scale.x=.95}
   break
  }

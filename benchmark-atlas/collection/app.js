@@ -4,7 +4,9 @@ import additions from '../batches/completion/published.json'
 import {openRun as newRun} from '../batches/completion/scene'
 import reviewedStages from '../style-review/stages.json'
 import {decorate,enabled,galleryView} from '../style-review/range'
-const stages={...oldStages,...additions,...reviewedStages}
+import logicStages from '../style-review/logic/stages.json'
+import {legacyCaption} from '../style-review/logic/captions'
+const stages={...oldStages,...additions,...reviewedStages,...logicStages}
 import {episode,oracle as originalOracle} from '../embodied-v2/episode'
 import {views} from '../panorama-review/scene'
 import {sensors} from '../panorama-review/sensors'
@@ -24,7 +26,7 @@ function load(it,seed,manual){
   const e=episode(it.legacy,level,seed)
   if(!manual&&!originalOracle(e))throw Error('该开发世界的 Oracle 未成功')
   const [eye,at,fov]=galleryView(it.id,views[it.legacy]),s=sensors(e,512,320,{eye,at,fov},enabled(it.id)?p=>decorate(p,it.id):null)
-  return {end:e.clock,commands:()=>e.segments,actions:e.legal,step:e.step,outcome:e.outcome,caption:a=>a,draw:t=>s.pair(e.sample(t)),dispose:s.dispose}
+  return {end:e.clock,commands:()=>e.segments,actions:e.legal,step:e.step,outcome:e.outcome,caption:a=>legacyCaption(it.legacy,a),draw:t=>s.pair(e.sample(t)),dispose:s.dispose}
  }
  if(it.id.startsWith('04-')){
   const e=manual?cook(level,seed):cookOracle(level,seed),s=kitchen(level)

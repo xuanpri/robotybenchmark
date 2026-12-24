@@ -9,11 +9,15 @@ sys.path.insert(0,str(shelf))
 from build import write_pages
 def read(p):return json.loads(p.read_text())
 def save(p,d):p.write_text(json.dumps(d,ensure_ascii=False,indent=2))
-def node(*args):subprocess.run(['node',*map(str,args)],cwd=root,check=True)
+def node(*args,env=None):subprocess.run(['node',*map(str,args)],cwd=root,env=env,check=True)
 def publish(site):
     records=read(shelf/'inventory.json')
     folder=root/site
     folder.mkdir(exist_ok=True)
+    palette=root/'palette/sites.json'
+    old_palette=palette.read_bytes()
+    if os.getenv('ATLAS_PALETTE') and site not in read(palette):
+        save(palette,read(palette)+[site])
     prior=(root/'sites.json').read_bytes()
     old_stages=(root/'stages.json').read_bytes()
     sites=read(root/'sites.json')
@@ -24,12 +28,13 @@ def publish(site):
         legacy=next(r['legacy'] for r in records if r['id']==levels[0])
         if legacy: node('check-legacy.mjs',site,legacy)
         elif levels[0] in published:
-            node(ext/'inspect.mjs',site)
+            native=folder/'native'
+            node(ext/'inspect.mjs',site,env={**os.environ,'ATLAS_REVIEW_OUTPUT':str(native)})
             for id in levels:
-                d=read(ext/'checks'/f'{id}.json')
+                d=read(native/'checks'/f'{id}.json')
                 assert d['pass'] and d['boundary']==0,id
                 save(folder/f'{id}.json',d)
-                shutil.copyfile(ext/'frames'/id/'thumb.webp',folder/f'{id}.webp')
+                shutil.copyfile(native/'frames'/id/'thumb.webp',folder/f'{id}.webp')
         else: node('inspect.mjs',site)
         if site in {'22','23','24','25','26','29','33','43','44','51'}:
             node('clearance.mjs',site)
@@ -51,6 +56,7 @@ def publish(site):
             for file in ['app.bundle','gallery.html','gallery-review.html']:os.replace(stage/file,shelf/file)
         print('Published',site,flush=True)
     except BaseException:
+        palette.write_bytes(old_palette)
         (root/'sites.json').write_bytes(prior)
         (root/'stages.json').write_bytes(old_stages)
         raise

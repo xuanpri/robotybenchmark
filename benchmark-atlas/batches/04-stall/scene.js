@@ -1,6 +1,7 @@
 import {T,group,box,cyl,bar,oval,ring,bench,plate,robot,lighting,bake,mat,mesh} from '../../assets/kit'
 import {counterStall} from './stall'
 import {floor,wall} from '../../assets/sets'
+import {revised} from '../../style-review/layout/refit'
 import {lens,gpu,v} from '../../src/gate-camera'
 
 export function kitchen(level){
@@ -12,6 +13,10 @@ export function kitchen(level){
   bench(staticSet,Math.sign(x)*2.04,1.45,1.28,'steel',1.12)
   for(let n=0;n<9;n++)box(staticSet,'iron',Math.sign(x)*2.04-.47+n*.118,1.234,1.45,.047,.032,.86)
   for(const dx of [-.41,.41])bar(staticSet,'steel',[Math.sign(x)*2.04+dx,1.20,1.45],[Math.sign(x)*2.04+dx,1.20,2.80],.037)
+  if(revised('04')){
+   box(staticSet,'teal',Math.sign(x)*2.04,1.006,3.244,1.31,.15,.065,.015)
+   box(staticSet,'brass',Math.sign(x)*2.04,1.085,3.25,1.31,.025,.068)
+  }
   bench(staticSet,Math.sign(x)*2.04,2.8,1.29,'oak',1.10);cyl(staticSet,'porcelain',Math.sign(x)*2.04,1.217,2.8,.54,.066)
  }
  const floorSurfaces=[];staticSet.updateWorldMatrix(true,true)
@@ -58,13 +63,16 @@ export function kitchen(level){
  scene.traverse(o=>{if(o.isDirectionalLight)o.shadow.mapSize.set(512,512)})
  for(const o of [actor,...pots.map(p=>p.pot)])o.traverse(n=>n.castShadow=false)
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
- const full=lens(v(3.65,6.35,5.25),v(0,1,.68),45),limited=lens(v(0,1,0),v(0,0,0),83)
+ const full=lens(v(3.65,6.35,5.25),v(0,1,.68),revised('04')?52:45),limited=lens(v(0,1,0),v(0,0,0),83)
  for(const cam of [full,limited]){cam.aspect=512/320;cam.updateProjectionMatrix()}
  const mask=new T.MeshBasicMaterial({color:0xff00ff})
  function sync(s){
   carriage.position.z=1.45+1.35*s.service;actor.position.fromArray(s.actor);actor.position.y-=.005;actor.rotation.y=Math.PI*(1-s.turn)
   limited.position.copy(actor.position);limited.position.y+=1.92
-  limited.lookAt(s.hand?v(...s.hand):v(0,1.40,.15))
+  const focus=s.hand?v(...s.hand):v(0,1.40,.15)
+  if(s.service>0)focus.lerp(v(1.63,1.55,2.8),s.service)
+  else if(s.hand&&Math.abs(s.hand[0])>1.52)focus.lerp(v(s.hand[0],1.57,s.hand[2]-.70),.82)
+  limited.lookAt(focus)
   const start=v(s.actor[0],.85,s.actor[2]),end=s.hand?v(...s.hand):start.clone().add(v(.22,.06,.24))
   arm.position.copy(start).lerp(end,.5);arm.scale.y=start.distanceTo(end)
   arm.quaternion.setFromUnitVectors(v(0,1,0),end.clone().sub(start).normalize());grip.position.copy(end)

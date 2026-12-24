@@ -11,7 +11,7 @@ export function mechanisms(scene,w,ports,plan){
   }else if(kind==='milk'){
    g.position.set(x,.70,-.395);bar(g,'iron',[-.09,0,0],[.09,0,0],.035)
   }else if(kind==='lift'){
-   box(g,'iron',0,0,0,.15,.26,.07,.02);oval(g,'brass',0,0,.05,.042,.042,.015);g.position.set(x+.75,1.04,-.60)
+   box(g,'iron',0,0,0,.15,.26,.07,.02);oval(g,'brass',0,0,.05,.042,.042,.015);g.position.set(x+.75,1.04,.225)
   }else if(kind==='press'||kind==='power'){crate(g,0,0,0,kind==='press'?.31:.49);g.position.set(x,.87,z)}
   else if(kind==='feeder'||kind==='fluid'){
    vessel(g,0,0,0,.16,.22,kind==='fluid'?'glass':'porcelain')
@@ -46,13 +46,13 @@ export function mechanisms(scene,w,ports,plan){
    case 'pinball':case 'coaster':
     g.visible=!!event||placing;g.position.fromArray(ports[i]);g.position.x+=.67*(1-travel)
     if(enabled(w.site)&&event&&(active==='deliver'||state.status==='success')){
-     const u=active==='deliver'?clamp(f/.18):1
+     const u=active==='deliver'?clamp((t-w.times[0])/.24):1
      for(let j=0;j<3;j++)g.position.setComponent(j,ports[i][j]+(pose.tip[j]-ports[i][j])*u)
     }
     break
    case 'milk':g.rotation.z=-1.1*travel;break
-   case 'lift':g.position.z=-.60-.040*travel;break
-   case 'press':g.position.x=ports[i][0]-.37+travel*.74;break
+   case 'lift':g.position.z=.225-.040*travel;break
+   case 'press':g.visible=false;break
    case 'power':g.visible=!enabled(w.site);g.position.y=.44+since*.89;break
    case 'feeder':case 'fluid':g.visible=!enabled(w.site)&&(!!event||placing&&f>.6);g.position.set(ports[i][0],kind==='feeder'?.09:.81,ports[i][2]);g.userData.contents.visible=!!event;break
    case 'gear':case 'pendulum':g.visible=!!event||placing&&f>.56;g.position.z=ports[i][2]+.25-.21*travel;break

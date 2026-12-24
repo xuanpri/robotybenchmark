@@ -1,7 +1,10 @@
+import {refit,revised,framing} from './layout/refit'
+import {furnish} from './palette/places'
 import sites from './sites.json'
 import {group,box,cyl,bar,oval,ring,crate,pot,bench,pipe} from '../assets/kit'
-export const enabled=id=>sites.includes(id.slice(0,2))
+export const enabled=id=>sites.includes(id.slice(0,2))||revised(id)&&['06','11'].includes(id.slice(0,2))
 export function galleryView(id,original){
+ if(revised(id)&&framing[id.slice(0,2)])return framing[id.slice(0,2)]
  if(enabled(id)&&id.startsWith('50-'))return [[2.85,6.5,5.25],[.65,1.05,.42],50]
  return original
 }
@@ -32,6 +35,8 @@ function rack(p,x,z,w,h){
  for(const level of [.24,.57,.90])box(p,'oak',x,h*level,z,w+.12,.08,.64,.018)
 }
 export function decorate(p,id){
+ if(['06','11','21','50'].includes(id.slice(0,2)))refit(p,id)
+ furnish(p,id)
  switch(id.slice(0,2)){
  case '22':
   manifold(p,-2.93,-2.05)
@@ -70,6 +75,13 @@ export function decorate(p,id){
   }
   break
  case '29':
+  box(p,'concrete',0,-.048,-3.46,6.87,.095,2.10,.025)
+  for(const x of [-.78,.78]){
+   box(p,'oak',x,.048,-3.01,1.01,.092,1.26,.024)
+   for(const dx of [-.66,.66])box(p,'wood',x+dx,.36,-3.65,.07,.72,.09)
+   bar(p,'wood',[x-.66,.57,-3.65],[x+.66,.57,-3.65],.046)
+  }
+  for(const x of [-2.52,2.51])pot(p,x,0,-3.74,.99)
   manifold(p,2.94,-2.59)
   for(const x of [-1.52,1.52])bar(p,'teal',[x,.16,-2.61],[x,.16,-.94],.042)
   bar(p,'teal',[-1.55,.16,-2.61],[2.96,.16,-2.61],.052)
@@ -86,6 +98,12 @@ export function decorate(p,id){
   bar(p,'wood',[-2.99,.75,1.56],[-2.28,.75,1.56],.055)
   break
  case '33':
+  box(p,'concrete',0,-.048,-3.46,6.87,.095,2.10,.025)
+  for(const x of [-.78,.78]){
+   for(const dx of [-.47,.47])box(p,'teal',x+dx,.033,-2.94,.081,.065,1.43,.017)
+   box(p,'rubber',x,.10,-3.61,.89,.20,.13,.025)
+  }
+  wallBay(p,1.83,-4.17,1.90,1.55,'wood')
   for(const x of [-1.52,1.52]){
    box(p,'teal',x,.043,-1.75,.57,.086,.55,.029)
    for(const dx of [-.18,.18])for(const dz of [-.19,.19])cyl(p,'brass',x+dx,.093,-1.75+dz,.037,.024,.037,6)
@@ -129,6 +147,21 @@ export function decorate(p,id){
   for(const x of [2.55,2.91,3.23]){cyl(p,'porcelain',x,.48,-2.19,.13,.15);cyl(p,'oak',x,.57,-2.19,.14,.04)}
   break
  case '42':
+  box(p,'concrete',0,-.036,-3.83,6.85,.072,2.03,.021)
+  for(const x of [-1.52,1.52]){
+   for(const dx of [-.83,.83])box(p,'teal',x+dx,1.01,-3.47,.15,2.02,.28,.025)
+   box(p,'teal',x,2.03,-3.47,1.81,.16,.29,.024)
+   box(p,'lit',x,1.99,-3.30,.46,.065,.041)
+   box(p,'porcelain',x,.032,-3.65,1.53,.062,.43,.012)
+  }
+  for(const x of [-1.52,1.52]){
+   wallBay(p,x,-5.03,2.61,2.06,'linen')
+   bench(p,x,-4.62,1.83,'oak',.48)
+   for(const dx of [-.63,.63])bar(p,'teal',[x+dx,.48,-4.91],[x+dx,1.03,-4.91],.04)
+   box(p,'wood',x,.91,-4.88,1.82,.20,.07,.02)
+   box(p,'teal',x,1.58,-4.93,.74,.22,.08,.026)
+   box(p,'lit',x,1.58,-4.87,.56,.081,.042,.012)
+  }
   wallBay(p,-3.03,-2.80,1.68,2.43,'concrete')
   for(let j=0;j<8;j++)box(p,'teal',-3.63+j*.17,1.68,-2.65,.084,.46,.07)
   for(const x of [-1.52,1.52]){
@@ -137,12 +170,23 @@ export function decorate(p,id){
   }
   break
  case '43':
+  for(const x of [-1.52,1.52]){
+   box(p,'concrete',x,.63,-3.93,1.45,.19,1.52,.02)
+   for(const d of [-1,1])box(p,'teal',x+d*.696,.81,-3.98,.069,.18,1.45,.012)
+  }
   wallBay(p,3.09,-2.97,1.43,2.34,'concrete')
   box(p,'marine',3.09,1.33,-2.78,.66,.21,.08,.035)
   for(const x of [2.89,3.09,3.29])cyl(p,'lit',x,1.33,-2.72,.047,.04).rotation.x=Math.PI/2
   for(const x of [-1.52,1.52])for(const d of [-1,1])bar(p,'steel',[x+d*.68,.10,-.65],[x+d*.68,.68,-2.92],.038)
   break
  case '44':
+  box(p,'concrete',0,-.045,-4.24,7.26,.09,2.52,.014)
+  for(const x of [-1.52,1.52]){
+   for(const dx of [-.50,.50])box(p,'brass',x+dx,.021,-3.98,.062,.04,1.15)
+   box(p,'wood',x,.047,-4.49,1.09,.09,.14,.013)
+  }
+  wallBay(p,0,-5.12,5.95,1.40,'porcelain')
+  for(const x of [-1.52,1.52])box(p,'wood',x,.56,-4.98,.85,.31,.063,.017)
   for(const x of [-3.56,0,3.56]){
    box(p,'clay',x,.98,-2.83,.45,1.96,.46,.035)
    box(p,'porcelain',x,1.95,-2.83,.64,.16,.59,.026)

@@ -20,15 +20,24 @@ def inventory(added):
 
 def write_pages(dest,built,added,app):
     cards=[]
+    review_root=root.parent/'style-review'
+    layout=review_root/'layout'
+    active=set(json.loads((layout/'active.json').read_text()))
+    approved_file=review_root/'sites.json'
+    approved=set(json.loads(approved_file.read_text())) if approved_file.exists() else set()
     for item in built:
         id=item['id']
         thumb=extension/'frames'/id/'thumb.webp' if id in added else root/'thumbs'/f'{id}.webp'
-        revised=root.parent/'style-review'/id[:2]/(id+'.webp')
-        if revised.exists(): thumb=revised
+        revised=review_root/id[:2]/(id+'.webp')
+        if revised.exists() and (int(id[:2])<=20 or id[:2] in approved): thumb=revised
+        if id[:2] in active and (layout/(id+'.webp')).exists(): thumb=layout/(id+'.webp')
+        audited=review_root/'logic'/'covers'/(id+'.webp')
+        if audited.exists(): thumb=audited
         image='data:image/webp;base64,'+b64encode(thumb.read_bytes()).decode()
         cards.append(f'<a class="card" data-theme="{h(item["theme"])}" data-grade="{id[-2:]}" href="#{id}"><img width="512" height="320" loading="lazy" src="{image}" alt="{h(item["name"])}全景"><div><small>{id[:2]} <b>{id[-2:]}</b></small><h2>{h(item["name"])}</h2><p>{h(item["goal"])}</p></div></a>')
     template=(root/'layout.html').read_text().replace('26 个任务 · 52 个已建关卡',f'{len(built)//2} 个任务 · {len(built)} 个已建关卡').replace('<!-- cards -->',''.join(cards)).replace('<!-- themes -->',''.join(f'<option>{h(t)}</option>' for t in dict.fromkeys(x['theme'] for x in built)))
-    font=b64encode((root/'ui.otf').read_bytes()).decode()
+    reviewed_font=review_root/'logic'/'ui.otf'
+    font=b64encode((reviewed_font if reviewed_font.exists() else root/'ui.otf').read_bytes()).decode()
     template=template.replace('/* font */',f'@font-face{{font-family:AtlasHan;src:url(data:font/otf;base64,{font})}}')
     for review in (False,True):
         script=app.replace('</script','<\\/script')

@@ -55,7 +55,7 @@ function workSurface(stage,k){
  }
 }
 function aim(gaze,f){
- if(!stationsWithTools[f.p.kind]||f.t<=1||f.stroke||f.state.route!==null||f.state.held!==null)return
+ if(!stationsWithTools[f.p.kind]||f.t<=1||f.stroke||f.state.held!==null)return
  const [x,z]=stations[f.p.kind][1],u=Math.min(1,(f.t-1)*2)
  const [dx,dz]=workOffset(f.p.kind)
  gaze.lerp({x:x+dx,y:f.p.kind==='carousel'?.29:.78,z:z+dz},u)
@@ -63,7 +63,7 @@ function aim(gaze,f){
 export function studio(id,renderer,chooseView,extraDress,sideArm=false){
  if(!revised(id)){
   if(!extraDress)return frozen(id,renderer)
-  return base(id,renderer,{cartLoad,movingFittings,shipCrane:id.startsWith('20-'),dress(p,k,t){dress(p,k,t);extraDress(p,t)}})
+  return base(id,renderer,{cartLoad,movingFittings,panorama:chooseView,shipCrane:id.startsWith('20-'),dress(p,k,t){dress(p,k,t);extraDress(p,t)}})
  }
  return base(id,renderer,{cartLoad,movingFittings,sideArm,rescue:id.startsWith('17-')&&!!extraDress,panorama:chooseView||panorama,workLens(c,k){if(k==='lift')c.fov=43},aim,dress(p,k,t){dress(p,k,t);workSurface(p,k);if(k==='carousel')glassCanopy(p);extraDress?.(p,t)}})
 }

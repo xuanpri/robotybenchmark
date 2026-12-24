@@ -53,7 +53,7 @@ export function station(p,k){
   cyl(p,'clay',0,.94,-1.18,.78,1.9).userData.viewPart='carousel-core';for(let j=0;j<12;j++){const a=j*Math.PI/6;bar(p,'brass',[.78*Math.cos(a),.13,-1.18+.78*Math.sin(a)],[.78*Math.cos(a),1.84,-1.18+.78*Math.sin(a)],.036)}
   break
  case 'bottle':
-  for(const x of [-1.55,0,1.55]){block('concrete',x,.73,-2.40,1.62,.15,.76).userData.viewPart='culvert-lid';block('concrete',x,.29,-2.03,1.60,.95,.12).userData.viewPart='culvert-wall'}
+  for(const x of [-1.55,0,1.55]){for(let j=0;j<(x>1?3:7);j++)block('steel',x-.68+j*.225,.73,-2.40,.046,.105,.76).userData.viewPart='culvert-lid';block('concrete',x>1?1.05:x,.29,-2.03,x>1?.62:1.60,.95,.12).userData.viewPart='culvert-wall'}
   break
  case 'curtain':
   for(const x of [-1.45,1.45]){block('wood',x,.76,-.50,1.19,.10,.54);post(x-.63,-.42,1.84)}

@@ -23,7 +23,9 @@ function conveyor(p,a,b,y=.7,w=.82){
 }
 function awning(p,x,z,w,h,m){box(p,m,x,h,z,w,.14,1.1);for(const dx of signs)bar(p,'iron',[x+dx*w*.44,0,z-.36],[x+dx*w*.44,h,z-.36],.055)}
 function bridge(p,x,z){const h=1.8
- box(p,'oak',x,h,z,1.55,.24,3.7)
+ // Open-grate inspection span. The deep side fascia still blocks the bank view.
+ for(const s of signs)box(p,'wood',x+s*.72,h,z,.119,.24,3.7)
+ for(let j=0;j<18;j++)box(p,'oak',x,h+.05,z-1.78+j*.21,1.49,.135,.068,.012)
  for(const dx of signs){for(let n=0;n<4;n++)bar(p,'teal',[x+dx*.77,h+.18,z-1.8+n*.9],[x+dx*.77,h+.84,z-1.36+n*.9],.050)
  bar(p,'teal',[x+dx*.77,h+.84,z-1.83],[x+dx*.77,h+.84,z+1.83],.08)}
  for(const dz of signs){const pier=box(p,'concrete',x,.54,z+dz*1.65,.68,2.35,.42);if(dz<0)pier.userData.viewPart='inspection-pier'}
@@ -59,7 +61,7 @@ const builders={
  parcel(p){for(const i of [0,1]){const a=flow(i,-1.4),b=flow(i,0);conveyor(p,[a[0],a[2]],[b[0],b[2]],.74)}
  conveyor(p,[0,-.6],[3.65,-.6],.74);conveyor(p,[.52,-.55],[.03,1.62],.42,.57)
  for(const x of [.55,1.8])for(const z of [-1.14,-.10])box(p,'iron',x, .92,z,.08,1.84,.09)
- box(p,'teal',1.18,1.77,-.6,1.58,.14,.39);box(p,'teal',1.18,1.24,-.08,1.55,.99,.11)
+ for(let j=0;j<8;j++)box(p,'teal',.51+j*.19,1.77,-.6,.064,.14,.39);box(p,'teal',1.18,1.24,-.08,1.55,.99,.11)
  for(let j=0;j<6;j++)box(p,'rubber',.46,1.35,-1+j*.16,.04,.58,.13)
  rack(p,-3.25,-3.25,2.45,1.8)},
  traffic(p){slab(p,'iron',0,-.9,10,2.75,.01);slab(p,'iron',.8,-1.2,2.25,5.9,.015)
@@ -95,7 +97,7 @@ const builders={
  bottle(p){for(const branch of [0,1]){
  const points=Array.from({length:31},(_,n)=>{const [x,,z]=bottlePoint(branch,-1.82+2.23*n/30);return [x,z]})
  channel(p,points,.84)}
- for(const x of [-2,2.2]){deck(p,x,.44,1.65,1.1);oval(p,'concrete',x,-.05,-2.9,.67,.53,.66)}
+ for(const x of [-2,2.2]){deck(p,x,.44,1.65,1.1);oval(p,'concrete',x,-.10,-3.68,.37,.31,.32)}
  for(let n=0;n<6;n++)pot(p,-4.1+.32*n,0,1.6,.95)},
  curtain(p){building(p,0,-3.65,9,2.85,'linen');box(p,'linen',-4.3,1.35,-1.15,.16,2.7,5)
  for(const i of [0,1]){const x=i?1.45:-1.45,z=-.2

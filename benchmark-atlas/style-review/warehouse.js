@@ -1,3 +1,5 @@
+import {refit,revised,framing} from './layout/refit'
+import {fitted} from './palette/places'
 import {decorate,enabled} from './range'
 import {studio as existing} from '../batches/places-v6/scene'
 import {box,cyl,bar,crate,group,oval} from '../assets/kit'
@@ -120,6 +122,8 @@ function ferryBerths(p,boats){
  for(const [i,g] of boats.entries()){
   g.clear()
   oval(g,i?'teal':'marine',0,.02,0,1.02,.30,1.45)
+  bar(g,'steel',[-.79,1.54,-1.01],[-.79,2.32,-1.01],.027)
+  box(g,i?'lake':'orange',-.59,2.16,-1.01,.41,.241,.038)
   box(g,'oak',0,.24,0,1.93,.14,2.55,.07)
   for(let j=0;j<12;j++)box(g,'wood',0,.318,-1.16+j*.211,1.85,.018,.202)
   // The pilot's seat stays aft. The flat midships deck is the robot landing.
@@ -161,11 +165,18 @@ function cargoBerth(p,boats){
  }
 }
 const decorations={'07':receivingBay,'08':rackService,'09':loadingFloor,'10':dispatchHall,'14':shuttleStop,'17':salvageQuay,'18':ferryBerths,'20':cargoBerth}
-export function studio(id,renderer){const view=id.startsWith('14-')?cam=>{
+export function studio(id,renderer){const view=id.startsWith('10-')?cam=>{
+ cam.position.set(1.55,8.75,-4.32);cam.lookAt(0,.69,-.18);cam.fov=44
+}:id.startsWith('14-')?cam=>{
  cam.position.set(5.7,5.4,7.8);cam.lookAt(0,.82,-.55);cam.fov=44
 }:enabled(id)&&id.startsWith('35-')?cam=>{
  cam.position.set(.5,4.4,-6.1);cam.lookAt(0,.62,-.95);cam.fov=42
+}:fitted(id)&&id.startsWith('30-')?cam=>{
+ cam.position.set(-1.48,7.15,5.66);cam.lookAt(0,.87,-.77);cam.fov=47
 }:enabled(id)&&id.startsWith('30-')?cam=>{
  cam.position.set(-1.25,8.75,4.28);cam.lookAt(0,.62,-.77);cam.fov=48
 }:undefined
-return existing(id,renderer,view,decorations[id.slice(0,2)]||(enabled(id)?p=>decorate(p,id):undefined),enabled(id))}
+const n=id.slice(0,2),dress=decorations[n]||(enabled(id)?p=>decorate(p,id):undefined)
+const lens=revised(id)&&framing[n]
+return existing(id,renderer,lens?cam=>{cam.position.set(...lens[0]);cam.lookAt(...lens[1]);cam.fov=lens[2]}:view,
+ revised(id)?(p,t)=>{dress?.(p,t);refit(p,id)}:dress,enabled(id))}

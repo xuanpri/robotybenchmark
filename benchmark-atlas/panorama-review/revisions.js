@@ -130,23 +130,39 @@ export function refineScene(e,fixed,moving){
  }
  if(e.id==='conveyor'){
   const [parcel,following,diverter]=moving.children
+  const sticks=[-1.35,-.08].map(x=>{
+   const g=group(moving,x,.978,2.19)
+   bar(g,'steel',[0,0,0],[.12,.20,0],.029)
+   cyl(g,'orange',.12,.205,0,.073,.14).rotation.x=Math.PI/2
+   return g
+  })
   following.visible=e.level===2
   for(const item of [parcel,following]){
    const band=item.children[1]
    band.scale.x*=2.2
   }
-  return s=>{if(s.action?.startsWith('execute'))diverter.rotation.y=(s.body.branch?-.78:.25)*s.progress}
+  return s=>{
+   const u=s.action?.startsWith('execute')?s.progress:0
+   diverter.rotation.y=(s.body.branch?-.78:.25)*u
+   const turn=s.body.branch?Math.min(u,Math.max(0,(parcel.position.x-2.04)/.43)):0
+   parcel.position.z=.20+.52*turn
+   parcel.rotation.y=-.84*turn
+   sticks.forEach((g,i)=>g.rotation.x=s.body.branch===i?-.97*u:0)
+  }
  }
  if(e.id==='wheel')return wheelCars(fixed,moving,e.level)
  if(e.id==='green')return waterControls(fixed,moving,e.level)
  if(e.id==='fire')return fireEffects(moving)
  if(e.id==='train'&&e.level===2){
   const signal=moving.children.find(o=>o.userData.evidence&&o.position.x===3.63)
+  // The switch repeater belongs beside the observation end of the platform.
+  signal.position.set(-3.74,1.64,.84)
+  cyl(fixed,'teal',-3.74,1.06,.84,.071,.99)
   signal.children[0].scale.x*=1.8
   // Mark the actual switch boundary (.72) on the fixed horizontal dial.
   const a=(.72-.5)*2.4
-  cyl(fixed,'porcelain',3.63,1.245,1,.66,.055)
-  bar(fixed,'iron',[3.63,1.28,1],[3.63+.63*Math.cos(a),1.28,1-.63*Math.sin(a)],.025)
+  cyl(fixed,'porcelain',-3.74,1.575,.84,.66,.055)
+  bar(fixed,'iron',[-3.74,1.61,.84],[-3.74+.63*Math.cos(a),1.61,.84-.63*Math.sin(a)],.025)
   box(signal,'orange',.50,0,0,.16,.12,.15)
  }
  if(e.id==='rotary'&&e.level===2){

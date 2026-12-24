@@ -94,6 +94,11 @@ export function sensors(e,width,height,panorama,extraDress){
  }
  if(id==='fire')targets.push(...moving.children)
  const cart=id==='ball'?moving.children.at(-1):id==='clean'?moving.children.find(o=>o.position.x===-2.71):null
+ if(id==='clean'){
+  // Handle on the operator side of the trolley, clear of the cleaning lane.
+  for(const x of [-.32,.32])bar(cart,'steel',[x,.28,.27],[x,.79,.34],.031)
+  bar(cart,'teal',[-.32,.79,.34],[.32,.79,.34],.039)
+ }
  const full=lens(v(...panorama.eye),v(...panorama.at),panorama.fov)
  const limited=lens(v(0,1,1),v(0,1,0),id==='fire'?99:75)
  const eyes={full,limited}
@@ -113,29 +118,75 @@ export function sensors(e,width,height,panorama,extraDress){
   if(mask)mask.map=o.material.map
   o.material=mask??orange
  }
+ const trays=id==='oven'?[0,1].map(i=>{
+  const tray=group(scene,i?-.29:-1.23,.657,-.09)
+  box(tray,'steel',0,0,0,.898,.04,.95,.015)
+  box(tray,'iron',0,.027,.46,.90,.082,.043)
+  bar(tray,'brass',[-.25,.047,.532],[.25,.047,.532],.028)
+  for(const x of [-.25,.25])bar(tray,'iron',[x,.047,.46],[x,.047,.532],.024)
+  tray.traverse(o=>o.castShadow=false)
+  return tray
+ }):[]
  let last=null
  function sync(s){
   last=s;const b=s.body,active=s.action?.startsWith('execute')
   update({...s.dynamics,engaged:active,progress:active?s.progress:0,choice:b.branch??0},s.tick)
   plumes.forEach((o,i)=>{const q=s.dynamics.smoke[i]/700;o.scale.set(Math.sqrt(q)*1.65,q*3.2,Math.sqrt(q)*1.65)})
   if(id==='dock'){const float=moving.children[0];float.rotation.z=0;float.rotation.x=-Math.asin(.52*(s.dynamics.tilt??0)/.435)}
-  if(cart){if(id==='clean')cart.position.fromArray(b.cart);else cart.position.z=b.cup}
+  if(cart){
+   if(id==='clean'){
+    cart.position.fromArray(b.cart)
+    if(e.level===2)moving.children[1].position.z=1.18
+   }else cart.position.z=b.cup
+  }
   if(id==='oven'){const loaves=moving.children[0];for(const o of loaves.children){
    o.userData.rest??=[o.position.y,o.position.z]
    const lift=active&&Number(o.position.x>0)===(b.branch??0)?Math.max(0,(s.progress-.75)*4):0
-   o.position.y=o.userData.rest[0]+.12*lift;o.position.z=o.userData.rest[1]+.67*lift
+   const i=Number(o.position.x>0)
+   trays[i].position.set(i?-.29:-1.23,.657+.12*lift,-.09+.64*lift)
+   o.position.y=o.userData.rest[0]+(.045+.12*lift)/loaves.scale.y;o.position.z=o.userData.rest[1]+.64*lift
   }}
   body.position.fromArray(b.p);body.rotation.y=b.angles[0]
   revise(s,body)
   limited.position.copy(body.position);limited.position.y+=1.03
   const [yaw,pitch]=b.angles;limited.lookAt(limited.position.clone().add(v(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch))))
+  if(id==='oven'){
+   const u=s.action==='prepare'?s.progress:b.phase==='observe'?0:active?1-s.progress:1
+   const target=limited.position.clone().add(v(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)))
+   limited.lookAt(target.lerp(v(b.p[0]+1.65,1.13,b.p[2]-.18),u))
+  }
+  if(id==='train'&&e.level===2&&b.phase==='observe'){
+   const u=s.action==='prepare'?1-s.progress:1
+   const focal=limited.position.clone().add(v(Math.sin(yaw),Math.sin(pitch),Math.cos(yaw)))
+   limited.lookAt(focal.lerp(v(-3.23,1.46,-.40),u))
+  }
+  if(id==='green'&&b.phase==='observe'){
+   const weight=s.action==='prepare'?1-s.progress:1
+   limited.position.y+=.35*weight
+   const centre=limited.position.clone().add(v(Math.sin(yaw),Math.sin(pitch),Math.cos(yaw)))
+   limited.lookAt(centre.lerp(v(e.level===2?.84:.20,1.4,2.52),weight))
+  }
+  if(id==='train'&&active){
+   const focus=limited.position.clone().add(v(Math.sin(yaw),-.24,Math.cos(yaw)))
+   limited.lookAt(focus.lerp(v(b.p[0]+1.35,1.32,-.85),s.progress))
+  }
+  if(id==='clean'){
+   const focus=s.action==='prepare'?s.progress:b.phase==='observe'?0:active?1-s.progress:1
+   limited.fov=75-29*focus;limited.updateProjectionMatrix()
+  }
+  if(id==='clean'&&b.phase!=='observe'&&!active){
+   // While lining up the cart the camera stays on its handle, including waits.
+   limited.lookAt(v(b.p[0],.51,b.p[2]-.035))
+  }
+  if(id==='conveyor'&&b.phase!=='observe'&&!active)limited.lookAt(v(b.p[0],.99,2.22))
   if(opticalMast){
    const extension=b.phase==='observe'?(s.action==='prepare'?1-s.progress:1):0
    opticalMast.visible=extension>.01;opticalMast.position.y=1.03
    opticalMast.scale.y=extension
    const gaze=limited.position.clone().add(v(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)))
    limited.position.y+=.65*extension
-   gaze.lerp(v(e.level===2?.91:.46,1.30,.17),extension)
+   if(s.action==='prepare')gaze.set(...e.r.blind)
+   gaze.lerp(v(e.level===2?.91:.46,1.30,.17),extension**3)
    limited.lookAt(gaze)
   }
  }
