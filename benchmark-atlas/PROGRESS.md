@@ -43,3 +43,13 @@ The [v2 validation table](embodied-v2/VALIDATION.md) records 160 successful deve
 新版 Oracle 256/256 成功。开发配对通过 5/32，即 04-L1、04-L2、07-L1、10-L1、30-L1；其余 27 关保留失败前缀和图像证据。对应的旧版同一组关卡曾通过 25/32。场地美术仅作工程审阅；外部人工辨识率未测。
 
 [逐关时间线与批注](batches/sets-v3/review.html) · [前后对照与盲审](batches/sets-v3/review-images.html) · [六项重复、几何支撑与逐关科学复验](batches/sets-v3/ART-AUDIT.md) · [新版扩展 Gallery](batches/sets-v3/gallery.html) · [新版双锅厨房](batches/kitchen-v3/gallery.html)
+
+## 场地与动线 v4 · 美术审阅
+
+按逐帧批注与文字动线稿修订 16 个既有场地、32 个 L1/L2 关卡。08、10、32、35、39、46、52 的起始工位直接交付观察和操作，其余任务按推车、岸行、进闸、采收或取锅的目的安排移动。单世界 Oracle 在 256 个开发世界均完成，浏览器手动操作逐关复走种子 0。当前配对状态为未检查。46-L1 种子 0 可在观察后立即插片，于 3 秒结束。针对 07 的穿架批注，按每秒 40 个采样点检查两级各 8 个种子的 Oracle 动线。以半径 0.44 m 和 0.66 m 的圆分别包住底盘和推车，对货架、托盘堆的平面包围框测得最小余量约 0.33 m。完整几何碰撞与全可达状态的遮挡尚待专项核查。
+
+[可批注的同步时间线](batches/sets-v4/review.html) · [逐关种子 0 操作记录](batches/sets-v4/preview/manual-smoke.json) · [对应旧批注时刻的 L1 图版](batches/sets-v4/preview/contact.jpg) · [动线设计稿](batches/sets-v3/场地与动线审阅稿.md)
+
+## 04 · 双锅出餐档口
+
+04-L1/L2 已接入现有时间线。使用原仿真、动作轨迹和双机位；本轮以种子 0 回放复核首次遮挡、选锅与 L2 装盘前画面，并检查开发种子的轮下支撑。配对状态未检查。[审阅入口](batches/04-stall/gallery.html) · [无标题画面与验收记录](batches/04-stall/验收记录.md)

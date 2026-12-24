@@ -1,5 +1,9 @@
 # Out of View · 三维任务图集
 
+[04 双锅出餐档口 · 本轮造景](batches/04-stall/gallery.html) · [04 同步图版与验收记录](batches/04-stall/验收记录.md)
+
+[场地与动线 v4 · 32 关可批注时间线](batches/sets-v4/review.html) · [16 个场地同刻双视角图](batches/sets-v4/preview/contact.jpg)
+
 [三维造景 v3 · 逐关时间线与批注](batches/sets-v3/review.html) · [前后对照与盲审](batches/sets-v3/review-images.html) · [16 主题美术审计与逐关复验](batches/sets-v3/ART-AUDIT.md) · [新版 30 关 Gallery](batches/sets-v3/gallery.html) · [新版双锅厨房](batches/kitchen-v3/gallery.html)
 
 [30 关扩展 Gallery](batches/expansion30/gallery.html) · [逐关结果、配对证书与回填表](batches/expansion30/README.md)
