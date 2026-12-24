@@ -17,3 +17,29 @@ Stage 1 and Stage 2 outputs are inputs. New camera measurements, assets and leve
 The session stopped after building the figure renderer. The subsequent v1 release and [embodied v2 release](embodied-v2/README.md) are present. The recovery check matched all 160 files in the v1 checksum manifest, counted 20 pages in each edition’s task plates, and decoded all 20 v2 MP4s. All 1,300 decoded frames matched the archived frame checksums. The current Atlas and embodied test suites passed (24 and 22 tests respectively).
 
 The [v2 validation table](embodied-v2/VALIDATION.md) records 160 successful development Oracle replays, 6,192 reachable terminal actions, and 12 passing level pairs out of 20 evaluated. The other eight have recorded failure reasons. These are archived experiment results. The recovery check verified release artifacts and reran unit tests without repeating visual certification or model evaluations.
+
+## 设计清单 04 · 双锅同步出餐
+
+[04-L1 / 04-L2 可交互 Gallery](batches/04/gallery.html) · [逐关回填表与复现说明](batches/04/README.md) · [图版](batches/04/evidence/dual-view-plates.pdf)
+
+此批增加 1 个语义任务、2 个关卡、16 个开发世界。Oracle 16/16 成功，两个首选开发配对均通过图像与最早不可撤销动作检查，0 关未通过。两关均需交换首选锅；L2 另外执行带冷却的暂存、搬运和共同装盘。现有 Atlas 场景清单累计 11 个语义任务、22 关、176 个开发世界、14 个通过认证的逐关配对（原 v2 的 12 对 + 本批 2 对），8 关尚未通过。Stage 2B 校准模板、冻结材料及 v1 历史证书另计。
+
+## 设计清单 · 30 关扩展
+
+新增 07、08、09、10、12、14、17、18、20、30、32、35、39、46、52 的 L1/L2。15 个语义任务、30 个关卡、240 个开发世界。初版记录 27 个通过配对；审阅发现取货命令缺少货物从货源转移到接收位的可见过程。
+
+实物交互修订后，七个取物主题（14 关）需要先取得物件，再完成限时交付。其余任务按各自语义显示带货推车、登乘、分拣、采收或插隔断。240/240 个 Oracle 开发世界成功；枚举 14,038 个动作前缀，验证 30 条同步录像共 830 帧。当前开发配对通过 23 关、未通过 7 关。08-L2、20-L2、30-L2、39-L2、52-L2 在一个已执行取货或采收的可达动作边界仍测到 Limited 目标像素。30-L1 的早期像素差异不足且部分等待帧变化过弱；46-L1 有覆盖全部开发种子的固定插入时机。
+
+设计总表累计实现 **26 个语义任务、52/104 关（26 个 L1 与 26 个 L2）、416 个开发世界**。累计 **37 个通过的开发配对、15 关未通过**（原 v2 的 12/20，双锅 2/2，本批 23/30）。另有 52 关待构建。展示材料、v1 和 Stage 2B 冻结材料分别记账。
+
+[30 关可交互 Gallery](batches/expansion30/gallery.html) · [逐关结果与复现](batches/expansion30/README.md) · [回填 TSV](batches/expansion30/results.tsv)
+
+## 三维造景 v3 · 既有场地重建
+
+暂停新增设计 ID。独立版本覆盖双锅及扩展批次的 16 个主题、32 关；总表仍为 52/104 关。原版录像、图版、Gallery 与证书留在原路径。新版证书独立计数，不沿用旧版关卡资格。
+
+按首批烤箱、分拣仓、潮汐码头核对模型、材质、主设备、遮挡和动作路径，另以首批温室灌溉对比采收。两个版本各留带行名及去文字的 20 行联系表，同主题的 L2 单独保留原始决策帧。新版在 256 条 Oracle 轨迹上以 4 Hz 检查两轮对真实三角面的间隙；7,672 个状态均未超过 5.5 cm。
+
+新版 Oracle 256/256 成功。开发配对通过 5/32，即 04-L1、04-L2、07-L1、10-L1、30-L1；其余 27 关保留失败前缀和图像证据。对应的旧版同一组关卡曾通过 25/32。场地美术仅作工程审阅；外部人工辨识率未测。
+
+[逐关时间线与批注](batches/sets-v3/review.html) · [前后对照与盲审](batches/sets-v3/review-images.html) · [六项重复、几何支撑与逐关科学复验](batches/sets-v3/ART-AUDIT.md) · [新版扩展 Gallery](batches/sets-v3/gallery.html) · [新版双锅厨房](batches/kitchen-v3/gallery.html)

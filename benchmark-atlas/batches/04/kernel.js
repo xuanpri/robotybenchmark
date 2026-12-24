@@ -43,17 +43,23 @@ export function episode(level,seed){
   const progress=(r)=>r?Math.max(0,Math.min(1,(time-r.start)/duration[r.id])):0
   const atPass=progress(walk)
   const actor=[0,0,1.95+.35*atPass]
+  let turn=atPass
+  for(const r of records){
+   if(!['left','right'].includes(r.id)||time<=r.start)continue
+   const side=r.id==='left'?-1.15:1.15,p=progress(r)
+   if(p<=.5){
+    actor[0]+=(side-actor[0])*2*p;actor[2]+=(.98-actor[2])*2*p
+   }else{actor[0]=side;actor[2]=.98+1.55*(2*p-1)}
+   turn=Math.abs(2*p-1)
+  }
   const pots=['left','right'].map((id,i)=>{
    const x=i?1.15:-1.15,r=records.find(r=>r.id===id),p=progress(r)
    const carried=Math.max(0,2*p-1)
-   if(r&&time>r.start&&time<r.start+2){
-    const reach=1-Math.abs(2*p-1);actor[0]=x*reach;actor[2]=2.3-.85*reach
-   }
    const plate=progress(records.find(r=>r.id==='plate'))
    const z=.15+1.55*carried+.40*plate
    return {x,z,y:1.25+.25*Math.sin(Math.PI*carried),q:heat(i,time,r? r.start+1:null)}
   })
-  return {time,actor,pots,turn:atPass}
+  return {time,actor,pots,turn}
  }
  return {sample,records,legal,clock:()=>t,outcome:()=>outcome,step:id=>run.agent.execute({id})}
 }
@@ -66,17 +72,36 @@ export function enumerate(level,seed){
  const nodes=[],wins=[]
  function visit(prefix){
   const e=replay(level,seed,prefix),actions=e.legal(),outcome=e.outcome()
-  nodes.push({prefix,t:e.clock(),actions,outcome})
+  const node={prefix,t:e.clock(),actions,outcome}
+  nodes.push(node)
   if(outcome==='success')wins.push(prefix)
-  for(const id of actions)visit([...prefix,id])
+  let continuation=outcome==='success'?[]:null
+  for(const id of actions){
+   const suffix=visit([...prefix,id])
+   if(continuation===null&&suffix!==null)continuation=[id,...suffix]
+  }
+  node.canStillSucceed=continuation!==null
+  node.exampleSuccessSuffix=continuation
+  const first=e.records.find(r=>r.id==='left'||r.id==='right')
+  node.firstCommit=first?{choice:first.id,t:first.start}:null
+  return continuation
  }
  visit([])
  return {seed,nodes,wins}
 }
-// Privileged planner: simulate every continuation and prefer the earliest successful service.
+// Privileged controller: compare heating rates, then forecast passive cooling.
 export function oracle(level,seed){
- const plans=enumerate(level,seed).wins
- if(!plans.length)throw Error('No solution')
- const ticks=a=>a.reduce((t,id)=>t+duration[id],0)
- return replay(level,seed,plans.sort((a,b)=>ticks(a)-ticks(b))[0])
+ const e=episode(level,seed)
+ const advance=id=>{if(!e.step(id).accepted)throw Error('Oracle rejected: '+id)}
+ const initial=e.sample().pots
+ advance('observe')
+ const slopes=e.sample().pots.map((p,i)=>p.q-initial[i].q)
+ const order=slopes[0]>slopes[1]?['left','right']:['right','left']
+ advance('walk');order.forEach(advance)
+ if(level===2){
+  while(e.clock()<11&&e.sample().pots.some(p=>p.q-.4>8.2+1e-8))advance('wait')
+  advance('plate')
+ }
+ if(e.outcome()!=='success')throw Error('Unsolved development world '+level+'/'+seed)
+ return e
 }

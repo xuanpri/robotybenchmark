@@ -29,19 +29,20 @@ export function kitchen(level){
  for(let j=0;j<3;j++)bar(staticSet,'steel',[-.63+j*.10,1.07,3.1],[-.63+j*.10,1.07,3.45],.018)
  bake(staticSet)
  const actor=robot(scene,0,0,1)
+ bar(actor,'steel',[0,1.13,0],[0,1.87,0],.036);box(actor,'teal',0,1.92,0,.20,.13,.16,.02)
  const pots=[-1,1].map(side=>{
   const pot=group(scene),liquid=group(pot),sauce=new T.MeshStandardMaterial({roughness:.54})
   // Open-walled saucepan: retain a visible surface from both real optical heads.
   mesh(pot,new T.CylinderGeometry(.48,.42,.29,40,1,true),mat('steel'),0,.14,0)
   ring(pot,'steel',0,.29,0,.48,.026).rotation.x=Math.PI/2
-  bar(pot,'iron',[side*.42,.22,0],[side*.85,.27,0],.055)
+  bar(pot,'iron',[0,.22,.42],[0,.27,.83],.055)
   cyl(liquid,sauce,0,.276,0,.453,.026)
-  const curds=[]
+  const curds=[],foam=new T.MeshStandardMaterial({roughness:.77})
   for(let i=0;i<7;i++){
    const angle=i*2.4
-   curds.push(oval(liquid,sauce,.27*Math.cos(angle),.29,.27*Math.sin(angle),.097,.03,.075))
+   curds.push(oval(liquid,foam,.27*Math.cos(angle),.29,.27*Math.sin(angle),.097,.03,.075))
   }
-  return {pot,liquid,sauce,curds}
+  return {pot,liquid,sauce,foam,curds}
  })
  scene.traverse(o=>{if(o.isDirectionalLight)o.shadow.mapSize.set(512,512)})
  for(const o of [actor,...pots.map(p=>p.pot)])o.traverse(n=>n.castShadow=false)
@@ -51,13 +52,15 @@ export function kitchen(level){
  const mask=new T.MeshBasicMaterial({color:0xff00ff})
  function sync(s){
   actor.position.fromArray(s.actor);actor.rotation.y=Math.PI*(1-s.turn)
-  limited.position.copy(actor.position);limited.position.y+=1.53
+  limited.position.copy(actor.position);limited.position.y+=1.92
   const yaw=Math.PI*(1-s.turn)
-  limited.lookAt(limited.position.clone().add(v(Math.sin(yaw),-.17,Math.cos(yaw))))
+  limited.lookAt(limited.position.clone().add(v(Math.sin(yaw),-.32,Math.cos(yaw))))
   s.pots.forEach(({x,y,z,q},i)=>{
    const p=pots[i];p.pot.position.set(x,y,z)
    const f=Math.min(1,Math.max(0,q/22))
    p.sauce.color.setHSL(.133-.118*f,.76,.72-.53*f)
+   p.foam.color.setHSL(.105-.065*f,.64,.42-.22*f)
+   p.liquid.rotation.y=q*.45
    p.curds.forEach(m=>{m.scale.y=.015+.16*f;m.scale.x=.063+.10*f})
   })
  }
@@ -66,7 +69,7 @@ export function kitchen(level){
   actor.visible=mode==='full'
   for(const i of masked)pots[i].liquid.traverse(o=>{if(o.isMesh)o.material=mask})
   try{renderer.render(scene,mode==='full'?full:limited);return renderer.domElement}
-  finally{for(const i of masked)pots[i].liquid.traverse(o=>{if(o.isMesh)o.material=pots[i].sauce})}
+  finally{for(const i of masked)pots[i].liquid.traverse(o=>{if(o.isMesh)o.material=pots[i].curds.includes(o)?pots[i].foam:pots[i].sauce})}
  }
  return {sync,render,dispose(){renderer.dispose();renderer.forceContextLoss()}}
 }

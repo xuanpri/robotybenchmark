@@ -1,5 +1,12 @@
 # Out of View · 三维任务图集
 
+[三维造景 v3 · 逐关时间线与批注](batches/sets-v3/review.html) · [前后对照与盲审](batches/sets-v3/review-images.html) · [16 主题美术审计与逐关复验](batches/sets-v3/ART-AUDIT.md) · [新版 30 关 Gallery](batches/sets-v3/gallery.html) · [新版双锅厨房](batches/kitchen-v3/gallery.html)
+
+[30 关扩展 Gallery](batches/expansion30/gallery.html) · [逐关结果、配对证书与回填表](batches/expansion30/README.md)
+
+[04 批次 · 双锅同步出餐 Gallery](batches/04/gallery.html) · [回填表与录像](batches/04/README.md)
+
+
 [打开单机位全景审阅 Gallery](gallery-panorama-review.html) · [逐关目标可见性](panorama-review/VISIBILITY.md) · [批注与复查](panorama-review/README.md)
 
 

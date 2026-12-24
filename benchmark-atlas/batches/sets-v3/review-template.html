@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三维造景复核与批注</title>
+<style>
+*{box-sizing:border-box}body{margin:2rem auto;max-width:1450px;padding:0 2vw;font:16px system-ui,sans-serif;color:#193c34;background:#f5f3ec}
+nav,.notesbar{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin:.75rem 0}select,button,textarea{font:inherit;color:inherit;border:1px solid #acbab0;border-radius:4px;padding:.45rem;background:white}button{cursor:pointer}button:disabled{opacity:.6;cursor:default}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}figure{margin:0}img{width:100%;height:auto;display:block}figcaption{padding-bottom:.3rem}textarea{display:block;width:100%;margin:.35rem 0;min-height:3rem;resize:vertical}p{line-height:1.55}h2{font-size:18px}a{color:#21584b}.notesbar{justify-content:space-between}output{font-size:.9rem}
+@media(max-width:700px){section{grid-template-columns:1fr}body{margin:1rem auto;padding:0 4vw}}
+</style>
+<h1>三维造景复核与批注</h1>
+<nav><label>场地 <select id="task"></select></label><label><input id="blind" type="checkbox">隐藏标题与场内文字</label><a href="gallery.html">30 关交互</a><a href="../kitchen-v3/gallery.html">双锅厨房</a><a href="ART-AUDIT.md">逐关证据</a></nav>
+<p id="description"></p><div class="notesbar"><output id="saved" aria-live="polite"></output><button id="export" disabled>导出全部批注 JSON</button></div>
+<noscript>请在浏览器中打开此 HTML 并启用 JavaScript，以查看对照图并填写批注。</noscript><main></main>
+<script type="application/json" id="dataset"><!-- REVIEW_DATA --></script>
+<script>
+const data=JSON.parse(document.getElementById('dataset').textContent);
+const task=document.querySelector('#task'),blind=document.querySelector('#blind'),main=document.querySelector('main'),statusText=document.querySelector('#saved'),download=document.querySelector('#export');
+const roles={full:'Full 全貌',history:'Limited 可见历史',decision:'Limited 关键决定'};
+const editions={before:'修订前',after:'修订后'};
+const store='atlas-sets-v3-review-notes-1';
+let notes={},persistent=true;
+try{notes=JSON.parse(localStorage.getItem(store)||'{}');if(!notes||Array.isArray(notes)||typeof notes!=='object')throw Error()}catch{notes={};persistent=false}
+function showStatus(){
+ const count=Object.keys(notes).length;
+ statusText.textContent=persistent?'批注自动保存在当前浏览器 · 共 '+count+' 条':'当前浏览器无法保存批注，请在关闭前导出 · 共 '+count+' 条';
+ download.disabled=!count;
+}
+function update(key,record,text){
+ if(text.trim())notes[key]={...record,text,updatedAt:new Date().toISOString()};else delete notes[key];
+ try{localStorage.setItem(store,JSON.stringify(notes));persistent=true}catch{persistent=false}
+ showStatus()
+}
+function draw(){
+ const item=data.tasks.find(v=>v.id===task.value);
+ for(const [index,option] of [...task.options].entries())option.textContent=blind.checked?'场地 '+(index+1):data.tasks[index].id+'　'+data.tasks[index].name;
+ document.querySelector('#description').textContent=blind.checked?'':item.description;
+ main.replaceChildren();
+ for(const [edition,heading] of Object.entries(editions)){
+  const h=document.createElement('h2');h.textContent=heading;main.append(h);
+  const section=document.createElement('section');
+  for(const [role,label] of Object.entries(roles)){
+   const frame=data.frames[edition+(blind.checked?'-blind':'')][item.id][role];
+   const record={task:item.id,level:'L1',seed:0,edition,role,seconds:frame.seconds,blind:blind.checked,source:frame.source,sourceSHA256:frame.image};
+   const key=frame.source+'@'+frame.image;
+   const fig=document.createElement('figure'),caption=document.createElement('figcaption'),img=new Image(),input=document.createElement('textarea');
+   caption.textContent=label+' · '+frame.seconds+' s';img.alt=heading+' '+caption.textContent;img.src=data.images[frame.image];
+   input.setAttribute('aria-label',img.alt+' 批注');input.placeholder='给这张图写批注…';input.value=notes[key]?.text||'';
+   input.addEventListener('input',()=>update(key,record,input.value));fig.append(caption,img,input);section.append(fig)
+  }
+  main.append(section)
+ }
+}
+download.onclick=()=>{
+ const payload={schema:'atlas-review-notes/v1',review:'sets-v3',exportedAt:new Date().toISOString(),annotations:Object.values(notes)};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='atlas-sets-v3-review-notes.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+for(const v of data.tasks)task.add(new Option(v.name,v.id));
+task.value='10';task.onchange=blind.onchange=draw;draw();showStatus();
+</script></html>

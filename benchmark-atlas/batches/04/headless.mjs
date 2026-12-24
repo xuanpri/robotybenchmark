@@ -4,6 +4,7 @@ import {levels,seeds,enumerate,oracle} from './kernel.js'
 for(const level of levels){
  const worlds=seeds.map(seed=>{
   const w=enumerate(level,seed),e=oracle(level,seed);assert.equal(e.outcome(),'success')
+  assert.ok(w.wins.some(p=>p.join('/')===e.records.map(r=>r.id).join('/')))
   return {...w,oracle:e.records,firstChoices:[...new Set(w.wins.map(p=>p.find(a=>a==='left'||a==='right')))]}
  })
  const intersect=(a,b)=>a.filter(x=>b.includes(x))

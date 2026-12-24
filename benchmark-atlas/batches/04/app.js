@@ -20,6 +20,8 @@ function open(){
  e=$('mode').value==='manual'?episode(l,seed):oracle(l,seed)
  s=kitchen(l);agent=visualAgent(e,s,'limited');frame=0
  $('goal').textContent=l===1?'把两锅分别送上保温盘，保证两份都在适熟区间。先取哪锅？':'先暂存一锅，再转移另一锅。两份离火后都在冷却，何时一起装盘？'
+ $('rules').textContent=l===1?'取一锅需 2 秒，中途离火；保温盘保持离火时的熟度。两锅的目标范围均为 8.8–10.4。':'取一锅需 2 秒，中途离火后每秒冷却 0.4。两份一起装盘需 1 秒，完成时均须落在 7.6–8.2。'
+ for(const [id,file] of [['movie','dual-view.mp4'],['plate','plate.png'],['cert','certificate.json'],['trace','trajectory.json']])$(id).href='evidence/04-L'+l+'/'+file
  draw()
 }
 for(let seed=0;seed<8;seed++)$('seed').add(new Option(seed,seed))
