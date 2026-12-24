@@ -1,4 +1,5 @@
 import {T,group,box,cyl,bar,pipe,oval,ring,bench,crate,pot,bake} from '../../assets/kit'
+import {branch,spout} from './tracer'
 import {bottlePoint,tubePoint} from './interaction'
 import {station} from './workstations'
 import {stations,waters,dominoPoint,flow} from './geography'
@@ -110,13 +111,40 @@ const builders={
  const pt=dominoPoint(i,10);for(const dx of [-.12,.12])box(p,'iron',pt[0]+dx,.87,pt[2],.05,.08,.55)}
  for(let n=0;n<4;n++){const x=-3+n*.36;box(p,'clay',x,.35,-2.9,.20,.7,.40)}
  bench(p,-2.5,-3.1,2.6,'wood',.8)},
- tracer(p){for(const i of [0,1]){const z=-.6-i*1.4;bench(p,0,z,6.6,'teal',.75)
+ tracer(p,id){const mixed=id==='52-L2'
+ for(const i of [0,1]){const z=-.6-i*1.4;bench(p,0,z,6.6,'teal',.75)
+ if(mixed){
+  const line=branch(i)
+  for(let j=1;j<line.length;j++)bar(p,'glass',line[j-1],line[j],.18)
+  for(const joint of line.slice(1,-1))oval(p,'glass',...joint,.18,.18,.18)
+  cyl(p,'steel',-3.25,1.32,line[0][2],.41,1.1)
+  ring(p,'brass',-3.25,1.87,line[0][2],.39,.045).rotation.x=Math.PI/2
+  continue
+ }
  const path=Array.from({length:25},(_,n)=>tubePoint(i,-1.30+1.55*n/24))
  pipe(p,'glass',path,.18);cyl(p,'steel',-3.25,1.32,z,.41,1.1);ring(p,'brass',-3.25,1.87,z,.39,.045).rotation.x=Math.PI/2
  cyl(p,'glass',2.55,1.22,z,.26,.84)}
+ if(mixed){
+  const [x,,z]=spout
+  cyl(p,'teal',1.98,1.13,-1.64,.13,.77)
+  cyl(p,'brass',1.98,1.36,-1.64,.245,.1)
+  cyl(p,'glass',1.98,1.60,-1.64,.23,.41)
+  cyl(p,'steel',1.98,1.83,-1.64,.24,.07)
+  bar(p,'glass',[1.98,1.60,-1.64],[x,1.60,-1.64],.15)
+  bar(p,'glass',[x,1.60,-1.64],[x,1.60,z],.15)
+  for(const zz of [-1.64,z])oval(p,'brass',x,1.60,zz,.17,.17,.17)
+  cyl(p,'steel',x,1.43,z,.09,.37)
+  cyl(p,'teal',x,1.25,z,.115,.08)
+  for(const zz of [-1.55,-.57]){
+   bar(p,'iron',[x+.23,.75,zz],[x+.23,1.6,zz],.042)
+   bar(p,'iron',[x+.23,1.6,zz],[x+.15,1.6,zz],.042)
+   ring(p,'brass',x,1.60,zz,.16,.026)
+  }
+  ring(p,'#68b635',3.11,.224,1.57,.408,.052).rotation.x=Math.PI/2
+ }
  bench(p,-2.7,-3.62,2.7,'oak',.61)}
 }
-export function buildGround(p,k){
+export function buildGround(p,k,id){
  const wet=waters.includes(k),material=wet?'water':['curtain','domino','carousel'].includes(k)?'oak':k==='crop'?'sage':'concrete'
  const sizes={forklift:[11,8.1],rack:[10.5,7.3],lift:[10,7.3],parcel:[10.8,7.8],traffic:[11.3,8.6],walkway:[11.4,7.0],crop:[10.4,7.5],curtain:[9.4,7.6],domino:[9.2,7.8],tracer:[9.5,7.35]}
  const [w,d]=sizes[k]??[10.8,8.2],supports=[]
@@ -131,6 +159,6 @@ export function buildGround(p,k){
   slab(p,'concrete',0,2.12,w,3.60);slab(p,'concrete',0,-3.37,w,1.1)
  }else supports.push(slab(p,material,0,0,w,d,wet?-.34:0))
  if(wet){supports.push(slab(p,'concrete',0,2.12,10.8,4.22));slab(p,'sage',0,-3.8,10.8,.64,-.14)}
- builders[k](p);station(p,k)
+ builders[k](p,id);station(p,k)
  return supports
 }

@@ -158,7 +158,11 @@ const build={
   }
  }
 }
-export function dress(p,kind,targets){serviceOpenings(p);build[kind](p);operatorFaces(p,kind);finishes(p,kind);targets.forEach((g,i)=>equipment(kind,g,i))}
+export function dress(p,kind,targets,id){
+ serviceOpenings(p);build[kind](p)
+ // The sliding panels need an unobstructed reveal; keep the rigid jambs at the sides.
+ if(id!=='39-L2'){operatorFaces(p,kind);finishes(p,kind)}
+ targets.forEach((g,i)=>equipment(kind,g,i))}
 
 // Operational faces. All are mounted on the corresponding machine or bank;
 // the same surfaces render in both eyes and do not read the clock or seed.

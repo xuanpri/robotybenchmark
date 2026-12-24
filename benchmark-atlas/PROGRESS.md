@@ -111,3 +111,17 @@ The [v2 validation table](embodied-v2/VALIDATION.md) records 160 successful deve
 [832 次开发集 Oracle](style-review/logic/oracles.json)均成功。仓库测试 [24/24](style-review/logic/test.log) 与 [22/22](style-review/logic/embodied.log) 通过。[发布记录](style-review/logic/published.json)核对 104 条实际时间线。[浏览器检查](style-review/logic/browser.json)核对全部修前修后预览、审阅批注和导出，并抽测两版图库的手动交互。未改开发种子或成功规则。未重新认证世界对，未调用模型 API。
 
 优先讨论 15-L2 外绕坡、19-L2 同船转接、39-L2 内帘对判定的影响、52-L2 共用汇流段。实验前还需确定纳入范围、复测不同种子与可达动作前缀、复核失败轨迹及捷径、重做受影响配对和图像历史策略回放，并核对实际 Agent 输入及回执不含调试信息。
+
+### 四个 L2 设计缺口修订后
+
+[高清审阅页](style-review/02-logic.html)可在判断筛选中选择「本次修订」。[浏览版](collection/gallery.html)和[批注版](collection/gallery-review.html)已同步。修前图库及受影响的原始资料保存在 [pre-repair.tar](style-review/gaps/pre-repair.tar)，可用 [SHA-256 记录](style-review/gaps/backup.sha256)核对。
+
+本轮只改 15-L2 的外绕坡、19-L2 的单船转接、39-L2 的双层帘净空、52-L2 的汇流混色。当前 52 个场地、104 关中，画面判断为可直读 64 关（L1 43、L2 21），需复看 40 关（L1 9、L2 31），本轮已记录的设计缺口剩余 0 关。19-L2 末段航行增加 2 秒，默认种子 0 的全库回放由 4,044 增至 4,052 组同步帧。先前的表格为修改前快照。
+
+全库 832/832 个开发世界的 Oracle 成功。四关单独枚举 3,597 个合法动作前缀，逐帧检查 32 条成功回放的 1,272 组同步画面。四个对应 L1 在同一浏览器中分别加载备份和新版，开发种子 0 共 240 张原始双视角图像逐张一致。详见[四关动线与验证](style-review/gaps/场地卡.md)、[运行记录](style-review/gaps/results.json)及[回归测试](style-review/gaps/tests.log)。
+
+15-L2 仍允许全部种子使用固定的提前绕行策略。19、39、52 的开发种子 0 和 1 需要不同的首次选择。这里的结果仅覆盖执行逻辑和 Oracle 轨迹视觉筛查，未新增配对认证。是否能由实际图像历史求解及其他可达分支是否泄漏仍待核验，未调用模型 API。
+
+### 01 烤箱取餐 · 当前图库开发集复验与 DMXAPI 试测
+
+[独立试测记录](trials/oven/experiment.md)和[离线审阅页](trials/oven/01-review.html)。16/16 Oracle 成功，648 个取盘分支另加 24 条只等待超时，4 Hz 检查 10,584 组同步帧。当前图库 L1 的 0、1 配对通过，L2 的 0、2 配对及额外检查的 1、3 配对均未达到历史差异门槛。保留既有版本的证书与统计。gpt-6.2-sol 的一次定时试测 Full 0/4、Limited 0/4，均取晚，不可推断视角效应。

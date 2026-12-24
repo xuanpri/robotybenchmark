@@ -60,11 +60,11 @@ export function finishes(p,w,prep){
   tiles(-1.9,.71,9,'concrete');break
  case 'rail':
   counter(p,-3.05,1.29,1.43,1.23,.69);glazed(p,-3.05,1.76,1.68,1.69);awning(p,-3.05,1.46,1.74,1.91,'teal')
-  for(const x of [-1.52,2.55])for(let j=0;j<5;j++)box(p,'oak',x,.12,-1.63+j*.26,1.04,.11,.23)
-  for(const x of [-2.06,2.05]){footing(p,x,.32,1.52);box(p,'iron',x,1.58,.32,.22,.41,.18,.028);oval(p,'orange',x,1.62,.43,.07,.07,.025)}
+  for(const x of w.l2?[-1.38]:[-1.52,2.55])for(let j=0;j<5;j++)box(p,'oak',x,.12,-1.63+j*.26,1.04,.11,.23)
+  for(const x of w.l2?[-2.06]:[-2.06,2.05]){footing(p,x,.32,1.52);box(p,'iron',x,1.58,.32,.22,.41,.18,.028);oval(p,'orange',x,1.62,.43,.07,.07,.025)}
   crate(prep,3.47,.02,2.85,.44);break
  case 'lock':
-  walkway(p,0,-1.18,.54,3.62,'concrete')
+  if(!w.l2)walkway(p,0,-1.18,.54,3.62,'concrete')
   for(const x of [-2.8,2.81]){for(const z of [-2.21,-.42,.63]){cyl(p,'iron',x,.19,z,.10,.35);cyl(p,'brass',x,.37,z,.14,.055)}
    box(p,'oak',x,.33,-.85,.14,.16,3.50)}
   for(let j=0;j<5;j++)box(p,'milk',-2.68,.24+j*.10,-.29,.07,.026,.16);break

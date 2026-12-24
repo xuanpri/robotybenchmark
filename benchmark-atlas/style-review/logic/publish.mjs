@@ -34,7 +34,7 @@ try{
     return {image,mid,end,clock:clock(),actions:document.querySelectorAll('#marks button').length}
    },audit.decision)
    if(r.end!==audit.rows.length-1||!r.clock.includes('success')||r.mid!==audit.decision||r.actions<audit.plan.length)throw Error(id+' timeline mismatch')
-   writeFileSync(dir+'covers/'+id+'.webp',Buffer.from(r.image.split(',')[1],'base64'))
+   if(process.argv.length===2||process.argv.slice(2).includes(id))writeFileSync(dir+'covers/'+id+'.webp',Buffer.from(r.image.split(',')[1],'base64'))
    delete r.image;results[id]=r;console.log(id,r.clock)
   }
  })))

@@ -58,6 +58,16 @@ function aim(gaze,f){
  if(!stationsWithTools[f.p.kind]||f.t<=1||f.stroke||f.state.held!==null)return
  const [x,z]=stations[f.p.kind][1],u=Math.min(1,(f.t-1)*2)
  const [dx,dz]=workOffset(f.p.kind)
+ // Keep the tray in the lower field of view as the operator moves sideways.
+ if(f.p.id==='39-L2'){
+  gaze.lerp({x:.46*f.x+.15,y:.47,z:2.09},u)
+  return
+ }
+ if(f.p.id==='52-L2'){
+  const delta=f.x-x
+  gaze.lerp({x:x+dx+.82*delta,y:.72,z:z+dz+.45*Math.abs(delta)},u)
+  return
+ }
  gaze.lerp({x:x+dx,y:f.p.kind==='carousel'?.29:.78,z:z+dz},u)
 }
 export function studio(id,renderer,chooseView,extraDress,sideArm=false){
@@ -65,5 +75,5 @@ export function studio(id,renderer,chooseView,extraDress,sideArm=false){
   if(!extraDress)return frozen(id,renderer)
   return base(id,renderer,{cartLoad,movingFittings,panorama:chooseView,shipCrane:id.startsWith('20-'),dress(p,k,t){dress(p,k,t);extraDress(p,t)}})
  }
- return base(id,renderer,{cartLoad,movingFittings,sideArm,rescue:id.startsWith('17-')&&!!extraDress,panorama:chooseView||panorama,workLens(c,k){if(k==='lift')c.fov=43},aim,dress(p,k,t){dress(p,k,t);workSurface(p,k);if(k==='carousel')glassCanopy(p);extraDress?.(p,t)}})
+ return base(id,renderer,{cartLoad,movingFittings,sideArm,rescue:id.startsWith('17-')&&!!extraDress,panorama:chooseView||panorama,workLens(c,k){if(k==='lift')c.fov=43},aim,dress(p,k,t){dress(p,k,t,id);workSurface(p,k);if(k==='carousel')glassCanopy(p);extraDress?.(p,t)}})
 }

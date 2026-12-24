@@ -10,6 +10,7 @@ design=read('../../collection/design.json')
 notes={n:(grade,common,a,b) for n,grade,common,a,b in (s.split('|') for s in (base/'findings.txt').read_text().splitlines())}
 oracles=read('oracles.json')
 published=read('published.json')
+previous=read('../gaps/previous-plans.json')
 labels={'直':'可直读','弱':'需复看','缺':'设计缺口'}
 def analyze(d):
     r=d['rows'];k=d['decision'];id=d['id']
@@ -45,7 +46,7 @@ for row in design:
     variants=len({tuple(x for _,x,_ in r['plan'] if x!='wait') for r in runs})
     data.append(dict(id=id,name=row['任务'],theme=row['主题'],goal=row['Agent 必须做的决定'],cue=row['遮挡前线索'],hidden=row['隐藏演化'],
         grade=labels[grade[l-1]],edit=common,note=a if l==1 else b,
-        now=now,prev=prev,plan=runs[0]['plan'],success=sum(r['status']=='success' for r in runs),variants=variants,
+        now=now,prev=prev,plan=runs[0]['plan'],previousPlan=previous.get(id),success=sum(r['status']=='success' for r in runs),variants=variants,
         pixels=[[x['full'],x['limited'],x.get('fullProcess'),x.get('limitedProcess')] for x in d['rows']],
         before=[[x['full'],x['limited']] for x in old['rows']]))
 assert len(data)==104

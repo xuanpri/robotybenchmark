@@ -64,6 +64,8 @@ function open(){stop();run?.dispose();run=null
  run=load(item,+$('seed').value,$('mode').value==='manual');markers();seek(0)
 }
 for(let i=0;i<8;i++)$('seed').add(new Option(i,i))
+const initialSeed=new URLSearchParams(location.search).get('seed')
+if(/^[0-7]$/.test(initialSeed))$('seed').value=initialSeed
 $('seed').onchange=$('mode').onchange=$('reset').onclick=open
 $('play').onclick=play;$('prev').onclick=()=>seek(tick-1);$('next').onclick=()=>seek(tick+1)
 $('time').oninput=()=>seek(+$('time').value);$('speed').onchange=()=>{if(timer){stop();play()}}

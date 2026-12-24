@@ -1,3 +1,5 @@
+import {passage} from './lock-transfer'
+import {railPose,roadHeight} from './rail-route'
 import {fitted} from '../../style-review/palette/places'
 import {servicePose,handledParts,garageDeck} from '../../style-review/process-motion'
 import {refit,revised,framing} from '../../style-review/layout/refit'
@@ -62,6 +64,7 @@ function luggage(p,k){
 
 export function rig(e,renderer,inspectTrajectory){
  const {w}=e,scene=new T.Scene(),ground=group(scene);const plan=layout(w.family),{here,station}=plan
+ if(w.site==='15'&&w.l2)station.splice(0,3,1.72,0,1.39)
  const prep=group(ground,...plan.point([0,0,0]));prep.rotation.y=plan.yaw
  lighting(scene);shell(ground,w,plan);architecture(ground,w);finishes(ground,w,prep)
  if(enabled(w.site))decorate(ground,w.site)
@@ -73,6 +76,12 @@ export function rig(e,renderer,inspectTrajectory){
  const coffee=w.family==='coffee'?coffeeService(scene,e,plan):null
  const respond=mechanisms(scene,w,env.ports,plan)
  cyl(body,'steel',0,1.34,0,.046,.53);box(body,'porcelain',0,1.59,0,.25,.14,.20,.025);box(body,'ink',0,1.59,.101,.17,.071,.02)
+ const lockMast=w.site==='19'&&w.l2?group(body):null
+ if(lockMast){
+  cyl(lockMast,'steel',0,-.55,0,.032,1.10)
+  box(lockMast,'porcelain',0,0,0,.25,.14,.20,.025)
+  box(lockMast,'ink',0,0,.101,.17,.071,.02)
+ }
  const link=bar(scene,'steel',[0,0,0],[0,1,0],.045),axis=v(0,1,0)
  box(hand,'orange',0,0,0,.34,.10,.13,.025);for(const d of [-1,1])box(hand,'iron',d*.13,-.057,.045,.046,.13,.16,.011)
  const full=new T.PerspectiveCamera(39,1.6,.035,80),limited=new T.PerspectiveCamera(70,1.6,.035,80)
@@ -86,6 +95,9 @@ export function rig(e,renderer,inspectTrajectory){
  }
  const lens=revised(w.site)&&framing[w.site.slice(0,2)]
  if(lens){full.position.set(...lens[0]);full.lookAt(...lens[1]);full.fov=lens[2];full.updateProjectionMatrix()}
+ if(w.site==='15'&&w.l2){
+  full.position.set(1.15,9.34,7.32);full.lookAt(.65,.54,.18);full.fov=42;full.updateProjectionMatrix()
+ }
  for(const moving of [body,hand,load,link,...env.signals])moving.traverse(o=>{o.castShadow=false})
  // Material IDs in the shared kit depend on which gallery card was opened first.
  // Give coincident opaque surfaces a stable drawing order in this scene.
@@ -116,6 +128,9 @@ export function rig(e,renderer,inspectTrajectory){
      aim=move(move([0,1.05,-1.02],[base[0]-.31,.28,base[2]+.26],clamp(f*2.5)),plan.point([2.86,.91,3.08]),clamp((f-.66)/.34))
     }
     tip=move(oldtip,plan.point([2.85,.87,2.67]),f);holding=f>.8&&freight.has(w.family)
+    if(w.site==='15'&&w.l2){
+     tip=move(oldtip,[1.72,.56,.88],f);aim=move(aim,[1.72,.37,1.19],clamp((f-.68)/.32))
+    }
    }else if(['observe','wait'].includes(a)){/* preserve the last delivered pose */}
    else if(a==='bare'||a==='insulated'||(a.startsWith('cover')||a.startsWith('cold'))){
     const dest=(a.startsWith('cover')||a.startsWith('cold'))?port:plan.point([2.86+(idx?.22:-.22),.94,2.95])
@@ -144,6 +159,17 @@ export function rig(e,renderer,inspectTrajectory){
     aim=move(aim,a==='deliver'?[0,.67,-1.89]:port,f)
     holding=false
    }
+   if(lockMast&&a==='deliver'){
+    // The helmsman operates the wheel on shore. Only the camera follows the hull.
+    tip=plan.point([2.90,.99,2.54])
+    const vessel=passage(t,h.before.events),look=[vessel.x,.83,vessel.z]
+    const angle=point=>Math.atan2(point[0]-base[0],point[2]-base[2])
+    const start=angle(tip),sweep=angle(look)-start,u=clamp(f*5)
+    const yaw=start+Math.atan2(Math.sin(sweep),Math.cos(sweep))*u
+    const distance=point=>Math.hypot(point[0]-base[0],point[2]-base[2])
+    const radius=mix(distance(tip),distance(look),u)
+    aim=[base[0]+Math.sin(yaw)*radius,mix(tip[1],look[1],u),base[2]+Math.cos(yaw)*radius]
+   }
    if(w.family==='forge'&&['insulated','bare'].includes(a)){
     const grab=plan.point([2.90+(idx?.29:-.32),.97,2.95])
     tip=move(oldtip,grab,f);aim=move(aim,grab,f)
@@ -166,6 +192,10 @@ export function rig(e,renderer,inspectTrajectory){
     tip=move(move(port,[base[0]+.13,.90,base[2]-.35],clamp(u/.18)),counter,clamp((u-.72)/.28))
     aim=tip
    }
+   if(w.site==='15'&&w.l2&&['left','right','deliver'].includes(a)){
+    ;({base,tip,aim}=railPose(from,a,f,route))
+    holding=true
+   }
    state=f===1?h.after:h.before
    if(f<1)break
   }
@@ -180,13 +210,36 @@ export function rig(e,renderer,inspectTrajectory){
   const shoulder=v(base[0]+.24,(reviewed?base[1]:0)+.68,base[2]),end=v(...tip),direction=end.clone().sub(shoulder)
   link.position.copy(shoulder).lerp(end,.5);link.scale.y=Math.max(.03,direction.length());link.quaternion.setFromUnitVectors(axis,direction.normalize())
   load.visible=holding&&!coffee&&!pack&&!handling&&!(reviewed&&['press','pendulum','gear','coaster','pinball','power','fluid','feeder','queue'].includes(w.family));load.position.set(tip[0],freight.has(w.family)?(reviewed&&w.family==='garage'?garageDeck(tip[0],tip[2]):0):tip[1]-.20,tip[2])
+  if(w.site==='15'&&w.l2){
+   if(t<=3){load.visible=true;load.position.set(1.72,0,.88)}
+   const {x,z}=load.position
+   load.position.y=roadHeight(x,z)
+   load.rotation.z=Math.atan2(roadHeight(x+.22,z)-roadHeight(x-.22,z),.44)
+   load.rotation.x=Math.atan2(roadHeight(x,z-.22)-roadHeight(x,z+.22),.44)
+  }
   if(reviewed&&w.family==='garage'){
    load.rotation.x=Math.atan2(garageDeck(tip[0],tip[2]-.20)-garageDeck(tip[0],tip[2]+.20),.40)
   }
   if(w.family==='gear'&&t<=1.75)aim[1]+=.24*clamp((1.75-t)/.75)
   if(w.family==='lift'&&t<=1.75)aim[1]+=1.09*clamp((1.75-t)/.75)
   if(w.family==='milk'&&t<=1.75)aim[1]+=.32*clamp((1.75-t)/.75)
-  limited.position.set(base[0],(reviewed?base[1]:0)+1.50+.35*(pose.inspection||0),base[2]);limited.lookAt(...aim)
+  const sailing=lockMast&&state.events.length===2&&state.events.every(r=>r.ok)&&t>state.events[1].end
+  const extension=lockMast?1.03*(sailing?clamp((t-state.events[1].end)/.8):clamp((1.75-t)/.75)):0
+  if(lockMast){
+   lockMast.visible=extension>.08
+   lockMast.position.y=1.59+extension/.94
+   lockMast.children[0].scale.y=extension/1.03
+   lockMast.children[0].position.y=-.55*extension/1.03
+   if(sailing){
+    const headYaw=body.rotation.y
+    body.rotation.y=Math.atan2(tip[0]-base[0],tip[2]-base[2])
+    lockMast.rotation.y=headYaw-body.rotation.y
+   }else{
+    lockMast.rotation.y=0
+    aim[1]-=.49*extension
+   }
+  }
+  limited.position.set(base[0],(reviewed?base[1]:0)+1.50+extension+.35*(pose.inspection||0),base[2]);limited.lookAt(...aim)
   respond(t,state,e.history.find(h=>h.before.t<=t&&h.after.t>t),pose)
  }
  function render(eye,mask=[]){

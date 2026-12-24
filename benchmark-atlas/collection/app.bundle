@@ -29300,8 +29300,8 @@ var Atlas = (() => {
      * @param {?Object3D} [localRoot=null] - The root object on which this action is performed.
      * @param {(NormalAnimationBlendMode|AdditiveAnimationBlendMode)} [blendMode] - The blend mode.
      */
-    constructor(mixer, clip2, localRoot = null, blendMode = clip2.blendMode) {
-      this._mixer = mixer;
+    constructor(mixer2, clip2, localRoot = null, blendMode = clip2.blendMode) {
+      this._mixer = mixer2;
       this._clip = clip2;
       this._localRoot = localRoot;
       this.blendMode = blendMode;
@@ -29555,10 +29555,10 @@ var Atlas = (() => {
      * @return {AnimationAction} A reference to this animation action.
      */
     warp(startTimeScale, endTimeScale, duration4) {
-      const mixer = this._mixer, now = mixer.time, timeScale = this.timeScale;
+      const mixer2 = this._mixer, now = mixer2.time, timeScale = this.timeScale;
       let interpolant = this._timeScaleInterpolant;
       if (interpolant === null) {
-        interpolant = mixer._lendControlInterpolant();
+        interpolant = mixer2._lendControlInterpolant();
         this._timeScaleInterpolant = interpolant;
       }
       const times = interpolant.parameterPositions, values = interpolant.sampleValues;
@@ -29783,10 +29783,10 @@ var Atlas = (() => {
       }
     }
     _scheduleFading(duration4, weightNow, weightThen) {
-      const mixer = this._mixer, now = mixer.time;
+      const mixer2 = this._mixer, now = mixer2.time;
       let interpolant = this._weightInterpolant;
       if (interpolant === null) {
-        interpolant = mixer._lendControlInterpolant();
+        interpolant = mixer2._lendControlInterpolant();
         this._weightInterpolant = interpolant;
       }
       const times = interpolant.parameterPositions, values = interpolant.sampleValues;
@@ -43157,6 +43157,422 @@ void main() {
     }
   }
 
+  // batches/completion/fittings.js
+  var sides = [-1, 1];
+  var laneX = (i) => i ? 1.52 : -1.52;
+  function footing(p, x, z, h, m = "teal") {
+    box(p, "iron", x, 0.035, z, 0.32, 0.07, 0.32, 0.014);
+    for (const d of sides) cyl(p, "brass", x + d * 0.11, 0.084, z + 0.1, 0.026, 0.025, 0.026, 6);
+    box(p, m, x, h / 2, z, 0.13, h, 0.15, 0.016);
+  }
+  function counter(p, x, z, w, d, h = 0.88, m = "oak") {
+    for (const dx of sides) for (const dz of sides) {
+      const a = x + dx * (w * 0.5 - 0.13), b = z + dz * (d * 0.5 - 0.12);
+      box(p, "iron", a, h * 0.5, b, 0.09, h, 0.09);
+      box(p, "rubber", a, 0.04, b, 0.14, 0.08, 0.14, 0.018);
+    }
+    box(p, m, x, h, z, w, 0.14, d, 0.036);
+    box(p, "teal", x, h - 0.11, z + d * 0.48, w - 0.08, 0.1, 0.065);
+  }
+  function basin(p, x, z, w, d, h, m = "porcelain") {
+    box(p, m, x, 0.11, z, w, 0.2, d, 0.055);
+    for (const s of sides) {
+      box(p, m, x + s * (w / 2 - 0.055), h / 2, z, 0.11, h, d, 0.035);
+      box(p, m, x, h / 2, z + s * (d / 2 - 0.055), w, h, 0.11, 0.035);
+    }
+  }
+  function rim(p, m, x, y, z, r, t = 0.035) {
+    const o = ring(p, m, x, y, z, r, t);
+    o.rotation.x = Math.PI / 2;
+    return o;
+  }
+  function vessel(p, x, y, z, r, h, m = "porcelain") {
+    cyl(p, m, x, y + h / 2, z, r * 0.84, h, r);
+    rim(p, "steel", x, y + h, z, r);
+    cyl(p, "ink", x, y + h + 1e-3, z, r * 0.9, 0.014);
+  }
+  function rack(p, x, z, w, h = 1.7) {
+    for (const s of sides) for (const d of sides) footing(p, x + s * w * 0.46, z + d * 0.32, h);
+    for (const y of [0.18, h * 0.54, h]) {
+      box(p, "oak", x, y, z, w, 0.09, 0.8);
+      box(p, "teal", x, y - 0.05, z + 0.38, w, 0.08, 0.055);
+    }
+  }
+  function rail(p, x, z, w, h = 0.85) {
+    for (const s of [-1, 0, 1]) {
+      footing(p, x + s * w * 0.47, z, h);
+      bar(p, "steel", [x + s * w * 0.47, h - 0.09, z], [x + s * w * 0.47, h + 0.06, z], 0.05);
+    }
+    for (const y of [h, h * 0.48]) bar(p, "steel", [x - w / 2, y, z], [x + w / 2, y, z], 0.045);
+  }
+  function screen(p, x, z, w, h, m = "wood") {
+    for (const s of sides) footing(p, x + s * w * 0.47, z, h);
+    box(p, m, x, h * 0.54, z, w - 0.12, h * 0.86, 0.11, 0.026);
+    box(p, "oak", x, h, z, w + 0.12, 0.09, 0.19, 0.025);
+  }
+  function chute(p, a, b, width, m = "steel") {
+    const dx = b[0] - a[0], dz = b[2] - a[2], dy = b[1] - a[1], len = Math.hypot(dx, dz);
+    const g = group(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    g.rotation.order = "YXZ";
+    g.rotation.y = Math.atan2(dx, dz);
+    g.rotation.x = -Math.atan2(dy, len);
+    box(g, m, 0, 0, 0, width, 0.09, Math.hypot(len, dy), 0.018);
+    for (const s of sides) box(g, "teal", s * width * 0.49, 0.085, 0, 0.046, 0.16, Math.hypot(len, dy));
+  }
+  function gear(p, x, y, z, r, n = 14) {
+    const g = group(p, x, y, z);
+    cyl(g, "brass", 0, 0, 0, r * 0.86, 0.14);
+    rim(g, "oak", 0, 0.08, 0, r * 0.55, 0.035);
+    for (let i = 0; i < n; i++) {
+      const a = i * Math.PI * 2 / n;
+      box(g, "brass", Math.sin(a) * r * 0.88, 0, Math.cos(a) * r * 0.88, r * 0.25, 0.16, r * 0.23).rotation.y = a;
+    }
+    cyl(g, "steel", 0, 0.1, 0, r * 0.16, 0.23);
+    bar(g, "ink", [0, 0.09, 0], [r * 0.78, 0.09, 0], 0.04);
+    return g;
+  }
+  function wheel(p, x, y, z, r = 0.24) {
+    ring(p, "clay", x, y, z, r, 0.04);
+    for (const a of [0, 1.05, 2.1]) bar(p, "steel", [x - r * Math.cos(a), y - r * Math.sin(a), z], [x + r * Math.cos(a), y + r * Math.sin(a), z], 0.023);
+  }
+  function glazed(p, x, z, w, h) {
+    for (const s of sides) footing(p, x + s * w * 0.49, z, h);
+    box(p, "glass", x, h * 0.55, z, w - 0.12, h * 0.85, 0.05);
+    for (const y of [0.13, h * 0.5, h]) box(p, "teal", x, y, z, w, 0.07, 0.09);
+  }
+  function crateStand(p, x, z) {
+    rack(p, x, z, 1.35, 1.04);
+    crate(p, x, 0.24, z, 0.45);
+    crate(p, x, 1.1, z, 0.49);
+  }
+  function awning(p, x, z, w, h, m = "linen") {
+    for (const s of sides) {
+      footing(p, x + s * w * 0.47, z - 0.24, h);
+      bar(p, "steel", [x + s * w * 0.47, h - 0.38, z - 0.24], [x + s * w * 0.47, h, z + 0.4], 0.036);
+    }
+    for (let j = 0; j < 8; j++) box(p, j % 2 ? m : "porcelain", x + w * ((j + 0.5) / 8 - 0.5), h, z, w / 8 + 0.01, 0.09, 1.1).rotation.x = 0.12;
+  }
+  function tree(p, x, z, h) {
+    cyl(p, "oak", x, h * 0.41, z, 0.14, h * 0.82, 0.09, 9);
+    for (const s of sides) {
+      bar(p, "oak", [x, h * 0.53, z], [x + s * 0.51, h * 0.8, z - 0.12], 0.07);
+      oval(p, "leaf", x + s * 0.46, h * 0.84, z - 0.26, 0.63, 0.49, 0.52);
+    }
+    oval(p, "sage", x, h, z - 0.3, 0.68, 0.46, 0.53);
+  }
+  function walkway(p, x, z, w, d, m = "concrete") {
+    box(p, m, x, 0.012, z, w, 0.04, d, 0.014);
+    for (const s of sides) box(p, "steel", x + s * w * 0.495, 0.04, z, 0.034, 0.025, d);
+  }
+
+  // batches/completion/tasks.js
+  var clamp2 = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
+  var mix = (a, b, u) => a + (b - a) * u;
+  var { sin, cos, PI } = Math;
+  var windowAt = (q, w = 0.15) => Math.abs(q - 1) < w;
+  var openArc = (q, w = 0.53) => Math.abs(sin((q - 1) * 2.2)) < w;
+  var task = (family, kind, prep, operations, accept) => ({ family, kind, prep, operations, accept });
+  var tasks = {
+    "02": task("milk", "both", "\u5230\u80CC\u67DC\u53D6\u676F", ["\u5173\u5DE6\u7089", "\u5173\u53F3\u7089"], (q) => q >= 0.83 && q <= 1.12),
+    "03": task("coffee", "select", "\u7ED5\u673A\u8EAB\u53D6\u7A7A\u676F", ["\u5C06\u676F\u6263\u5165\u8FD1\u69FD", "\u5C06\u676F\u6263\u5165\u8FDC\u69FD"], (q, b) => openArc(q, 0.32) && cos((q - 1) * 3 + b * 0.18) > 0.86),
+    "05": task("ice", "both", "\u53D6\u886C\u76D2", ["\u8F6C\u8FD0\u5DE6\u4EFD\u88C5\u76D2", "\u8F6C\u8FD0\u53F3\u4EFD\u88C5\u76D2"], (q) => windowAt(q, 0.16)),
+    "13": task("lift", "select", "\u8D70\u5165\u6362\u4E58\u8FDE\u5ECA", ["\u5230\u897F\u5385\u547C\u68AF", "\u5230\u4E1C\u5385\u547C\u68AF"], (q) => q > 0.77 && q <= 1.04),
+    "15": task("rail", "bypass", "\u63A8\u8F66\u5230\u5C97\u4EAD\u80CC\u9762", ["\u9A76\u8FC7\u5E73\u4EA4\u677F", "\u9A76\u4E0A\u5916\u7ED5\u5761"], (q) => openArc(q, 0.47)),
+    "19": task("lock", "both", "\u8FDB\u5165\u95F8\u95E8\u64CD\u4F5C\u623F", ["\u9A76\u5165\u897F\u95F8\u5BA4", "\u9A76\u5165\u4E1C\u95F8\u5BA4"], (q) => Math.abs(1 - q) < 0.16),
+    "22": task("press", "stage", "\u5C06\u6599\u76D8\u63A8\u5230\u9001\u6599\u53E3", ["\u8FDE\u7EED\u9001\u6599", "\u9001\u5165\u7F13\u51B2\u7A9D"], (q) => openArc(q, 0.51)),
+    "23": task("forge", "tools", "\u5230\u9694\u70ED\u5C4F\u540E\u53D6\u5939\u94B3", ["\u5939\u9001\u5DE6\u4EF6", "\u5939\u9001\u53F3\u4EF6"], (q) => windowAt(q, 0.18)),
+    "24": task("arms", "select", "\u79FB\u81F3\u4EA4\u63A5\u5899\u4FA7", ["\u897F\u7A97\u4EA4\u63A5", "\u4E1C\u7A97\u4EA4\u63A5"], (q) => openArc(q, 0.26)),
+    "25": task("gear", "select", "\u79FB\u5230\u5BFC\u5957\u64CD\u4F5C\u4FA7", ["\u63D2\u5165\u8FD1\u9500", "\u63D2\u5165\u8FDC\u9500"], (q, b, l) => openArc(q, 0.28) && (!l || Math.abs(sin((q - 1) * (b ? 4 : 3))) < 0.38)),
+    "26": task("orchard", "both", "\u5230\u68DA\u540E\u53D6\u679C\u7B50", ["\u526A\u53D6\u897F\u6811\u679C\u5B9E", "\u526A\u53D6\u4E1C\u6811\u679C\u5B9E"], (q) => q >= 0.82 && q < 1.15),
+    "28": task("shade", "both", "\u8D70\u5230\u5377\u8F74\u7AEF", ["\u653E\u4E0B\u897F\u5E18", "\u653E\u4E0B\u4E1C\u5E18"], (q) => q >= 0.84 && q <= 1.15),
+    "29": task("spray", "stage", "\u63A8\u5E72\u7BB1\u5230\u82B1\u67B6\u53E3", ["\u8FDE\u7EED\u7A7F\u8FC7\u55B7\u533A", "\u9001\u5230\u907F\u6C34\u53F0"], (q) => openArc(q, 0.53)),
+    "33": task("swing", "stage", "\u63A8\u8F66\u5230\u7EF4\u62A4\u901A\u9053", ["\u6574\u8F66\u901A\u8FC7", "\u505C\u5165\u4E2D\u592E\u51F9\u4F4D"], (q) => openArc(q, 0.55)),
+    "34": task("pinball", "exit", "\u7ED5\u62F1\u7F69\u53D6\u63A5\u7403\u5668", ["\u79FB\u81F3\u5DE6\u51FA\u53E3", "\u79FB\u81F3\u53F3\u51FA\u53E3"], (q) => q >= 0.7 && q <= 1.05),
+    "37": task("bath", "both", "\u7ED5\u5230\u68C0\u4FEE\u9600\u7BB1", ["\u5173\u95ED\u5DE6\u652F\u9600", "\u5173\u95ED\u53F3\u652F\u9600"], (q) => windowAt(q, 0.15)),
+    "38": task("laundry", "cover", "\u56DE\u5BA4\u5185\u53D6\u7B50", ["\u6536\u5916\u4FA7\u8863\u7269", "\u6536\u5185\u4FA7\u8863\u7269"], (q) => q >= 0.83 && q <= 1.2),
+    "40": task("feeder", "both", "\u7ED5\u5230\u51FA\u6599\u4FA7\u53D6\u7897", ["\u628A\u6D45\u7897\u653E\u5230\u5DE6\u53E3", "\u628A\u6DF1\u7897\u653E\u5230\u53F3\u53E3"], (q) => q >= 0.77 && q <= 1.03),
+    "42": task("smoke", "route", "\u79FB\u5230\u76D1\u89C6\u7A97\u540E\u5C94\u53E3", ["\u8D70\u897F\u8D70\u5ECA", "\u8D70\u4E1C\u8D70\u5ECA"], (q) => openArc(q, 0.48)),
+    "43": task("garage", "route", "\u8FDB\u5165\u5761\u9053\u8F6C\u89D2", ["\u9A76\u5165\u5185\u73AF\u4F4E\u9053", "\u9A76\u5165\u5916\u73AF\u5761\u9053"], (q) => q < 1.18),
+    "44": task("collapse", "route", "\u63A8\u8F66\u5230\u5C55\u5899\u540E", ["\u9A76\u8FC7\u5DE6\u62F1\u67B6", "\u9A76\u8FC7\u53F3\u62F1\u67B6"], (q) => q < 1.18),
+    "45": task("power", "both", "\u8FDB\u5E93\u88C5\u8FD0\u7269\u8D44", ["\u5411\u897F\u8D27\u7B3C\u5378\u8D27", "\u5411\u4E1C\u8D27\u7B3C\u5378\u8D27"], (q) => q < 1.15),
+    "47": task("pendulum", "probe", "\u79FB\u5230\u6D4B\u91CF\u6ED1\u5EA7", ["\u9501\u5B9A\u5DE6\u6D4B\u70B9", "\u9501\u5B9A\u53F3\u6D4B\u70B9"], (q, b, l) => Math.abs(sin((q - 1) * (l ? 3.2 : 2.2))) < 0.31),
+    "48": task("coaster", "exit", "\u6CBF\u5761\u7BB1\u8D70\u5230\u63A5\u8F66\u7AEF", ["\u5BF9\u63A5\u5DE6\u77ED\u8F68", "\u5BF9\u63A5\u53F3\u77ED\u8F68"], (q) => q >= 0.7 && q <= 1.08),
+    "49": task("fluid", "both", "\u79FB\u5230\u4E0B\u6E38\u676F\u67B6", ["\u8FD1\u7BA1\u653E\u91CF\u676F", "\u8FDC\u7BA1\u653E\u91CF\u676F"], (q) => windowAt(q, 0.16)),
+    "51": task("queue", "both", "\u8D70\u5230\u7F13\u51B2\u67B6\u6B62\u6321", ["\u653E\u884C\u4E0A\u5217", "\u653E\u884C\u4E0B\u5217"], (q) => openArc(q, 0.28))
+  };
+  function world(id, seed) {
+    const [site, grade] = id.split("-"), l2 = grade === "L2", d = (seed >> 1) * 0.08, flip = seed % 2;
+    const times = [6 + d, 10 + d];
+    if (flip) times.reverse();
+    return { ...tasks[site], site, l2, seed, times, flip };
+  }
+  function phase(w, i, t, events = []) {
+    const done = events.find((e) => e.lane === i && e.ok);
+    const stop2 = done && ["milk", "ice", "orchard", "shade", "bath", "forge", "laundry", "power"].includes(w.family) ? Math.min(t, done.end) : t;
+    let q = stop2 / w.times[i];
+    const other = events.find((e) => e.ok && e.lane === 1 - i);
+    if (other && w.family === "bath") q += 0.35 * Math.max(0, stop2 - other.end) / w.times[i];
+    if (other && w.family === "forge" && other.tool === 1) q += 0.1 * Math.max(0, stop2 - other.end) / w.times[i];
+    return q;
+  }
+  function transit(w, t) {
+    const span = w.family === "pinball" ? 1.62 : 1;
+    const arrival = w.times[0], u = clamp2(t / arrival);
+    if (w.family === "pinball") {
+      const lateral = (w.l2 ? 2.32 : 1.3) + 1.3 * (6 / arrival - 0.8);
+      const fold = (n2) => {
+        const p = (n2 % 2 + 2) % 2;
+        return p <= 1 ? p : 2 - p;
+      };
+      const side3 = fold(0.18 + lateral), lane2 = side3 > 0.5 ? 1 : 0;
+      if (u < 0.82) {
+        const n2 = u / 0.82;
+        return { point: [mix(-2.8, 1.18, n2), mix(1.5, 0.91, n2), -1.93 + span * fold(0.18 + lateral * n2)], lane: lane2 };
+      }
+      const n = (u - 0.82) / 0.18;
+      return { point: [mix(1.18, 2.55, n), mix(0.91, 0.55, n), mix(-1.93 + span * side3, -1.51 + lane2 * 1.52, n)], lane: lane2 };
+    }
+    const junctionTime = arrival * 0.72;
+    const lane = w.l2 ? Number(Math.cos(junctionTime * 1.14) > 0) : Number(arrival > 8);
+    const nodes = [[-3, 1.85, -1.14], [-1.3, 1.1, -0.8], [0.28, 0.72, -1.33], [1.3, 0.61, -0.76], [2.55, 0.55, -1.51 + lane * 1.52]];
+    const clock = [0, 0.34, 0.55, 0.72, 1];
+    let j = 0;
+    while (j < 3 && u > clock[j + 1]) j++;
+    const dt = (u - clock[j]) / (clock[j + 1] - clock[j]), travel = 0.74 * dt + 0.26 * dt * dt;
+    return { point: nodes[j].map((x, k) => mix(x, nodes[j + 1][k], travel)), lane };
+  }
+  function terminalLane(w) {
+    return transit(w, w.times[0]).lane;
+  }
+  function liftHeight(q) {
+    const cyclic = (q * 2 + 2) % 4, level = Math.floor(cyclic);
+    const floors = [0, 1, 2, 1, 0], u = clamp2((cyclic - level - 0.22) / 0.68);
+    return 0.045 + (floors[level] + (floors[level + 1] - floors[level]) * u) * 0.89;
+  }
+  function lockLevel(w, i, t, events = []) {
+    if (events.some((e) => e.lane === i && e.ok && t >= e.end)) return 0.63;
+    return 0.18 + 0.45 * clamp2(phase(w, i, t), 0, 1.48);
+  }
+  function checkWork(w, state, lane, start, end, action) {
+    const q = (t) => phase(w, lane, t, state.events);
+    const accept = (t) => w.accept(q(t), lane, w.l2);
+    const physical = apparatusState(w, lane, end, state.events);
+    if (w.family === "milk") return physical.heat >= 0.69 && physical.foam <= 0.89;
+    if (w.family === "ice") return windowAt(physical.softness * (state.chilled === lane ? 0.87 : 1), 0.16);
+    if (w.family === "coffee") {
+      const slot = state.locked ?? lane, nozzle = lane, arrival = apparatusState(w, slot, end, state.events);
+      const aligned = Math.cos(arrival.cupAngle - nozzle * Math.PI) > 0.982;
+      return aligned && (!w.l2 || apparatusState(w, nozzle, end).jet > 0.72);
+    }
+    if (w.family === "lift") return q(end) >= 0.72 && q(end) <= 1 && (!w.l2 || w.times[lane] < 8.6);
+    if (w.family === "lock" && w.l2) {
+      const first = state.events[0];
+      if (first && (first.lane === lane || end - first.end < 3)) return false;
+      const level = first ? lockLevel(w, first.lane, end, state.events) : 0.63;
+      return Math.abs(lockLevel(w, lane, end) - level) < 0.075;
+    }
+    if (w.family === "lock") return physical.stageGap < 0.075;
+    if (w.family === "arms") return Math.abs(Math.sin(physical.arm)) < 0.32;
+    if (w.family === "gear") return Math.abs(physical.tooth) < 0.48 && (!w.l2 || Math.abs(Math.sin((phase(w, lane, end) - 1) * (lane ? 6 : 3))) < 0.48);
+    if (w.family === "shade") return physical.lightDose >= 0.68 && q(end) < 1.16;
+    if (w.family === "bath") return physical.water >= 0.7 && physical.water <= 0.9;
+    if (w.family === "power") return physical.battery > 0.035;
+    if (w.family === "laundry") return physical.moisture < 0.2 && (!w.l2 || end <= 8.7 || state.covered === lane);
+    if (w.family === "fluid") {
+      const volume = [0, 0.25, 0.5, 0.75, 1].reduce((sum, u, j) => sum + apparatusState(w, lane, end - 1 + u).flow * (j === 0 || j === 4 ? 0.125 : 0.25), 0);
+      return volume >= 0.73;
+    }
+    if (w.family === "queue") return Math.abs(q(end) - 1) < 0.2 && Math.cos((end - Math.round(w.times[lane])) * Math.PI / 2) > 0.6;
+    if (w.family === "pendulum") {
+      const pos = (i) => (i ? 0.72 : -0.72) + 1.5 * Math.sin(apparatusState(w, i, end).swing);
+      const separation = Math.abs(pos(0) - pos(1)), centre = (pos(0) + pos(1)) / 2;
+      return separation < 0.4 && (!w.l2 || (lane ? centre < 0.035 : centre > -0.035));
+    }
+    if (w.kind === "exit") return lane === terminalLane(w) && end <= w.times[0] + 0.5;
+    if (w.kind === "bypass" && lane === 1) return end <= 10;
+    if (w.kind === "stage") {
+      const second = (t) => w.accept(phase(w, 1, t, state.events), 1, true);
+      if (action === "finish") return second(end - 0.5) && second(end);
+      if (!w.accept(phase(w, 0, start + 0.5), 0, false) || !w.accept(phase(w, 0, start + 1), 0, false)) return false;
+      return !w.l2 || lane === 1 || second(end - 0.5) && second(end);
+    }
+    if (w.kind === "route" || w.family === "rail") {
+      const checks = [end - 0.75, end - 0.5, end];
+      if (w.l2 && w.family === "smoke") checks.push(start + 0.5);
+      if (w.l2 && w.family === "garage") return checks.every((t) => q(t) < (lane ? 0.76 : 0.88));
+      if (w.l2 && w.family === "collapse") return checks.every((t) => q(t) < 0.83);
+      return checks.every(accept);
+    }
+    if (w.kind === "tools") return w.accept(q(end) * (state.tool === 1 ? 0.91 : 1.08), lane, w.l2);
+    if (w.kind === "cover") return accept(end) && (state.covered === lane || end <= w.times[lane] + 1.5);
+    return accept(end);
+  }
+  function apparatusState(w, i, t, events = []) {
+    const q = phase(w, i, t, events), other = phase(w, 1 - i, t, events);
+    const arm = (i ? Math.PI : 0) + 0.97 * Math.sin(3.2 * (q - 1));
+    const swing = (i ? -1 : 1) * (0.22 + 0.43 * Math.cos((w.l2 && i ? 2.8 : 2.1) * (q - 1)));
+    return {
+      q,
+      foam: 0.16 + 0.63 * q,
+      heat: q * 0.84,
+      softness: q,
+      water: 0.16 + 0.64 * q,
+      stageGap: 0.45 * Math.abs(1 - q),
+      arm,
+      swing,
+      temperature: 1.3 - 0.47 * q,
+      lightDose: 0.84 * q,
+      moisture: Math.max(0, 1 - 0.98 * q),
+      battery: 1 - q * 0.87,
+      cupAngle: i * Math.PI + (q - 1) * 2.6,
+      jet: Math.cos((q - 1) * 3 + (i && w.l2 ? 0.52 : 0)),
+      flow: Math.max(0, 1 - Math.abs(q - 1) * 3.2),
+      scanner: Math.cos((t - (i ? 10 : 6)) * Math.PI / 2),
+      tooth: Math.sin((q - 1) * 4),
+      drivenTooth: Math.sin((other - 1) * 3),
+      floor: Math.max(0, 0.04 + 0.56 * q),
+      front: q * 7
+    };
+  }
+
+  // batches/completion/lock-transfer.js
+  function passage(t, events) {
+    const [entry, exit] = events.filter((e) => e.ok && e.end <= t);
+    const a = entry ? t - entry.end : 0, b = exit ? t - exit.end : 0;
+    const side3 = entry ? laneX(entry.lane) : 0;
+    const x = side3 * (clamp2(a / 0.75) - 2 * clamp2((b - 0.38) / 1.42));
+    const z = 1.12 - 2.02 * clamp2((a - 0.75) / 1.49) - 2.93 * clamp2((b - 1.99) / 1.92);
+    return {
+      x,
+      z,
+      heading: Math.PI / 2 * Math.sign(side3) * (-1 + clamp2(a / 0.75) + clamp2((a - 2.24) / 0.52) - clamp2((b - 1.7) / 0.29)),
+      inlet: (i) => entry?.lane === i ? clamp2(a / 0.55) * clamp2((2.95 - a) / 0.5) : 0,
+      outlet: (i) => exit?.lane === i ? clamp2((b - 1.74) / 0.5) : 0,
+      centre: clamp2(b / 0.38) * clamp2((2.47 - b) / 0.52)
+    };
+  }
+  function doubleLock(p, prep, w, ports, signals, updates) {
+    const z = -0.9;
+    function gate(x, z2, width, angle, open2) {
+      const g = group(p, x, 0.43, z2);
+      g.rotation.y = angle;
+      box(g, "teal", 0, 0, 0, width, 0.88, 0.11, 0.018);
+      for (const y of [-0.34, 0.36]) box(g, "oak", 0, y, 0.068, width, 0.085, 0.055);
+      for (const s of sides) bar(g, "brass", [0, -0.31, 0.09], [s * width * 0.47, 0.32, 0.09], 0.028);
+      updates.push((t, s) => g.position.y = 0.43 - 0.95 * open2(passage(t, s.events)));
+    }
+    for (const i of [0, 1]) {
+      const x = laneX(i);
+      ports.push([x, 0.76, 0.05]);
+      for (const side3 of sides) {
+        const xx = x + side3 * 1.12;
+        for (const end of sides) {
+          const dz = side3 === Math.sign(x) ? 1.6 : 0.73, zz = z + end * (1.61 - dz / 2);
+          box(p, "concrete", xx, 0.4, zz, 0.21, 0.86, dz);
+          box(p, "wood", xx, 0.85, zz, 0.24, 0.07, dz);
+          cyl(p, "iron", xx, 0.6, z + end * 1.6, 0.1, 1.22);
+          cyl(p, "brass", xx, 1.21, z + end * 1.6, 0.13, 0.05);
+        }
+      }
+      gate(x, 0.7, 2.04, 0, (r) => r.inlet(i));
+      gate(x, -2.5, 2.04, 0, (r) => r.outlet(i));
+      const pool = group(p, x, 0, z);
+      signals.push(pool);
+      box(pool, "water", 0, -0.056, 0, 2.04, 0.112, 3.12);
+      const gauge = x + Math.sign(x) * 0.94;
+      box(p, "marine", gauge, 0.59, -0.32, 0.11, 1.03, 0.12);
+      for (let j = 0; j < 9; j++) box(p, "milk", gauge, 0.21 + j * 0.096, -0.25, 0.104, 0.025, 0.035);
+      box(pool, "orange", gauge - x, 0, 0.7, 0.23, 0.074, 0.095);
+      updates.push((t, s) => pool.position.y = lockLevel(w, i, t, s.events));
+    }
+    for (const end of sides) {
+      box(p, "concrete", 0, 0.39, z + end * 1.255, 0.71, 0.85, 0.71);
+      box(p, "wood", 0, 0.84, z + end * 1.255, 0.76, 0.07, 0.74);
+    }
+    box(p, "water", 0, 0.58, z, 1.03, 0.1, 1.77);
+    gate(0, z, 1.77, Math.PI / 2, (r) => r.centre);
+    const boat = group(p);
+    boat.scale.set(0.96, 0.96, 0.78);
+    oval(boat, "marine", 0, 0.035, 0, 0.32, 0.14, 0.57);
+    box(boat, "oak", 0, 0.169, 0, 0.58, 0.084, 0.97, 0.042);
+    box(boat, "porcelain", 0, 0.34, 0.23, 0.46, 0.26, 0.33, 0.045);
+    box(boat, "lake", 0, 0.36, 0.054, 0.38, 0.13, 0.03);
+    box(boat, "teal", 0, 0.5, 0.23, 0.53, 0.066, 0.42);
+    crate(boat, 0, 0.21, -0.2, 0.35);
+    for (const side3 of sides) cyl(boat, "iron", side3 * 0.2, 0.25, -0.4, 0.032, 0.086);
+    counter(prep, 2.9, 2.97, 1.05, 0.91, 0.91);
+    const lever = group(prep, 2.9, 1.06, 2.54);
+    wheel(lever, 0, 0, 0);
+    box(lever, "porcelain", 0, 0.19, 0.04, 0.066, 0.096, 0.045);
+    updates.push((t, s) => {
+      const v3 = passage(t, s.events);
+      boat.position.set(v3.x, 0.63, v3.z);
+      boat.rotation.y = v3.heading;
+      lever.rotation.z = s.events.filter((e) => e.ok).reduce((a, e) => a + (e.lane ? -1 : 1) * clamp2((t - e.end) * 2) * 1.72, 0);
+    });
+  }
+
+  // batches/completion/rail-route.js
+  var south = 1.39;
+  var north = -2.61;
+  var outer = 4.97;
+  var rise = 0.64;
+  function roadHeight(x, z) {
+    if (z > -0.13) return rise * clamp2((x - 2.36) / 1.94);
+    if (z < -1.9) return rise * clamp2((x - 0.4) / 3.9);
+    return x > 4.25 ? rise : 0.17 * clamp2(Math.min((0.05 - z) / 0.43, (z + 2.12) / 0.43));
+  }
+  function siding(p) {
+    box(p, "marine", 4.95, -0.25, -0.59, 1.49, 0.24, 5.32, 0.045);
+    box(p, "concrete", outer, 0.22, -0.61, 1.32, 0.68, 5.32, 0.036);
+    box(p, "iron", outer, 0.6, -0.61, 1.34, 0.08, 5.32);
+    for (let j = 0; j < 17; j++) box(p, "concrete", outer, 0.644, -3.11 + j * 0.31, 1.29, 8e-3, 0.299);
+    for (const x of [4.34, 5.6]) {
+      for (const z of [-3.16, -2.12, -1.09, 0, 1.03, 1.98]) bar(p, "teal", [x, 0.61, z], [x, 1.11, z], 0.043);
+      for (const y of [0.84, 1.11]) bar(p, "teal", [x, y, x < outer ? -2.02 : -3.16], [x, y, x < outer ? 0.78 : 1.98], 0.036);
+    }
+    for (const [a, z] of [[2.36, south], [0.4, north]]) {
+      const span = 4.3 - a, tilt = Math.atan2(rise, span);
+      box(p, "concrete", a + span / 2, rise / 2 - 0.065, z, Math.hypot(span, rise), 0.13, 1.25).rotation.z = tilt;
+      for (const sign3 of [-1, 1]) {
+        const edge = z + sign3 * 0.59;
+        bar(p, "teal", [a, 0.083, edge], [4.3, rise + 0.083, edge], 0.061);
+        bar(p, "brass", [a, 0.45, edge], [4.3, rise + 0.45, edge], 0.035);
+        for (let j = 1; j <= 5; j++) {
+          const x = a + span * j / 5;
+          bar(p, "teal", [x, -0.055, edge], [x, rise * j / 5 + 0.45, edge], 0.046);
+        }
+        bar(p, "teal", [4.3, rise + 0.45, edge], [sign3 * z > 0 ? 5.6 : 4.35, rise + 0.45, edge], 0.036);
+      }
+      for (let j = 0; j < 12; j++) box(p, "steel", a + span * (j + 0.5) / 12, rise * (j + 0.5) / 12 + 4e-3, z, 0.042, 0.01, 1.03).rotation.z = tilt;
+    }
+    for (const z of [-1.53, -0.53]) bar(p, "iron", [3.21, 0.15, z], [3.82, 0.76, z], 0.065);
+    box(p, "orange", 3.81, 0.76, -1.03, 0.15, 0.18, 1.29);
+    for (const z of [-0.6, -1.03, -1.46]) box(p, "milk", 3.81, 0.76, z, 0.16, 0.19, 0.15);
+    for (const [z, sg] of [[-0.165, -1], [-1.905, 1]]) box(p, "oak", -1.38, 0.072, z, 1.12, 0.025, 0.462).rotation.x = sg * Math.atan(0.17 / 0.43);
+    box(p, "concrete", -0.55, 6e-3, north, 1.97, 0.02, 1.14);
+    for (const x of [-3.51, -2.31]) {
+      for (const z of [-3.02, -2.05]) bar(p, "teal", [x, 0, z], [x, 1.61, z], 0.06);
+    }
+    box(p, "teal", -2.91, 1.63, -2.52, 1.55, 0.13, 1.32);
+    box(p, "wood", -2.91, 0.09, -2.52, 1.41, 0.18, 1.12);
+    crate(p, -3.25, 0.18, -2.56, 0.44);
+  }
+  function railPose(from, a, f, route4) {
+    const path2 = a === "right" ? [from, [2.36, 0, south], [outer, 0, south], [outer, 0, north], [-1.38, 0, north]] : a === "left" ? [from, [-1.38, 0, 1.15], [-1.38, 0, north]] : [from, [-1.68, 0, north]];
+    const at = (u) => {
+      const [x2, , z2] = route4(path2, clamp2(u));
+      return [x2, roadHeight(x2, z2), z2];
+    };
+    const base = at(f), ahead = at(f + 0.035), rear = at(f - 0.035);
+    const theta = Math.atan2(ahead[0] - rear[0], ahead[2] - rear[2]);
+    const travel = Math.PI + Math.atan2(Math.sin(theta - Math.PI), Math.cos(theta - Math.PI)) * clamp2(f * 7);
+    const yaw = a === "deliver" ? -Math.PI / 2 : travel + (a === "left" ? Math.PI / 2 * clamp2((f - 0.91) / 0.09) : 0);
+    const x = base[0] + 0.51 * Math.sin(yaw), z = base[2] + 0.51 * Math.cos(yaw);
+    const tip = [x, 0.56 + roadHeight(x, z), z];
+    return { base, tip, aim: [x, tip[1] + 0.05, z] };
+  }
+
   // style-review/layout/active.json
   var active_default = ["02", "03", "04", "05", "06", "07", "08", "09", "11", "12", "13", "14", "15", "17", "18", "19", "20", "21", "22", "24", "26", "28", "29", "30", "32", "33", "35", "37", "38", "39", "40", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52"];
 
@@ -43559,166 +43975,6 @@ void main() {
     }
   }
 
-  // batches/completion/tasks.js
-  var clamp2 = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
-  var mix = (a, b, u) => a + (b - a) * u;
-  var { sin, cos, PI } = Math;
-  var windowAt = (q, w = 0.15) => Math.abs(q - 1) < w;
-  var openArc = (q, w = 0.53) => Math.abs(sin((q - 1) * 2.2)) < w;
-  var task = (family, kind, prep, operations, accept) => ({ family, kind, prep, operations, accept });
-  var tasks = {
-    "02": task("milk", "both", "\u5230\u80CC\u67DC\u53D6\u676F", ["\u5173\u5DE6\u7089", "\u5173\u53F3\u7089"], (q) => q >= 0.83 && q <= 1.12),
-    "03": task("coffee", "select", "\u7ED5\u673A\u8EAB\u53D6\u7A7A\u676F", ["\u5C06\u676F\u6263\u5165\u8FD1\u69FD", "\u5C06\u676F\u6263\u5165\u8FDC\u69FD"], (q, b) => openArc(q, 0.32) && cos((q - 1) * 3 + b * 0.18) > 0.86),
-    "05": task("ice", "both", "\u53D6\u886C\u76D2", ["\u8F6C\u8FD0\u5DE6\u4EFD\u88C5\u76D2", "\u8F6C\u8FD0\u53F3\u4EFD\u88C5\u76D2"], (q) => windowAt(q, 0.16)),
-    "13": task("lift", "select", "\u8D70\u5165\u6362\u4E58\u8FDE\u5ECA", ["\u5230\u897F\u5385\u547C\u68AF", "\u5230\u4E1C\u5385\u547C\u68AF"], (q) => q > 0.77 && q <= 1.04),
-    "15": task("rail", "bypass", "\u63A8\u8F66\u5230\u5C97\u4EAD\u80CC\u9762", ["\u9A76\u8FC7\u5E73\u4EA4\u677F", "\u9A76\u4E0A\u5916\u7ED5\u5761"], (q) => openArc(q, 0.47)),
-    "19": task("lock", "both", "\u8FDB\u5165\u95F8\u95E8\u64CD\u4F5C\u623F", ["\u9A76\u5165\u897F\u95F8\u5BA4", "\u9A76\u5165\u4E1C\u95F8\u5BA4"], (q) => Math.abs(1 - q) < 0.16),
-    "22": task("press", "stage", "\u5C06\u6599\u76D8\u63A8\u5230\u9001\u6599\u53E3", ["\u8FDE\u7EED\u9001\u6599", "\u9001\u5165\u7F13\u51B2\u7A9D"], (q) => openArc(q, 0.51)),
-    "23": task("forge", "tools", "\u5230\u9694\u70ED\u5C4F\u540E\u53D6\u5939\u94B3", ["\u5939\u9001\u5DE6\u4EF6", "\u5939\u9001\u53F3\u4EF6"], (q) => windowAt(q, 0.18)),
-    "24": task("arms", "select", "\u79FB\u81F3\u4EA4\u63A5\u5899\u4FA7", ["\u897F\u7A97\u4EA4\u63A5", "\u4E1C\u7A97\u4EA4\u63A5"], (q) => openArc(q, 0.26)),
-    "25": task("gear", "select", "\u79FB\u5230\u5BFC\u5957\u64CD\u4F5C\u4FA7", ["\u63D2\u5165\u8FD1\u9500", "\u63D2\u5165\u8FDC\u9500"], (q, b, l) => openArc(q, 0.28) && (!l || Math.abs(sin((q - 1) * (b ? 4 : 3))) < 0.38)),
-    "26": task("orchard", "both", "\u5230\u68DA\u540E\u53D6\u679C\u7B50", ["\u526A\u53D6\u897F\u6811\u679C\u5B9E", "\u526A\u53D6\u4E1C\u6811\u679C\u5B9E"], (q) => q >= 0.82 && q < 1.15),
-    "28": task("shade", "both", "\u8D70\u5230\u5377\u8F74\u7AEF", ["\u653E\u4E0B\u897F\u5E18", "\u653E\u4E0B\u4E1C\u5E18"], (q) => q >= 0.84 && q <= 1.15),
-    "29": task("spray", "stage", "\u63A8\u5E72\u7BB1\u5230\u82B1\u67B6\u53E3", ["\u8FDE\u7EED\u7A7F\u8FC7\u55B7\u533A", "\u9001\u5230\u907F\u6C34\u53F0"], (q) => openArc(q, 0.53)),
-    "33": task("swing", "stage", "\u63A8\u8F66\u5230\u7EF4\u62A4\u901A\u9053", ["\u6574\u8F66\u901A\u8FC7", "\u505C\u5165\u4E2D\u592E\u51F9\u4F4D"], (q) => openArc(q, 0.55)),
-    "34": task("pinball", "exit", "\u7ED5\u62F1\u7F69\u53D6\u63A5\u7403\u5668", ["\u79FB\u81F3\u5DE6\u51FA\u53E3", "\u79FB\u81F3\u53F3\u51FA\u53E3"], (q) => q >= 0.7 && q <= 1.05),
-    "37": task("bath", "both", "\u7ED5\u5230\u68C0\u4FEE\u9600\u7BB1", ["\u5173\u95ED\u5DE6\u652F\u9600", "\u5173\u95ED\u53F3\u652F\u9600"], (q) => windowAt(q, 0.15)),
-    "38": task("laundry", "cover", "\u56DE\u5BA4\u5185\u53D6\u7B50", ["\u6536\u5916\u4FA7\u8863\u7269", "\u6536\u5185\u4FA7\u8863\u7269"], (q) => q >= 0.83 && q <= 1.2),
-    "40": task("feeder", "both", "\u7ED5\u5230\u51FA\u6599\u4FA7\u53D6\u7897", ["\u628A\u6D45\u7897\u653E\u5230\u5DE6\u53E3", "\u628A\u6DF1\u7897\u653E\u5230\u53F3\u53E3"], (q) => q >= 0.77 && q <= 1.03),
-    "42": task("smoke", "route", "\u79FB\u5230\u76D1\u89C6\u7A97\u540E\u5C94\u53E3", ["\u8D70\u897F\u8D70\u5ECA", "\u8D70\u4E1C\u8D70\u5ECA"], (q) => openArc(q, 0.48)),
-    "43": task("garage", "route", "\u8FDB\u5165\u5761\u9053\u8F6C\u89D2", ["\u9A76\u5165\u5185\u73AF\u4F4E\u9053", "\u9A76\u5165\u5916\u73AF\u5761\u9053"], (q) => q < 1.18),
-    "44": task("collapse", "route", "\u63A8\u8F66\u5230\u5C55\u5899\u540E", ["\u9A76\u8FC7\u5DE6\u62F1\u67B6", "\u9A76\u8FC7\u53F3\u62F1\u67B6"], (q) => q < 1.18),
-    "45": task("power", "both", "\u8FDB\u5E93\u88C5\u8FD0\u7269\u8D44", ["\u5411\u897F\u8D27\u7B3C\u5378\u8D27", "\u5411\u4E1C\u8D27\u7B3C\u5378\u8D27"], (q) => q < 1.15),
-    "47": task("pendulum", "probe", "\u79FB\u5230\u6D4B\u91CF\u6ED1\u5EA7", ["\u9501\u5B9A\u5DE6\u6D4B\u70B9", "\u9501\u5B9A\u53F3\u6D4B\u70B9"], (q, b, l) => Math.abs(sin((q - 1) * (l ? 3.2 : 2.2))) < 0.31),
-    "48": task("coaster", "exit", "\u6CBF\u5761\u7BB1\u8D70\u5230\u63A5\u8F66\u7AEF", ["\u5BF9\u63A5\u5DE6\u77ED\u8F68", "\u5BF9\u63A5\u53F3\u77ED\u8F68"], (q) => q >= 0.7 && q <= 1.08),
-    "49": task("fluid", "both", "\u79FB\u5230\u4E0B\u6E38\u676F\u67B6", ["\u8FD1\u7BA1\u653E\u91CF\u676F", "\u8FDC\u7BA1\u653E\u91CF\u676F"], (q) => windowAt(q, 0.16)),
-    "51": task("queue", "both", "\u8D70\u5230\u7F13\u51B2\u67B6\u6B62\u6321", ["\u653E\u884C\u4E0A\u5217", "\u653E\u884C\u4E0B\u5217"], (q) => openArc(q, 0.28))
-  };
-  function world(id, seed) {
-    const [site, grade] = id.split("-"), l2 = grade === "L2", d = (seed >> 1) * 0.08, flip = seed % 2;
-    const times = [6 + d, 10 + d];
-    if (flip) times.reverse();
-    return { ...tasks[site], site, l2, seed, times, flip };
-  }
-  function phase(w, i, t, events = []) {
-    const done = events.find((e) => e.lane === i && e.ok);
-    const stop2 = done && ["milk", "ice", "orchard", "shade", "bath", "forge", "laundry", "power"].includes(w.family) ? Math.min(t, done.end) : t;
-    let q = stop2 / w.times[i];
-    const other = events.find((e) => e.ok && e.lane === 1 - i);
-    if (other && w.family === "bath") q += 0.35 * Math.max(0, stop2 - other.end) / w.times[i];
-    if (other && w.family === "forge" && other.tool === 1) q += 0.1 * Math.max(0, stop2 - other.end) / w.times[i];
-    return q;
-  }
-  function transit(w, t) {
-    const span = w.family === "pinball" ? 1.62 : 1;
-    const arrival = w.times[0], u = clamp2(t / arrival);
-    if (w.family === "pinball") {
-      const lateral = (w.l2 ? 2.32 : 1.3) + 1.3 * (6 / arrival - 0.8);
-      const fold = (n2) => {
-        const p = (n2 % 2 + 2) % 2;
-        return p <= 1 ? p : 2 - p;
-      };
-      const side3 = fold(0.18 + lateral), lane2 = side3 > 0.5 ? 1 : 0;
-      if (u < 0.82) {
-        const n2 = u / 0.82;
-        return { point: [mix(-2.8, 1.18, n2), mix(1.5, 0.91, n2), -1.93 + span * fold(0.18 + lateral * n2)], lane: lane2 };
-      }
-      const n = (u - 0.82) / 0.18;
-      return { point: [mix(1.18, 2.55, n), mix(0.91, 0.55, n), mix(-1.93 + span * side3, -1.51 + lane2 * 1.52, n)], lane: lane2 };
-    }
-    const junctionTime = arrival * 0.72;
-    const lane = w.l2 ? Number(Math.cos(junctionTime * 1.14) > 0) : Number(arrival > 8);
-    const nodes = [[-3, 1.85, -1.14], [-1.3, 1.1, -0.8], [0.28, 0.72, -1.33], [1.3, 0.61, -0.76], [2.55, 0.55, -1.51 + lane * 1.52]];
-    const clock = [0, 0.34, 0.55, 0.72, 1];
-    let j = 0;
-    while (j < 3 && u > clock[j + 1]) j++;
-    const dt = (u - clock[j]) / (clock[j + 1] - clock[j]), travel = 0.74 * dt + 0.26 * dt * dt;
-    return { point: nodes[j].map((x, k) => mix(x, nodes[j + 1][k], travel)), lane };
-  }
-  function terminalLane(w) {
-    return transit(w, w.times[0]).lane;
-  }
-  function liftHeight(q) {
-    const cyclic = (q * 2 + 2) % 4, level = Math.floor(cyclic);
-    const floors = [0, 1, 2, 1, 0], u = clamp2((cyclic - level - 0.22) / 0.68);
-    return 0.045 + (floors[level] + (floors[level + 1] - floors[level]) * u) * 0.89;
-  }
-  function checkWork(w, state, lane, start, end, action) {
-    const q = (t) => phase(w, lane, t, state.events);
-    const accept = (t) => w.accept(q(t), lane, w.l2);
-    const physical = apparatusState(w, lane, end, state.events);
-    if (w.family === "milk") return physical.heat >= 0.69 && physical.foam <= 0.89;
-    if (w.family === "ice") return windowAt(physical.softness * (state.chilled === lane ? 0.87 : 1), 0.16);
-    if (w.family === "coffee") {
-      const slot = state.locked ?? lane, nozzle = lane, arrival = apparatusState(w, slot, end, state.events);
-      const aligned = Math.cos(arrival.cupAngle - nozzle * Math.PI) > 0.982;
-      return aligned && (!w.l2 || apparatusState(w, nozzle, end).jet > 0.72);
-    }
-    if (w.family === "lift") return q(end) >= 0.72 && q(end) <= 1 && (!w.l2 || w.times[lane] < 8.6);
-    if (w.family === "lock") return physical.stageGap < 0.075;
-    if (w.family === "arms") return Math.abs(Math.sin(physical.arm)) < 0.32;
-    if (w.family === "gear") return Math.abs(physical.tooth) < 0.48 && (!w.l2 || Math.abs(Math.sin((phase(w, lane, end) - 1) * (lane ? 6 : 3))) < 0.48);
-    if (w.family === "shade") return physical.lightDose >= 0.68 && q(end) < 1.16;
-    if (w.family === "bath") return physical.water >= 0.7 && physical.water <= 0.9;
-    if (w.family === "power") return physical.battery > 0.035;
-    if (w.family === "laundry") return physical.moisture < 0.2 && (!w.l2 || end <= 8.7 || state.covered === lane);
-    if (w.family === "fluid") {
-      const volume = [0, 0.25, 0.5, 0.75, 1].reduce((sum, u, j) => sum + apparatusState(w, lane, end - 1 + u).flow * (j === 0 || j === 4 ? 0.125 : 0.25), 0);
-      return volume >= 0.73;
-    }
-    if (w.family === "queue") return Math.abs(q(end) - 1) < 0.2 && Math.cos((end - Math.round(w.times[lane])) * Math.PI / 2) > 0.6;
-    if (w.family === "pendulum") {
-      const pos = (i) => (i ? 0.72 : -0.72) + 1.5 * Math.sin(apparatusState(w, i, end).swing);
-      const separation = Math.abs(pos(0) - pos(1)), centre = (pos(0) + pos(1)) / 2;
-      return separation < 0.4 && (!w.l2 || (lane ? centre < 0.035 : centre > -0.035));
-    }
-    if (w.kind === "exit") return lane === terminalLane(w) && end <= w.times[0] + 0.5;
-    if (w.kind === "bypass" && lane === 1) return end <= 10;
-    if (w.kind === "stage") {
-      const second = (t) => w.accept(phase(w, 1, t, state.events), 1, true);
-      if (action === "finish") return second(end - 0.5) && second(end);
-      if (!w.accept(phase(w, 0, start + 0.5), 0, false) || !w.accept(phase(w, 0, start + 1), 0, false)) return false;
-      return !w.l2 || lane === 1 || second(end - 0.5) && second(end);
-    }
-    if (w.kind === "route" || w.family === "rail") {
-      const checks = [end - 0.75, end - 0.5, end];
-      if (w.l2 && w.family === "smoke") checks.push(start + 0.5);
-      if (w.l2 && w.family === "garage") return checks.every((t) => q(t) < (lane ? 0.76 : 0.88));
-      if (w.l2 && w.family === "collapse") return checks.every((t) => q(t) < 0.83);
-      return checks.every(accept);
-    }
-    if (w.kind === "tools") return w.accept(q(end) * (state.tool === 1 ? 0.91 : 1.08), lane, w.l2);
-    if (w.kind === "cover") return accept(end) && (state.covered === lane || end <= w.times[lane] + 1.5);
-    return accept(end);
-  }
-  function apparatusState(w, i, t, events = []) {
-    const q = phase(w, i, t, events), other = phase(w, 1 - i, t, events);
-    const arm = (i ? Math.PI : 0) + 0.97 * Math.sin(3.2 * (q - 1));
-    const swing = (i ? -1 : 1) * (0.22 + 0.43 * Math.cos((w.l2 && i ? 2.8 : 2.1) * (q - 1)));
-    return {
-      q,
-      foam: 0.16 + 0.63 * q,
-      heat: q * 0.84,
-      softness: q,
-      water: 0.16 + 0.64 * q,
-      stageGap: 0.45 * Math.abs(1 - q),
-      arm,
-      swing,
-      temperature: 1.3 - 0.47 * q,
-      lightDose: 0.84 * q,
-      moisture: Math.max(0, 1 - 0.98 * q),
-      battery: 1 - q * 0.87,
-      cupAngle: i * Math.PI + (q - 1) * 2.6,
-      jet: Math.cos((q - 1) * 3 + (i && w.l2 ? 0.52 : 0)),
-      flow: Math.max(0, 1 - Math.abs(q - 1) * 3.2),
-      scanner: Math.cos((t - (i ? 10 : 6)) * Math.PI / 2),
-      tooth: Math.sin((q - 1) * 4),
-      drivenTooth: Math.sin((other - 1) * 3),
-      floor: Math.max(0, 0.04 + 0.56 * q),
-      front: q * 7
-    };
-  }
-
   // style-review/process-motion.js
   var lerp2 = (a, b, f) => a.map((x, i) => mix(x, b[i], clamp2(f)));
   var aisle = { press: 0.68, forge: 0.47, arms: 0.6, gear: 0.61, orchard: 0.56, pinball: 0.69, feeder: 0.73, power: 0.8, pendulum: 0.44, coaster: 0.69, fluid: 0.57, queue: 1.08 };
@@ -43727,9 +43983,9 @@ void main() {
     if (z > -0.65) return 0.145 * clamp2((-0.17 - z) / 0.48);
     return 0.145 + 0.58 * clamp2((-0.65 - z) / 2.27);
   }
-  function powerTransfer(base, lane, portX, f, rise = 0) {
+  function powerTransfer(base, lane, portX, f, rise2 = 0) {
     const start = [base[0] + (lane ? 0.28 : -0.28), 0.365, base[2] - 0.53];
-    return lerp2(start, [portX, 0.45 + rise, -0.9], (f - 0.77) / 0.23);
+    return lerp2(start, [portX, 0.45 + rise2, -0.9], (f - 0.77) / 0.23);
   }
   function servicePose(w, a, f, base, tip, aim3, from, oldtip, port, station2, route4, plan2) {
     const k = w.family;
@@ -43903,10 +44159,10 @@ void main() {
         const fraction = (h2) => h2 ? clamp2((t - h2.before.t) / (h2.after.t - h2.before.t)) : 0;
         const start = plan2.point([2.83 + (i ? 0.29 : -0.29), 0.78, 2.96]), slot = [ports[i][0], 0.45, -0.9];
         const cart = [pose2.base[0] + (i ? 0.28 : -0.28), 0.365, pose2.base[2] - 0.53];
-        const u = fraction(h), rise = h && h.after.events.at(-1)?.ok ? clamp2(t - h.after.t) * 0.85 : 0;
-        lift.position.y = 0.4 + rise;
-        slot[1] += rise;
-        const pos = u > 0.77 ? powerTransfer(pose2.base, i, slot[0], u, rise) : lerp2(start, cart, (fraction(prep) - 0.55) / 0.45);
+        const u = fraction(h), rise2 = h && h.after.events.at(-1)?.ok ? clamp2(t - h.after.t) * 0.85 : 0;
+        lift.position.y = 0.4 + rise2;
+        slot[1] += rise2;
+        const pos = u > 0.77 ? powerTransfer(pose2.base, i, slot[0], u, rise2) : lerp2(start, cart, (fraction(prep) - 0.55) / 0.45);
         g.position.fromArray(pos);
       });
     }
@@ -44024,23 +44280,23 @@ void main() {
     "06": [[1.2, 8.8, 4.3], [0.1, 0.95, 0.34], 59],
     "11": [[-4.15, 6.45, 6.9], [0, 0.72, -0.22], 60]
   };
-  var sides = [-1, 1];
+  var sides2 = [-1, 1];
   function plinth(g, x, z, w, d, h) {
     box(g, "marine", x, h / 2, z, w, h, d, 0.022);
     box(g, "steel", x, h, z, w + 0.05, 0.038, d + 0.05, 0.012);
   }
   function doors(g, x, z, w, h) {
     box(g, "teal", x, h / 2, z + 0.35, w, h, 0.68, 0.024);
-    for (const s of sides) {
+    for (const s of sides2) {
       box(g, "porcelain", x + s * w * 0.244, h * 0.54, z, w * 0.47, h * 0.8, 0.045, 0.015);
       bar(g, "steel", [x + s * 0.09, h * 0.48, z - 0.05], [x + s * 0.09, h * 0.76, z - 0.05], 0.019);
     }
     box(g, "wood", x, h - 0.028, z - 0.01, w + 0.05, 0.078, 0.085, 9e-3);
   }
   function seat(g, x, z, w, y = 0) {
-    for (const s of sides) box(g, "teal", x + s * w * 0.39, y + 0.23, z, 0.11, 0.46, 0.48);
+    for (const s of sides2) box(g, "teal", x + s * w * 0.39, y + 0.23, z, 0.11, 0.46, 0.48);
     for (let i = 0; i < 3; i++) box(g, "oak", x, y + 0.49, z - 0.19 + i * 0.19, w, 0.085, 0.164, 0.02);
-    for (const s of sides) bar(g, "iron", [x + s * w * 0.39, y + 0.31, z + 0.22], [x + s * w * 0.39, y + 0.98, z + 0.3], 0.04);
+    for (const s of sides2) bar(g, "iron", [x + s * w * 0.39, y + 0.31, z + 0.22], [x + s * w * 0.39, y + 0.98, z + 0.3], 0.04);
     for (const h of [0.74, 0.93]) box(g, "wood", x, y + h, z + 0.28, w, 0.16, 0.071, 0.018);
   }
   function drain(g, x, z, w) {
@@ -44048,10 +44304,10 @@ void main() {
     for (let j = 0.035; j < w; j += 0.09) box(g, "steel", x - w / 2 + j, 0.031, z, 0.038, 0.016, 0.14);
   }
   function deck(g, x, z, w, d, y) {
-    for (const s of sides) box(g, "teal", x + s * w * 0.4, y - 0.113, z, 0.13, 0.16, d);
+    for (const s of sides2) box(g, "teal", x + s * w * 0.4, y - 0.113, z, 0.13, 0.16, d);
     const count = Math.ceil(d / 0.21);
     for (let i = 0; i < count; i++) box(g, "oak", x, y - 0.04, z - d / 2 + (i + 0.5) * d / count, w, 0.08, d / count - 0.011, 8e-3);
-    for (const s of sides) box(g, "wood", x + s * w / 2, y - 0.075, z, 0.078, 0.15, d);
+    for (const s of sides2) box(g, "wood", x + s * w / 2, y - 0.075, z, 0.078, 0.15, d);
   }
   function refit(parent, id, prep, l2) {
     if (!revised(id)) return;
@@ -44073,7 +44329,7 @@ void main() {
       case "05":
         paving(p, 0, 1.66, 8.1, 4.42, 0.58, "#d2c7b5");
         doors(q, 2.85, 2.475, 1.58, 0.76);
-        for (const s of sides) {
+        for (const s of sides2) {
           box(q, "teal", 2.85 + s * 0.79, 0.46, 2.98, 0.084, 0.9, 1, 0.022);
           box(q, "oak", 2.85 + s * 0.79, 0.93, 2.98, 0.094, 0.06, 1.02);
         }
@@ -44118,7 +44374,7 @@ void main() {
       case "09":
         for (const [x, z] of [[-1.3, -0.2], [1.3, -1.85]]) {
           box(p, "porcelain", x, 0.021, z + 0.556, 1.79, 0.042, 0.074);
-          for (const s of sides) {
+          for (const s of sides2) {
             box(p, "steel", x + s * 0.858, 0.016, z, 0.06, 0.032, 1.05);
             box(p, "brass", x + s * 0.858, 0.04, z + 0.53, 0.13, 0.064, 0.14);
           }
@@ -44156,12 +44412,12 @@ void main() {
         }
         box(p, "wood", 3.36, 2.22, -3.27, 1.56, 0.16, 0.96);
         box(p, "oak", 3.36, 0.06, -3.27, 1.56, 0.12, 0.96);
-        for (const s of sides) for (let j = 0; j < 4; j++) box(p, "linen", s * (1.93 + j * 0.91), 0.073, -2.36, 0.887, 0.145, 0.16);
+        for (const s of sides2) for (let j = 0; j < 4; j++) box(p, "linen", s * (1.93 + j * 0.91), 0.073, -2.36, 0.887, 0.145, 0.16);
         break;
       }
       case "13":
         paving(p, 0, 1.97, 8.3, 3.74, 0.79, "#c1bfb2");
-        for (const s of sides) {
+        for (const s of sides2) {
           wall(p, s * 3.45, -0.12, 1.38, 3.28);
           sideWall(p, s, -1.13, 2.23, 3.29);
           for (const x of [s * 0.34, s * 2.71]) {
@@ -44215,7 +44471,7 @@ void main() {
         paving(p, 0.45, 2.52, 8.32, 2.04, 0.67, "#bcb6a6");
         seat(p, 3.52, 3.16, 2.15);
         for (const x of [-2.35, 1.9]) {
-          for (const s of sides) {
+          for (const s of sides2) {
             const a = x + s * 0.61;
             for (const z of [0.46, 1.44]) {
               cyl(p, "teal", a, 0.41, z, 0.047, 0.82);
@@ -44231,7 +44487,7 @@ void main() {
       case "19":
         paving(p, 0.15, 2.07, 6.85, 1.03, 0.53, "concrete");
         for (const z of [1.52, 2.62]) for (let j = 0; j < 8; j++) box(p, "linen", -2.83 + j * 0.85, 0.048, z, 0.836, 0.09, 0.11);
-        for (const x of [-1.52, 1.52]) paving(p, x, 1.01, 1.09, 1.03, 0.56, "concrete");
+        if (!l2) for (const x of [-1.52, 1.52]) paving(p, x, 1.01, 1.09, 1.03, 0.56, "concrete");
         plinth(q, 2.9, 2.97, 1.22, 0.99, 0.088);
         break;
       case "20":
@@ -44270,14 +44526,14 @@ void main() {
             oval(p, j % 3 ? "leaf" : "sage", x + dx * 0.84, 1.86 + 0.15 * dz, -1.26 + dz * 0.53, 0.34, 0.24, 0.275);
           }
         }
-        for (const s of sides) plinth(q, 2.88 + s * 0.832, 2.81, 0.27, 0.27, 0.207);
+        for (const s of sides2) plinth(q, 2.88 + s * 0.832, 2.81, 0.27, 0.27, 0.207);
         deck(q, 2.88, 3.04, 1.44, 0.92, 0.072);
         break;
       case "28":
         wall(p, 0, -3.03, 6.55, 1.04);
         for (const x of [-1.52, 1.52]) {
           panes(p, x, 1.84, -3.02, 2.93, 1.49);
-          for (const s of sides) {
+          for (const s of sides2) {
             const a = x + s * 0.99;
             box(p, "teal", a, 1.06, 0.23, 0.077, 2.12, 0.08);
             for (const z of [-1.94, 0.23]) plinth(p, a, z, 0.23, 0.25, 0.18);
@@ -44293,7 +44549,7 @@ void main() {
       case "29":
         paving(p, 0, 1.09, 6.4, 1.72, 0.59, "#bdb7a5");
         drain(p, 0, 0.26, 6.45);
-        for (const s of sides) {
+        for (const s of sides2) {
           planting(p, s * 2.23, -2.12, 2.23, 5, 0.66);
           box(p, "teal", s * 1.76, 0.096, -0.82, 2.82, 0.187, 0.062);
           box(p, "wood", 0.1 + s * 0.526, 0.36, 0.77, 0.069, 0.72, 0.78);
@@ -44312,7 +44568,7 @@ void main() {
         for (const [y, r, m, t] of [[0.14, 2.55, "teal", 0.095], [0.21, 2.56, "brass", 0.034], [2.485, 2.61, "teal", 0.064]]) {
           ring(p, m, 0, y, -1.18, r, t).rotation.x = Math.PI / 2;
         }
-        for (const s of sides) fence(p, s * 1.88, 2.27, 1.01);
+        for (const s of sides2) fence(p, s * 1.88, 2.27, 1.01);
         const stall = group(p, 3.38, 0, 1.65);
         drawers(stall, 0, 0, 1.32, 0.81);
         for (const x of [-0.63, 0.63]) box(stall, "teal", x, 1.45, 0, 0.088, 1.32, 0.088);
@@ -44363,13 +44619,13 @@ void main() {
           box(q, "steel", x, 0.39, 3.057, 0.19, 0.029, 0.036);
           bar(q, "steel", [x, 1.02, 3.14], [x, 1.02, 3.51], 0.064);
         }
-        for (const s of sides) box(q, "teal", 2.85 + s * 0.898, 0.69, 3.18, 0.083, 1.38, 0.39);
+        for (const s of sides2) box(q, "teal", 2.85 + s * 0.898, 0.69, 3.18, 0.083, 1.38, 0.39);
         break;
       case "38":
         paving(p, 0, 1.998, 8.14, 3.49, 0.55, "#cfbfaa");
         sideWall(p, -1, 1.68, 3.66, 1.32);
         planting(p, 3.34, 2.96, 1.35, 3, 0.66);
-        for (const s of sides) {
+        for (const s of sides2) {
           const x = s * 3.07;
           box(p, "teal", x, 1.38, -0.106, 0.143, 2.76, 0.15);
           box(p, "glass", x - s * 0.407, 1.37, -0.11, 0.74, 2.62, 0.06);
@@ -44384,7 +44640,7 @@ void main() {
         break;
       case "39":
         for (const x of [-1.45, 1.45]) {
-          for (const s of sides) box(p, "porcelain", x + s * 1.155, 1.014, -0.105, 0.135, 2.03, 0.066);
+          for (const s of sides2) box(p, "porcelain", x + s * 1.155, 1.014, -0.105, 0.135, 2.03, 0.066);
           box(p, "porcelain", x, 2.049, -0.147, 2.49, 0.113, 0.193);
           box(p, "teal", x, 0.51, -0.078, 2.42, 0.131, 0.153);
         }
@@ -44423,7 +44679,7 @@ void main() {
         break;
       case "44":
         paving(p, 0, 2.31, 8.25, 2.96, 0.72, "#c7bba7");
-        for (const s of sides) {
+        for (const s of sides2) {
           const end = sideWall(p, s, -0.93, 4.44, 2.05);
           panes(end, 0, 1.41, 0.096, 3.78, 0.93);
           const x = s * 1.52;
@@ -44484,7 +44740,7 @@ void main() {
         break;
       case "48":
         for (const [a, b] of [[[-3, 1.67, -1.14], [-1.3, 0.92, -0.8]], [[-1.3, 0.92, -0.8], [0.28, 0.54, -1.33]]]) {
-          for (const s of sides) {
+          for (const s of sides2) {
             const pt = (u, h) => a.map((v3, i) => v3 + (b[i] - v3) * u + (i === 2 ? s * 0.24 : i === 1 ? h : 0));
             bar(p, "teal", pt(0, 0), pt(1, 0), 0.049);
             for (let i = 0; i < 6; i++) bar(p, "steel", pt(i / 6, i % 2 ? -0.284 : 0), pt((i + 1) / 6, i % 2 ? 0 : -0.284), 0.029);
@@ -44594,7 +44850,7 @@ void main() {
       ring(p, "brass", a, 1.2, z, 0.064, 0.017).rotation.x = Math.PI / 2;
     }
   }
-  function rack(p, x, z, w, h) {
+  function rack2(p, x, z, w, h) {
     for (const dx of [-w / 2, w / 2]) for (const dz of [-0.26, 0.26]) box(p, "teal", x + dx, h / 2, z + dz, 0.07, h, 0.07);
     for (const level of [0.24, 0.57, 0.9]) box(p, "oak", x, h * level, z, w + 0.12, 0.08, 0.64, 0.018);
   }
@@ -44619,7 +44875,7 @@ void main() {
         pipe(p, "marine", [[-2.94, 0.32, -2.15], [-2.31, 0.13, -2.15], [-1.61, 0.13, -1.54]], 0.061);
         break;
       case "25":
-        rack(p, -2.82, -2.2, 1.21, 1.44);
+        rack2(p, -2.82, -2.2, 1.21, 1.44);
         for (const x of [-3.14, -2.82, -2.5]) cyl(p, "steel", x, 0.94, -2.2, 0.12, 0.16);
         break;
       case "26":
@@ -44651,7 +44907,7 @@ void main() {
         bar(p, "teal", [-1.55, 0.16, -2.61], [2.96, 0.16, -2.61], 0.052);
         break;
       case "30":
-        rack(p, -3.31, -2.88, 1.1, 1.24);
+        rack2(p, -3.31, -2.88, 1.1, 1.24);
         for (const dx of [-0.29, 0.29]) crate(p, -3.31 + dx, 0.75, -2.88, 0.34);
         break;
       case "32":
@@ -44710,7 +44966,7 @@ void main() {
           oval(p, "linen", x, 0.37, -1.91, 0.23, 0.36, 0.22);
           cyl(p, "wood", x, 0.74, -1.91, 0.077, 0.094);
         }
-        rack(p, 2.86, -2.19, 1.22, 1.53);
+        rack2(p, 2.86, -2.19, 1.22, 1.53);
         for (const x of [2.55, 2.91, 3.23]) {
           cyl(p, "porcelain", x, 0.48, -2.19, 0.13, 0.15);
           cyl(p, "oak", x, 0.57, -2.19, 0.14, 0.04);
@@ -44773,12 +45029,12 @@ void main() {
         pipe(p, "rubber", [[-3.08, 0.36, -2.32], [-2.61, 0.16, -2.32], [-1.53, 0.16, -1.63]], 0.069);
         break;
       case "46":
-        rack(p, 2.92, -2.48, 0.99, 1.28);
+        rack2(p, 2.92, -2.48, 0.99, 1.28);
         for (let j = 0; j < 5; j++) box(p, "porcelain", 2.58 + j * 0.17, 0.89, -2.47, 0.093, 0.23, 0.18, 0.012);
         break;
       case "47":
         wallBay(p, 2.83, -2.93, 1.92, 1.82);
-        rack(p, 2.87, -2.45, 1.27, 1.38);
+        rack2(p, 2.87, -2.45, 1.27, 1.38);
         for (const x of [2.47, 2.79, 3.11]) {
           cyl(p, "brass", x, 0.89, -2.45, 0.11, 0.13);
           ring(p, "iron", x, 1.02, -2.45, 0.058, 0.013);
@@ -44816,7 +45072,7 @@ void main() {
         break;
       case "52":
         wallBay(p, -2.83, -2.97, 2.02, 1.87);
-        rack(p, -3.13, -2.39, 1.12, 1.3);
+        rack2(p, -3.13, -2.39, 1.12, 1.3);
         for (const x of [-3.44, -3.15, -2.86]) {
           cyl(p, "glass", x, 0.87, -2.39, 0.095, 0.18);
           cyl(p, "teal", x, 0.98, -2.39, 0.105, 0.04);
@@ -44854,114 +45110,6 @@ void main() {
         pose2.aim = lerp3(pose2.aim, handle, u);
       }
     };
-  }
-
-  // batches/completion/fittings.js
-  var sides2 = [-1, 1];
-  var laneX = (i) => i ? 1.52 : -1.52;
-  function footing(p, x, z, h, m = "teal") {
-    box(p, "iron", x, 0.035, z, 0.32, 0.07, 0.32, 0.014);
-    for (const d of sides2) cyl(p, "brass", x + d * 0.11, 0.084, z + 0.1, 0.026, 0.025, 0.026, 6);
-    box(p, m, x, h / 2, z, 0.13, h, 0.15, 0.016);
-  }
-  function counter(p, x, z, w, d, h = 0.88, m = "oak") {
-    for (const dx of sides2) for (const dz of sides2) {
-      const a = x + dx * (w * 0.5 - 0.13), b = z + dz * (d * 0.5 - 0.12);
-      box(p, "iron", a, h * 0.5, b, 0.09, h, 0.09);
-      box(p, "rubber", a, 0.04, b, 0.14, 0.08, 0.14, 0.018);
-    }
-    box(p, m, x, h, z, w, 0.14, d, 0.036);
-    box(p, "teal", x, h - 0.11, z + d * 0.48, w - 0.08, 0.1, 0.065);
-  }
-  function basin(p, x, z, w, d, h, m = "porcelain") {
-    box(p, m, x, 0.11, z, w, 0.2, d, 0.055);
-    for (const s of sides2) {
-      box(p, m, x + s * (w / 2 - 0.055), h / 2, z, 0.11, h, d, 0.035);
-      box(p, m, x, h / 2, z + s * (d / 2 - 0.055), w, h, 0.11, 0.035);
-    }
-  }
-  function rim(p, m, x, y, z, r, t = 0.035) {
-    const o = ring(p, m, x, y, z, r, t);
-    o.rotation.x = Math.PI / 2;
-    return o;
-  }
-  function vessel(p, x, y, z, r, h, m = "porcelain") {
-    cyl(p, m, x, y + h / 2, z, r * 0.84, h, r);
-    rim(p, "steel", x, y + h, z, r);
-    cyl(p, "ink", x, y + h + 1e-3, z, r * 0.9, 0.014);
-  }
-  function rack2(p, x, z, w, h = 1.7) {
-    for (const s of sides2) for (const d of sides2) footing(p, x + s * w * 0.46, z + d * 0.32, h);
-    for (const y of [0.18, h * 0.54, h]) {
-      box(p, "oak", x, y, z, w, 0.09, 0.8);
-      box(p, "teal", x, y - 0.05, z + 0.38, w, 0.08, 0.055);
-    }
-  }
-  function rail(p, x, z, w, h = 0.85) {
-    for (const s of [-1, 0, 1]) {
-      footing(p, x + s * w * 0.47, z, h);
-      bar(p, "steel", [x + s * w * 0.47, h - 0.09, z], [x + s * w * 0.47, h + 0.06, z], 0.05);
-    }
-    for (const y of [h, h * 0.48]) bar(p, "steel", [x - w / 2, y, z], [x + w / 2, y, z], 0.045);
-  }
-  function screen(p, x, z, w, h, m = "wood") {
-    for (const s of sides2) footing(p, x + s * w * 0.47, z, h);
-    box(p, m, x, h * 0.54, z, w - 0.12, h * 0.86, 0.11, 0.026);
-    box(p, "oak", x, h, z, w + 0.12, 0.09, 0.19, 0.025);
-  }
-  function chute(p, a, b, width, m = "steel") {
-    const dx = b[0] - a[0], dz = b[2] - a[2], dy = b[1] - a[1], len = Math.hypot(dx, dz);
-    const g = group(p, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
-    g.rotation.order = "YXZ";
-    g.rotation.y = Math.atan2(dx, dz);
-    g.rotation.x = -Math.atan2(dy, len);
-    box(g, m, 0, 0, 0, width, 0.09, Math.hypot(len, dy), 0.018);
-    for (const s of sides2) box(g, "teal", s * width * 0.49, 0.085, 0, 0.046, 0.16, Math.hypot(len, dy));
-  }
-  function gear(p, x, y, z, r, n = 14) {
-    const g = group(p, x, y, z);
-    cyl(g, "brass", 0, 0, 0, r * 0.86, 0.14);
-    rim(g, "oak", 0, 0.08, 0, r * 0.55, 0.035);
-    for (let i = 0; i < n; i++) {
-      const a = i * Math.PI * 2 / n;
-      box(g, "brass", Math.sin(a) * r * 0.88, 0, Math.cos(a) * r * 0.88, r * 0.25, 0.16, r * 0.23).rotation.y = a;
-    }
-    cyl(g, "steel", 0, 0.1, 0, r * 0.16, 0.23);
-    bar(g, "ink", [0, 0.09, 0], [r * 0.78, 0.09, 0], 0.04);
-    return g;
-  }
-  function wheel(p, x, y, z, r = 0.24) {
-    ring(p, "clay", x, y, z, r, 0.04);
-    for (const a of [0, 1.05, 2.1]) bar(p, "steel", [x - r * Math.cos(a), y - r * Math.sin(a), z], [x + r * Math.cos(a), y + r * Math.sin(a), z], 0.023);
-  }
-  function glazed(p, x, z, w, h) {
-    for (const s of sides2) footing(p, x + s * w * 0.49, z, h);
-    box(p, "glass", x, h * 0.55, z, w - 0.12, h * 0.85, 0.05);
-    for (const y of [0.13, h * 0.5, h]) box(p, "teal", x, y, z, w, 0.07, 0.09);
-  }
-  function crateStand(p, x, z) {
-    rack2(p, x, z, 1.35, 1.04);
-    crate(p, x, 0.24, z, 0.45);
-    crate(p, x, 1.1, z, 0.49);
-  }
-  function awning(p, x, z, w, h, m = "linen") {
-    for (const s of sides2) {
-      footing(p, x + s * w * 0.47, z - 0.24, h);
-      bar(p, "steel", [x + s * w * 0.47, h - 0.38, z - 0.24], [x + s * w * 0.47, h, z + 0.4], 0.036);
-    }
-    for (let j = 0; j < 8; j++) box(p, j % 2 ? m : "porcelain", x + w * ((j + 0.5) / 8 - 0.5), h, z, w / 8 + 0.01, 0.09, 1.1).rotation.x = 0.12;
-  }
-  function tree(p, x, z, h) {
-    cyl(p, "oak", x, h * 0.41, z, 0.14, h * 0.82, 0.09, 9);
-    for (const s of sides2) {
-      bar(p, "oak", [x, h * 0.53, z], [x + s * 0.51, h * 0.8, z - 0.12], 0.07);
-      oval(p, "leaf", x + s * 0.46, h * 0.84, z - 0.26, 0.63, 0.49, 0.52);
-    }
-    oval(p, "sage", x, h, z - 0.3, 0.68, 0.46, 0.53);
-  }
-  function walkway(p, x, z, w, d, m = "concrete") {
-    box(p, m, x, 0.012, z, w, 0.04, d, 0.014);
-    for (const s of sides2) box(p, "steel", x + s * w * 0.495, 0.04, z, 0.034, 0.025, d);
   }
 
   // batches/completion/ice.js
@@ -45165,7 +45313,7 @@ void main() {
         break;
       case "lock": {
         box(p, "concrete", -0.73, 0.015, 1.17, 6.83, 0.15, 0.99);
-        box(p, "water", -0.73, 0.14, 1.17, 6.7, 0.1, 0.93);
+        box(p, "water", -0.73, w.l2 ? 0.58 : 0.14, 1.17, 6.7, 0.1, 0.93);
         box(p, "concrete", -0.73, 0.2, 1.7, 6.88, 0.39, 0.16);
         for (const x of [-2.78, 2.78]) {
           box(p, "oak", x, 0.32, 1.1, 0.55, 0.15, 1.57);
@@ -45183,11 +45331,13 @@ void main() {
             cyl(p, "brass", x, 1.07, z, 0.16, 0.06);
           }
         }
-        box(p, "concrete", 0, 0.34, -2.19, 0.63, 0.94, 2.35);
-        for (const z of [-2.99, -2.53, -2.07, -1.61]) box(p, "wood", 0, 0.85, z, 0.64, 0.11, 0.44);
-        for (const z of [-2.34, -0.81]) {
-          footing(p, 0, z, 1.4);
-          wheel(p, 0, 1.46, z, 0.24);
+        if (!w.l2) {
+          box(p, "concrete", 0, 0.34, -2.19, 0.63, 0.94, 2.35);
+          for (const z of [-2.99, -2.53, -2.07, -1.61]) box(p, "wood", 0, 0.85, z, 0.64, 0.11, 0.44);
+          for (const z of [-2.34, -0.81]) {
+            footing(p, 0, z, 1.4);
+            wheel(p, 0, 1.46, z, 0.24);
+          }
         }
         box(p, "teal", -3.69, 0.67, -1, 1, 1.34, 1.54, 0.045);
         box(p, "porcelain", -3.69, 1.01, -0.21, 0.83, 0.46, 0.07);
@@ -45284,7 +45434,7 @@ void main() {
           for (const side3 of [-1, 1]) bar(p, "steel", [x + side3 * 0.48, 0.37, -1.18], [x + side3 * 0.48, 2.42, -1.18], 0.034);
           box(p, "oak", x, 0.42, -1.39, 1.1, 0.14, 0.14);
         }
-        rack2(p, -3.25, 0.17, 1.11, 1.33);
+        rack(p, -3.25, 0.17, 1.11, 1.33);
         crate(p, -3.28, 0.23, 0.19, 0.45);
         crate(p, -3.24, 1.4, 0.17, 0.34);
         break;
@@ -45591,8 +45741,8 @@ void main() {
         counter(p, -3.05, 1.29, 1.43, 1.23, 0.69);
         glazed(p, -3.05, 1.76, 1.68, 1.69);
         awning(p, -3.05, 1.46, 1.74, 1.91, "teal");
-        for (const x of [-1.52, 2.55]) for (let j = 0; j < 5; j++) box(p, "oak", x, 0.12, -1.63 + j * 0.26, 1.04, 0.11, 0.23);
-        for (const x of [-2.06, 2.05]) {
+        for (const x of w.l2 ? [-1.38] : [-1.52, 2.55]) for (let j = 0; j < 5; j++) box(p, "oak", x, 0.12, -1.63 + j * 0.26, 1.04, 0.11, 0.23);
+        for (const x of w.l2 ? [-2.06] : [-2.06, 2.05]) {
           footing(p, x, 0.32, 1.52);
           box(p, "iron", x, 1.58, 0.32, 0.22, 0.41, 0.18, 0.028);
           oval(p, "orange", x, 1.62, 0.43, 0.07, 0.07, 0.025);
@@ -45600,7 +45750,7 @@ void main() {
         crate(prep, 3.47, 0.02, 2.85, 0.44);
         break;
       case "lock":
-        walkway(p, 0, -1.18, 0.54, 3.62, "concrete");
+        if (!w.l2) walkway(p, 0, -1.18, 0.54, 3.62, "concrete");
         for (const x of [-2.8, 2.81]) {
           for (const z of [-2.21, -0.42, 0.63]) {
             cyl(p, "iron", x, 0.19, z, 0.1, 0.35);
@@ -45650,7 +45800,7 @@ void main() {
           box(p, "oak", x, 1.03, -0.27, 0.71, 0.14, 0.2, 0.02);
           for (const dx of [-0.27, 0.27]) cyl(p, "brass", x + dx, 1.12, -0.27, 0.035, 0.03, 0.035, 6);
         }
-        rack2(p, -3.19, 0.28, 0.94, 1.39);
+        rack(p, -3.19, 0.28, 0.94, 1.39);
         gear(p, -3.17, 1.5, 0.25, 0.37, 11);
         partsTray(-3.18, 0.27, 0.26);
         break;
@@ -45721,7 +45871,7 @@ void main() {
           rimBand(p, x, 1.93, -0.9, 0.44);
           if (!enabled(w.site)) vessel(p, x, 0.04, 0.2, 0.3, 0.18, "porcelain");
         }
-        rack2(p, -3.06, 0.17, 1.16, 1.24);
+        rack(p, -3.06, 0.17, 1.16, 1.24);
         for (const x of [-3.31, -2.86]) cyl(p, "wood", x, 1.49, 0.15, 0.17, 0.41);
         break;
       case "smoke":
@@ -45986,7 +46136,7 @@ void main() {
     function cabinet3(x, z, width, h, parent = p) {
       counter(parent, x, z, width, 0.88, h);
       box(parent, "teal", x, h * 0.5, z, width - 0.16, h - 0.22, 0.73, 0.045);
-      for (const s of sides2) {
+      for (const s of sides) {
         box(parent, "wood", x + s * width * 0.23, h * 0.53, z + 0.38, width * 0.43, h * 0.68, 0.046, 0.016);
         bar(parent, "brass", [x + s * width * 0.13, h * 0.62, z + 0.42], [x + s * width * 0.13, h * 0.71, z + 0.42], 0.026);
       }
@@ -45995,13 +46145,13 @@ void main() {
       case "milk": {
         cabinet3(-0.45, -0.96, 5.2, 0.88);
         glazed(p, -0.45, -2.21, 5.3, 1.72);
-        rack2(prep, 2.8, 2.97, 1.45, 1.24);
+        rack(prep, 2.8, 2.97, 1.45, 1.24);
         for (const dx of [-0.4, 0.4]) vessel(prep, 2.8 + dx, 1.29, 2.97, 0.13, 0.23);
         each((i, x, z) => {
           rim(p, "iron", x, 1, z, 0.64, 0.07);
           cyl(p, "steel", x, 1.23, z, 0.58, 0.42);
           rim(p, "steel", x, 1.47, z, 0.59);
-          for (const s of sides2) bar(p, "iron", [x + s * 0.52, 1.29, z], [x + s * 0.78, 1.34, z], 0.06);
+          for (const s of sides) bar(p, "iron", [x + s * 0.52, 1.29, z], [x + s * 0.78, 1.34, z], 0.06);
           target(i, x, 1.43, z, (g) => {
             const bubbles = Array.from({ length: 9 }, (_, j) => oval(g, "milk", 0.34 * cos2(j * 0.8), 0, 0.34 * sin2(j * 0.8), 0.23, 0.11, 0.23));
             return (q) => {
@@ -46017,7 +46167,7 @@ void main() {
         counter(p, 0, -0.65, 4.6, 2.3, 0.79);
         cyl(p, "iron", 0, 0.93, -0.65, 1.6, 0.2);
         rim(p, "brass", 0, 1.1, -0.65, 1.48);
-        for (const s of sides2) {
+        for (const s of sides) {
           footing(p, s * 1.85, -1.7, 2.02);
           bar(p, "steel", [s * 1.85, 2, -1.7], [s * 1.25, 2, -0.65], 0.09);
           cyl(p, "brass", s * 1.25, 1.83, -0.65, 0.12, 0.31);
@@ -46026,8 +46176,8 @@ void main() {
         for (const i of w.l2 ? [0, 1] : [0]) {
           const jet = cyl(p, "#563423", i ? -1.25 : 1.25, 1.52, -0.65, 0.024, 0.43);
           updates.push((t) => {
-            const pulse = Math.cos((phase(w, i, t) - 1) * 3 + (i ? 0.52 : 0));
-            jet.scale.y = 0.18 + clamp2((pulse + 0.15) / 1.15);
+            const pulse2 = Math.cos((phase(w, i, t) - 1) * 3 + (i ? 0.52 : 0));
+            jet.scale.y = 0.18 + clamp2((pulse2 + 0.15) / 1.15);
             jet.position.y = 1.68 - 0.2 * jet.scale.y;
           });
         }
@@ -46068,7 +46218,7 @@ void main() {
       }
       case "lift": {
         for (const x of [-1.52, 1.52]) {
-          for (const side3 of sides2) {
+          for (const side3 of sides) {
             footing(p, x + side3 * 1.14, -1.78, 4.2);
             bar(p, "steel", [x + side3 * 1.08, 0.12, -1.66], [x + side3 * 1.08, 4.1, -1.66], 0.052);
           }
@@ -46085,20 +46235,20 @@ void main() {
             const pointer = box(g, "orange", i ? -0.82 : 0.82, 0.64, 1.2, 0.235, 0.108, 0.058, 0.017);
             box(g, "steel", 0, 0.055, 0, 2.04, 0.11, 1.99, 0.02);
             box(g, "teal", 0, 1.13, -0.95, 2.04, 2.2, 0.1);
-            for (const side3 of sides2) {
+            for (const side3 of sides) {
               box(g, "teal", side3 * 0.97, 1.14, 0, 0.1, 2.21, 1.94);
               bar(g, "oak", [side3 * 0.9, 0.9, -0.76], [side3 * 0.9, 0.9, 0.7], 0.039);
             }
             box(g, "porcelain", 0, 2.24, -0.67, 2.05, 0.12, 0.64);
             box(g, "teal", 0, 2.22, 0.91, 2.05, 0.14, 0.12);
-            const doors2 = sides2.map((side3) => box(g, "lake", side3 * 0.465, 1.15, 0.923, 0.92, 2.03, 0.065, 0.014));
+            const doors2 = sides.map((side3) => box(g, "lake", side3 * 0.465, 1.15, 0.923, 0.92, 2.03, 0.065, 0.014));
             return (q, t, state) => {
               const called = state.events.some((e) => e.lane === i && e.ok);
               g.position.y = called && t >= w.times[i] ? liftHeight(1) : liftHeight(q);
               pointer.position.y = 0.64 + (called && t >= w.times[i] ? 0 : 1.12 * Math.abs(1 - q)) - g.position.y;
               const open2 = called ? clamp2((t - w.times[i] + 0.5) * 2) : 0;
               doors2.forEach((door, j) => {
-                const side3 = sides2[j];
+                const side3 = sides[j];
                 door.scale.x = 1 - 0.9 * open2;
                 door.position.x = side3 * (0.465 + 0.414 * open2);
               });
@@ -46112,13 +46262,14 @@ void main() {
         for (const z of [-1.53, -0.53]) bar(p, "steel", [-3.9, 0.13, z], [3.9, 0.13, z], 0.049);
         for (let j = 0; j < 16; j++) box(p, "wood", -3.8 + j * 0.5, 0.07, -1.03, 0.2, 0.12, 1.46);
         walkway(p, -1.52, 0.58, 1.03, 2.43);
-        walkway(prep, 2.7, 0.3, 0.98, 3.61);
+        if (w.l2) siding(p);
+        else walkway(prep, 2.7, 0.3, 0.98, 3.61);
         awning(prep, 2.94, 2.99, 1.5, 1.76, "teal");
         target(0, -2.7, 0.27, -1.04, (g) => {
           box(g, "teal", 0, 0.45, 0, 1.43, 0.7, 0.71, 0.08);
           box(g, "steel", 0.39, 0.91, 0, 0.55, 0.35, 0.65, 0.04);
-          for (const d of sides2) for (const side3 of sides2) cyl(g, "rubber", d * 0.48, 0.08, side3 * 0.34, 0.18, 0.09).rotation.x = PI2 / 2;
-          return (q) => g.position.x = -3.18 + 4.25 * q;
+          for (const d of sides) for (const side3 of sides) cyl(g, "rubber", d * 0.48, 0.08, side3 * 0.34, 0.18, 0.09).rotation.x = PI2 / 2;
+          return (q) => g.position.x = Math.min(w.l2 ? 2.86 : Infinity, -3.18 + 4.25 * q);
         });
         footing(p, -2.03, 0.24, 1.1);
         target(1, -2.03, 1.07, 0.24, (g) => {
@@ -46131,12 +46282,16 @@ void main() {
         break;
       }
       case "lock": {
+        if (w.l2) {
+          doubleLock(p, prep, w, ports, signals, updates);
+          break;
+        }
         each((i, x, z) => {
-          for (const side3 of sides2) {
+          for (const side3 of sides) {
             box(p, "concrete", x + side3 * 1.12, 0.34, z, 0.21, 0.8, 3.46);
             box(p, "wood", x + side3 * 0.99, 0.45, z, 0.08, 0.15, 3.31);
           }
-          for (const end of sides2) for (const side3 of sides2) {
+          for (const end of sides) for (const side3 of sides) {
             const pivot = group(p, x + side3 * 1.04, 0.21, z + end * 1.6);
             cyl(p, "iron", x + side3 * 1.04, 0.6, z + end * 1.6, 0.09, 1.12);
             box(pivot, "teal", -side3 * 0.55, 0.37, 0, 1.12, 0.76, 0.12, 0.025);
@@ -46156,7 +46311,7 @@ void main() {
             box(boat, "lake", 0, 0.43, 0.116, 0.38, 0.14, 0.04);
             box(boat, "teal", 0, 0.58, 0.31, 0.55, 0.07, 0.42, 0.025);
             crate(boat, 0, 0.255, -0.21, 0.37);
-            for (const side3 of sides2) {
+            for (const side3 of sides) {
               cyl(boat, "iron", side3 * 0.25, 0.29, -0.44, 0.035, 0.1);
             }
             return (q, t, s) => {
@@ -46180,7 +46335,7 @@ void main() {
         counter(p, 0, -0.94, 5.52, 1.22, 0.67);
         chute(p, [-3, 0.8, -0.75], [3, 0.8, -0.75], 0.65);
         each((i, x, z) => {
-          for (const d of sides2) {
+          for (const d of sides) {
             footing(p, x + d * 0.62, z - 0.27, 2.34);
             cyl(p, "steel", x + d * 0.56, 1.55, z, 0.067, 1.45);
           }
@@ -46192,14 +46347,14 @@ void main() {
           });
           portsAt(x, 0.87, z + 0.25);
         });
-        rack2(prep, 2.89, 2.96, 1.38, 1.04);
+        rack(prep, 2.89, 2.96, 1.38, 1.04);
         break;
       }
       case "forge": {
         each((i, x, z) => {
           cabinet3(x, z, 1.89, 0.78);
           box(p, "clay", x, 1.06, z - 0.4, 1.65, 0.65, 0.27, 0.04);
-          for (const d of sides2) box(p, "clay", x + d * 0.77, 1.1, z, 0.17, 0.65, 0.92);
+          for (const d of sides) box(p, "clay", x + d * 0.77, 1.1, z, 0.17, 0.65, 0.92);
           target(i, x, 0.98, z, (g) => {
             const ingot = box(g, "clay", 0, 0, 0, 0.95, 0.28, 0.45, 0.055);
             ingot.material = ingot.material.clone();
@@ -46219,7 +46374,7 @@ void main() {
             bar(g, "porcelain", [0, 0, 0], [0.12, 0.94, 0], 0.14);
             oval(g, "teal", 0.12, 0.94, 0, 0.22, 0.22, 0.2);
             bar(g, "porcelain", [0.12, 0.94, 0], [0.87, 0.7, 0.12], 0.105);
-            for (const d of sides2) bar(g, "iron", [0.85, 0.72, 0.12 + d * 0.1], [1.02, 0.62, 0.12 + d * 0.12], 0.044);
+            for (const d of sides) bar(g, "iron", [0.85, 0.72, 0.12 + d * 0.1], [1.02, 0.62, 0.12 + d * 0.12], 0.044);
             return (q) => g.rotation.y = (i ? PI2 : 0) + 0.97 * sin2(3.2 * (q - 1));
           });
           portsAt(x + (i ? -0.76 : 0.76), 1.2, z + 0.16);
@@ -46234,7 +46389,7 @@ void main() {
           cyl(p, "iron", x, 1.04, z, 0.78, 0.15);
           target(i, x, 1.24, z, (g) => {
             const cog = gear(g, 0, 0, 0, 0.76, i ? 18 : 12);
-            for (const s of sides2) {
+            for (const s of sides) {
               cyl(g, "ink", 0, 0.095, s * 0.6, 0.088, 0.034);
               rim(g, "porcelain", 0, 0.119, s * 0.6, 0.093, 0.019);
             }
@@ -46279,7 +46434,7 @@ void main() {
         each((i, x, z) => {
           basin(p, x, z, 2.16, 2.7, 0.37, "oak");
           for (const dx of [-0.72, -0.24, 0.24, 0.72]) for (const dz of [-0.73, 0, 0.73]) pot(p, x + dx, 0.33, z + dz, 0.43);
-          for (const d of sides2) {
+          for (const d of sides) {
             footing(p, x + d * 0.99, z - 1.04, 2.55);
             bar(p, "steel", [x + d * 0.99, 2.55, z - 1.04], [x + d * 0.99, 2.13, z + 1.13], 0.042);
           }
@@ -46315,7 +46470,7 @@ void main() {
         walkway(p, 0, -0.28, 6.5, 0.99, water2 ? "concrete" : "wood");
         each((i, x, z) => {
           if (water2) {
-            for (const d of sides2) pot(p, x + d * 0.61, 0, z - 0.69, 0.92);
+            for (const d of sides) pot(p, x + d * 0.61, 0, z - 0.69, 0.92);
             cyl(p, "steel", x, 0.8, z, 0.084, 1.61);
             target(i, x, 1.6, z, (g) => {
               bar(g, "brass", [0, 0, 0], [0.57, 0.05, 0], 0.067);
@@ -46323,7 +46478,7 @@ void main() {
               return (q) => g.rotation.y = 1.58 * sin2(2.2 * (q - 1));
             });
           } else {
-            for (const d of sides2) footing(p, x, z + d * 0.85, 2.67);
+            for (const d of sides) footing(p, x, z + d * 0.85, 2.67);
             bar(p, "steel", [x, 2.68, z - 0.96], [x, 2.68, z + 0.96], 0.1);
             target(i, x, 2.63, z, (g) => {
               bar(g, "brass", [0, 0, 0], [0, -1.54, 0], 0.046);
@@ -46364,7 +46519,7 @@ void main() {
         if (!car) {
           const bed = box(p, "wood", -0.81, 1.12, -1.12, 4.3, 0.13, 1.82, 0.035);
           bed.rotation.z = -0.146;
-          for (const d of sides2) {
+          for (const d of sides) {
             const cheek = box(p, "rubber", -0.81, 1.24, -1.12 + d * 0.86, 4.18, 0.17, 0.12, 0.025);
             cheek.rotation.z = -0.146;
           }
@@ -46381,7 +46536,7 @@ void main() {
         target(0, 0, 0, 0, (g) => {
           if (car) {
             box(g, "orange", 0, 0.18, 0, 0.43, 0.25, 0.32, 0.045);
-            for (const dx of sides2) for (const dz of sides2) cyl(g, "iron", dx * 0.15, 0.07, dz * 0.15, 0.07, 0.07).rotation.x = PI2 / 2;
+            for (const dx of sides) for (const dz of sides) cyl(g, "iron", dx * 0.15, 0.07, dz * 0.15, 0.07, 0.07).rotation.x = PI2 / 2;
           } else oval(g, "orange", 0, 0.17, 0, 0.18, 0.18, 0.18);
           return (q, t) => g.position.set(...transit(w, t).point);
         });
@@ -46393,13 +46548,13 @@ void main() {
         each((i, x, z) => {
           box(p, "porcelain", x, 0.09, z, 2.08, 0.18, 1.63, 0.048);
           box(p, "porcelain", x, 0.38, z - 0.76, 2.08, 0.76, 0.12, 0.034);
-          for (const d of sides2) {
+          for (const d of sides) {
             box(p, "porcelain", x + d * 0.98, 0.38, z, 0.12, 0.76, 1.62, 0.033);
             box(p, "porcelain", x + d * 0.84, 0.39, z + 0.76, 0.35, 0.77, 0.12, 0.027);
           }
           box(p, "glass", x, 0.43, z + 0.76, 1.39, 0.58, 0.062);
           box(p, "steel", x, 0.77, z + 0.76, 1.52, 0.055, 0.086);
-          for (const d of sides2) bar(p, "steel", [x + d * 0.93, 0.76, z - 0.67], [x + d * 0.93, 0.76, z + 0.68], 0.039);
+          for (const d of sides) bar(p, "steel", [x + d * 0.93, 0.76, z - 0.67], [x + d * 0.93, 0.76, z + 0.68], 0.039);
           pipe(p, "steel", [[x - 0.65, 0.12, z - 0.93], [x - 0.65, 1.12, z - 0.93], [x - 0.42, 1.14, z - 0.67], [x - 0.42, 1.04, z - 0.56]], 0.054);
           const stream = cyl(p, "lake", x - 0.42, 0.75, z - 0.56, 0.036, 0.54);
           updates.push((t, s) => {
@@ -46425,7 +46580,7 @@ void main() {
       case "laundry": {
         each((i, x, z) => {
           const dz = i ? -0.47 : 0.2;
-          for (const d of sides2) footing(p, x + d * 0.95, z + dz, 2.47);
+          for (const d of sides) footing(p, x + d * 0.95, z + dz, 2.47);
           bar(p, "steel", [x - 0.97, 2.39, z + dz], [x + 0.97, 2.39, z + dz], 0.038);
           const cover2 = box(p, "teal", x, 2.55, z + dz - 0.39, 1.81, 0.075, 1);
           updates.push((t, s) => {
@@ -46435,7 +46590,7 @@ void main() {
           target(i, x, 2.28, z + dz, (g) => {
             const fabric = box(g, i ? "linen" : "lake", 0, -0.48, 0, 1.07, 0.96, 0.045, 0.018);
             fabric.material = fabric.material.clone();
-            for (const d of sides2) box(g, "wood", d * 0.41, 0.035, 0, 0.085, 0.12, 0.075);
+            for (const d of sides) box(g, "wood", d * 0.41, 0.035, 0, 0.085, 0.12, 0.075);
             return (q, t, s) => {
               fabric.material.color.setHSL(i ? 0.1 : 0.52, 0.32, 0.25 + 0.4 * clamp2(q));
               fabric.rotation.z = 0.036 * sin2(t * 1.8);
@@ -46500,9 +46655,9 @@ void main() {
               box(p, "iron", x, 0.64, -3.22, 1.34, 0.17, 0.6, 0.014);
             }
             chute(p, [x, 0.1, z + 0.2], [x, 0.68, z - 2.07], 1.34);
-            for (const d of sides2) for (const u of [-1.51, 0.71]) footing(p, x + d * 0.79, z + u, 1.82);
+            for (const d of sides) for (const u of [-1.51, 0.71]) footing(p, x + d * 0.79, z + u, 1.82);
           } else {
-            for (const d of sides2) {
+            for (const d of sides) {
               box(p, k === "smoke" ? "concrete" : "oak", x + d * 0.76, 0.36, z, 0.11, 0.72, 3.28);
               footing(p, x + d * 0.74, z - 1.52, 1.69);
             }
@@ -46567,14 +46722,14 @@ void main() {
           footing(prep, 2.98, 3.12, 1.11);
           box(prep, "brass", 2.98, 1.07, 3.04, 0.32, 0.18, 0.11, 0.025);
         } else {
-          rack2(prep, 2.88, 2.99, 1.29, 1.05);
+          rack(prep, 2.88, 2.99, 1.29, 1.05);
           crate(prep, 2.84, 0.23, 2.99, 0.44);
         }
         break;
       }
       case "power": {
         each((i, x, z) => {
-          for (const d of sides2) footing(p, x + d * 0.64, z - 0.18, 2.51);
+          for (const d of sides) footing(p, x + d * 0.64, z - 0.18, 2.51);
           box(p, "teal", x, 2.46, z - 0.17, 1.46, 0.19, 0.54);
           box(p, "steel", x, 0.33, z, 1.16, 0.13, 1.01);
           if (!enabled(w.site)) crate(p, x, 0.41, z, 0.51);
@@ -46607,7 +46762,7 @@ void main() {
         break;
       }
       case "pendulum": {
-        for (const d of sides2) footing(p, d * 2.31, -1.07, 2.69);
+        for (const d of sides) footing(p, d * 2.31, -1.07, 2.69);
         box(p, "teal", 0, 2.7, -1.07, 4.84, 0.18, 0.24);
         for (const i of [0, 1]) {
           const x = i ? 0.72 : -0.72;
@@ -46653,7 +46808,7 @@ void main() {
           portsAt(x, 0.85, z + 0.42);
         });
         counter(prep, 2.85, 2.95, 1.58, 0.81, 0.71);
-        if (!enabled(w.site)) for (const d of sides2) vessel(prep, 2.85 + d * 0.32, 0.8, 2.96, 0.18, 0.31, "glass");
+        if (!enabled(w.site)) for (const d of sides) vessel(prep, 2.85 + d * 0.32, 0.8, 2.96, 0.18, 0.31, "glass");
         break;
       }
       case "queue": {
@@ -46664,7 +46819,7 @@ void main() {
             const roll = cyl(p, "steel", x, height, z - 1.1 + j * 0.19, 0.073, 1.27);
             roll.rotation.z = PI2 / 2;
           }
-          for (const d of sides2) {
+          for (const d of sides) {
             box(p, "teal", x + d * 0.67, height + 0.12, z, 0.09, 0.26, 2.54);
             footing(p, x + d * 0.74, z - 1.04, height + 0.2);
           }
@@ -46697,7 +46852,7 @@ void main() {
           portsAt(x, height + 0.25, z + 0.99);
         });
         counter(p, 0, 1.34, 1.13, 1.16, 0.663, "steel");
-        for (const d of sides2) footing(p, d * 0.49, 1.16, 1.25);
+        for (const d of sides) footing(p, d * 0.49, 1.16, 1.25);
         box(p, "teal", 0, 1.28, 1.16, 1.1, 0.2, 0.26);
         cabinet3(2.86, 2.98, 1.23, 0.85, prep);
         break;
@@ -46866,6 +47021,7 @@ void main() {
   }
   function duration(w, s, a) {
     if (a === "prepare") return 2;
+    if (w.l2 && w.family === "lock" && a === "deliver") return 4;
     if (w.family === "power" && (a === "left" || a === "right")) return 3;
     if (a === "deliver" && w.kind === "exit") return Math.max(2, Math.ceil(w.times[0] - s.t) + 1);
     if (a === "deliver" && w.family === "lift" && s.events.length) return Math.max(1, Math.ceil(w.times[s.events[0].lane] - s.t)) + 1;
@@ -46887,8 +47043,12 @@ void main() {
     else if (a.startsWith("cover")) {
       n.covered = +a.at(-1);
       if (end > 8.7) n.status = "failure";
-    } else if (a === "deliver") n.status = "success";
-    else if (a !== "wait") {
+    } else if (a === "deliver") {
+      if (w.l2 && w.family === "lock") {
+        const [first, second] = s.events;
+        n.status = first?.ok && second?.ok && first.lane !== second.lane && end - second.end >= 4 ? "success" : "failure";
+      } else n.status = "success";
+    } else if (a !== "wait") {
       const lane = a === "trigger" ? s.locked : a.startsWith("nozzle") ? +a.at(-1) : Number(a === "right");
       if (w.family === "coffee" && w.l2 && s.locked === null) {
         n.locked = lane;
@@ -46957,6 +47117,8 @@ void main() {
     return e;
   }
   function caption(w, a) {
+    if (w.l2 && w.family === "rail" && a === "prepare") return "\u5230\u88C5\u8D27\u4F4D\u63A5\u624B\u63A8\u8F66";
+    if (w.l2 && w.family === "lock" && a === "deliver") return "\u7A7F\u8FC7\u8054\u7EDC\u95F8\u5E76\u9A76\u51FA\u5BF9\u5CB8\u95F8\u5BA4";
     return { nozzle0: "\u8FD1\u55B7\u5634\u63A5\u6DB2", nozzle1: "\u8FDC\u55B7\u5634\u63A5\u6DB2", cold0: "\u5C06\u5DE6\u4EFD\u9001\u4E0A\u4FDD\u51B7\u6ED1\u67DC", cold1: "\u5C06\u53F3\u4EFD\u9001\u4E0A\u4FDD\u51B7\u6ED1\u67DC", observe: "\u89C2\u5BDF\u52A8\u6001\u8FC7\u7A0B", prepare: w.prep, wait: "\u7B49\u5F85\u4E00\u79D2", left: w.operations[0], right: w.operations[1], finish: "\u4ECE\u4E2D\u7EE7\u4F4D\u5B8C\u6210\u540E\u6BB5", trigger: "\u89E6\u53D1\u6D4B\u91CF", bare: "\u9009\u91D1\u5C5E\u5939\u94B3", insulated: "\u9009\u9694\u70ED\u5939\u94B3", cover0: "\u5148\u906E\u76D6\u5916\u4FA7\u8863\u7269", cover1: "\u5148\u906E\u76D6\u5185\u4FA7\u8863\u7269", deliver: { milk: "\u628A\u70ED\u5976\u9001\u5230\u676F\u4F4D", coffee: "\u53D6\u51FA\u63A5\u597D\u7684\u676F", ice: "\u9001\u5165\u5C01\u76D2\u53E3", lift: "\u8FDB\u5165\u5230\u7AD9\u8F7F\u53A2", rail: "\u63A8\u8F66\u8FDB\u5165\u6536\u8D27\u68DA", lock: "\u6D6E\u53F0\u9A76\u51FA\u95F8\u53E3", press: "\u6536\u53D6\u52A0\u5DE5\u6258\u76D8", forge: "\u5C06\u5DE5\u4EF6\u843D\u6A21", arms: "\u677E\u722A\u5B8C\u6210\u79FB\u4EA4", gear: "\u9501\u7D27\u5BFC\u5957", orchard: "\u653E\u679C\u5165\u7B50", shade: "\u9501\u6B62\u5377\u5E18", spray: "\u5E72\u7BB1\u9001\u8FBE", swing: "\u63A8\u8F66\u9A76\u51FA\u7EF4\u62A4\u9053", pinball: "\u6536\u56DE\u63A5\u7403\u5668", bath: "\u786E\u8BA4\u9600\u95E8\u505C\u6C34", laundry: "\u8863\u7269\u9001\u56DE\u5BA4\u5185", feeder: "\u6536\u53D6\u63A5\u6599\u7897", smoke: "\u8D70\u51FA\u6A21\u578B\u51FA\u53E3", garage: "\u9A76\u4E0A\u51FA\u53E3\u5761", collapse: "\u9A76\u51FA\u62F1\u67B6\u533A", power: "\u63A5\u6536\u5347\u964D\u53F0\u7269\u8D44", pendulum: "\u6536\u56DE\u6D4B\u91CF\u6ED1\u5EA7", coaster: "\u6536\u56DE\u63A5\u8F66\u8F68", fluid: "\u5C06\u91CF\u676F\u9001\u4E0A\u676F\u67B6", queue: "\u901A\u8FC7\u5171\u7528\u626B\u63CF\u53E3" }[w.family] }[a];
   }
 
@@ -47030,6 +47192,7 @@ void main() {
   function rig(e, renderer2, inspectTrajectory) {
     const { w } = e, scene = new three_module_exports.Scene(), ground = group(scene);
     const plan2 = layout(w.family), { here, station: station2 } = plan2;
+    if (w.site === "15" && w.l2) station2.splice(0, 3, 1.72, 0, 1.39);
     const prep = group(ground, ...plan2.point([0, 0, 0]));
     prep.rotation.y = plan2.yaw;
     lighting(scene);
@@ -47047,6 +47210,12 @@ void main() {
     cyl(body, "steel", 0, 1.34, 0, 0.046, 0.53);
     box(body, "porcelain", 0, 1.59, 0, 0.25, 0.14, 0.2, 0.025);
     box(body, "ink", 0, 1.59, 0.101, 0.17, 0.071, 0.02);
+    const lockMast = w.site === "19" && w.l2 ? group(body) : null;
+    if (lockMast) {
+      cyl(lockMast, "steel", 0, -0.55, 0, 0.032, 1.1);
+      box(lockMast, "porcelain", 0, 0, 0, 0.25, 0.14, 0.2, 0.025);
+      box(lockMast, "ink", 0, 0, 0.101, 0.17, 0.071, 0.02);
+    }
     const link = bar(scene, "steel", [0, 0, 0], [0, 1, 0], 0.045), axis = v(0, 1, 0);
     box(hand, "orange", 0, 0, 0, 0.34, 0.1, 0.13, 0.025);
     for (const d of [-1, 1]) box(hand, "iron", d * 0.13, -0.057, 0.045, 0.046, 0.13, 0.16, 0.011);
@@ -47065,6 +47234,12 @@ void main() {
       full.position.set(...lens2[0]);
       full.lookAt(...lens2[1]);
       full.fov = lens2[2];
+      full.updateProjectionMatrix();
+    }
+    if (w.site === "15" && w.l2) {
+      full.position.set(1.15, 9.34, 7.32);
+      full.lookAt(0.65, 0.54, 0.18);
+      full.fov = 42;
       full.updateProjectionMatrix();
     }
     for (const moving of [body, hand, load2, link, ...env.signals]) moving.traverse((o) => {
@@ -47105,6 +47280,10 @@ void main() {
           }
           tip = move(oldtip, plan2.point([2.85, 0.87, 2.67]), f);
           holding = f > 0.8 && freight.has(w.family);
+          if (w.site === "15" && w.l2) {
+            tip = move(oldtip, [1.72, 0.56, 0.88], f);
+            aim3 = move(aim3, [1.72, 0.37, 1.19], clamp2((f - 0.68) / 0.32));
+          }
         } else if (["observe", "wait"].includes(a)) {
         } else if (a === "bare" || a === "insulated" || (a.startsWith("cover") || a.startsWith("cold"))) {
           const dest = a.startsWith("cover") || a.startsWith("cold") ? port : plan2.point([2.86 + (idx ? 0.22 : -0.22), 0.94, 2.95]);
@@ -47137,6 +47316,16 @@ void main() {
           aim3 = move(aim3, a === "deliver" ? [0, 0.67, -1.89] : port, f);
           holding = false;
         }
+        if (lockMast && a === "deliver") {
+          tip = plan2.point([2.9, 0.99, 2.54]);
+          const vessel3 = passage(t, h.before.events), look = [vessel3.x, 0.83, vessel3.z];
+          const angle = (point) => Math.atan2(point[0] - base[0], point[2] - base[2]);
+          const start = angle(tip), sweep = angle(look) - start, u = clamp2(f * 5);
+          const yaw = start + Math.atan2(Math.sin(sweep), Math.cos(sweep)) * u;
+          const distance = (point) => Math.hypot(point[0] - base[0], point[2] - base[2]);
+          const radius = mix(distance(tip), distance(look), u);
+          aim3 = [base[0] + Math.sin(yaw) * radius, mix(tip[1], look[1], u), base[2] + Math.cos(yaw) * radius];
+        }
         if (w.family === "forge" && ["insulated", "bare"].includes(a)) {
           const grab = plan2.point([2.9 + (idx ? 0.29 : -0.32), 0.97, 2.95]);
           tip = move(oldtip, grab, f);
@@ -47158,6 +47347,11 @@ void main() {
           const counter2 = plan2.point([2.85, 0.92, 2.96]);
           tip = move(move(port, [base[0] + 0.13, 0.9, base[2] - 0.35], clamp2(u / 0.18)), counter2, clamp2((u - 0.72) / 0.28));
           aim3 = tip;
+        }
+        if (w.site === "15" && w.l2 && ["left", "right", "deliver"].includes(a)) {
+          ;
+          ({ base, tip, aim: aim3 } = railPose(from, a, f, route));
+          holding = true;
         }
         state = f === 1 ? h.after : h.before;
         if (f < 1) break;
@@ -47181,13 +47375,39 @@ void main() {
       link.quaternion.setFromUnitVectors(axis, direction.normalize());
       load2.visible = holding && !coffee && !pack && !handling && !(reviewed && ["press", "pendulum", "gear", "coaster", "pinball", "power", "fluid", "feeder", "queue"].includes(w.family));
       load2.position.set(tip[0], freight.has(w.family) ? reviewed && w.family === "garage" ? garageDeck(tip[0], tip[2]) : 0 : tip[1] - 0.2, tip[2]);
+      if (w.site === "15" && w.l2) {
+        if (t <= 3) {
+          load2.visible = true;
+          load2.position.set(1.72, 0, 0.88);
+        }
+        const { x, z } = load2.position;
+        load2.position.y = roadHeight(x, z);
+        load2.rotation.z = Math.atan2(roadHeight(x + 0.22, z) - roadHeight(x - 0.22, z), 0.44);
+        load2.rotation.x = Math.atan2(roadHeight(x, z - 0.22) - roadHeight(x, z + 0.22), 0.44);
+      }
       if (reviewed && w.family === "garage") {
         load2.rotation.x = Math.atan2(garageDeck(tip[0], tip[2] - 0.2) - garageDeck(tip[0], tip[2] + 0.2), 0.4);
       }
       if (w.family === "gear" && t <= 1.75) aim3[1] += 0.24 * clamp2((1.75 - t) / 0.75);
       if (w.family === "lift" && t <= 1.75) aim3[1] += 1.09 * clamp2((1.75 - t) / 0.75);
       if (w.family === "milk" && t <= 1.75) aim3[1] += 0.32 * clamp2((1.75 - t) / 0.75);
-      limited.position.set(base[0], (reviewed ? base[1] : 0) + 1.5 + 0.35 * (pose2.inspection || 0), base[2]);
+      const sailing = lockMast && state.events.length === 2 && state.events.every((r) => r.ok) && t > state.events[1].end;
+      const extension2 = lockMast ? 1.03 * (sailing ? clamp2((t - state.events[1].end) / 0.8) : clamp2((1.75 - t) / 0.75)) : 0;
+      if (lockMast) {
+        lockMast.visible = extension2 > 0.08;
+        lockMast.position.y = 1.59 + extension2 / 0.94;
+        lockMast.children[0].scale.y = extension2 / 1.03;
+        lockMast.children[0].position.y = -0.55 * extension2 / 1.03;
+        if (sailing) {
+          const headYaw = body.rotation.y;
+          body.rotation.y = Math.atan2(tip[0] - base[0], tip[2] - base[2]);
+          lockMast.rotation.y = headYaw - body.rotation.y;
+        } else {
+          lockMast.rotation.y = 0;
+          aim3[1] -= 0.49 * extension2;
+        }
+      }
+      limited.position.set(base[0], (reviewed ? base[1] : 0) + 1.5 + extension2 + 0.35 * (pose2.inspection || 0), base[2]);
       limited.lookAt(...aim3);
       respond(t, state, e.history.find((h) => h.before.t <= t && h.after.t > t), pose2);
     }
@@ -47924,7 +48144,7 @@ void main() {
       \u53EF\u89C1\u5386\u53F2: 4,
       \u6301\u7EED\u906E\u6321\u5F00\u59CB: 10,
       \u9996\u6B21\u9009\u62E9\u6216\u64CD\u4F5C\u524D: 19,
-      \u7ED3\u679C: 44
+      \u7ED3\u679C: 52
     },
     "20-L1": {
       \u521D\u59CB: 0,
@@ -57843,11 +58063,11 @@ void main() {
   var bridge = path([-5.95, 4.85, 4.5], [4.95, 4.37, 4.5]);
   var deck2 = (u) => bridge.getPointAt(u);
   var section = (a, b) => path(deck2(a).toArray(), deck2(b).toArray());
-  function bypass(a, b, rise) {
+  function bypass(a, b, rise2) {
     return path(...[0, 0.18, 0.38, 0.62, 0.82, 1].map((f) => {
       const p = deck2(a + (b - a) * f);
       const lift = Math.min(1, Math.sin(Math.PI * f) * 1.14);
-      return [p.x, p.y + rise * lift ** 3, p.z - 1.26 * lift];
+      return [p.x, p.y + rise2 * lift ** 3, p.z - 1.26 * lift];
     }));
   }
   var gates = [
@@ -58405,9 +58625,9 @@ void main() {
     wall2(p, "iron", 4.1);
     for (const x of [-3.65, 0.06, 3.77]) rack3(p, x, -2.96);
     belt(p, -0.15, 0.2, 9.5);
-    const branch = group(p, 3.25, 0, 1.42);
-    branch.rotation.y = -0.84;
-    belt(branch, 0, 0, 3.6);
+    const branch2 = group(p, 3.25, 0, 1.42);
+    branch2.rotation.y = -0.84;
+    belt(branch2, 0, 0, 3.6);
     for (const dx of [-0.1, 1.85]) for (const dz of [-0.58, 1.02]) box(p, "teal", dx, 1.63, dz, 0.13, 1.53, 0.14);
     for (const dz of [-0.56, 1]) box(p, "teal", 0.87, 1.76, dz, 2.08, 1.3, 0.11, 0.045);
     box(p, "lake", 0.87, 2.49, 0.22, 2.21, 0.17, 1.78, 0.05);
@@ -59660,6 +59880,26 @@ void main() {
     return e;
   }
 
+  // batches/sets-v4/tracer.js
+  var lag = 0.7;
+  var halfWidth = 2.4;
+  function mixture(p, route4, t) {
+    const incoming = p.arrivals.map((peak) => Math.max(0, 1 - Math.abs(t - peak) / halfWidth));
+    const amounts = incoming.map((v3, i) => v3 * (route4 === i ? 0.5 : 1));
+    const volume = amounts[0] + amounts[1], amber = volume ? amounts[0] / volume : 0;
+    return { incoming, amounts, volume, amber, match: volume >= 0.86 && Math.abs(amber - 0.5) <= 0.03 };
+  }
+  var spout = [2.48, 0.86, -0.24];
+  var cupRack = (i) => [i ? 2.64 : 0.58, 0.81, 0.44];
+  function branch(i) {
+    const z = -0.94 - i * 1.4;
+    return [[-3, 0.98, z], [-1.18, 0.98, z], [-0.57, 1.32, z], [0.55, 1.32, z], [0.55, 0.98, z], [1.45, 0.98, z], [1.98, 1.54, -1.64]];
+  }
+  function pulse(p, i, t) {
+    const rate = 0.79 / (p.arrivals[i] - lag - 1);
+    return { u: 0.21 + (t - 1) * rate, radius: 0.27 * rate };
+  }
+
   // batches/sets-v4/geography.js
   var stations = {
     forklift: [[-2.9, 2.8], [0.75, 1.48], [5, 6.4, 8.2]],
@@ -59687,6 +59927,25 @@ void main() {
   function flow(i, u) {
     const q = Math.min(1.5, Math.max(-1.4, u));
     return [q * 1.95, 0.74, -0.6 - (i ? 1 : -1) * Math.max(0, -q) * 1.65];
+  }
+
+  // batches/sets-v4/shutters.js
+  var clearance = 0.38;
+  function windowEdges(p, i, t) {
+    const period = p.arrivals[i] - 1;
+    const outerPhase = 3.1 * (t - p.arrivals[i]) / period;
+    const innerPhase = 5.8 * (t - p.arrivals[i] + 0.72) / period;
+    const gap = (a) => 0.34 + 0.3 * Math.cos(a);
+    return { outer: gap(outerPhase), inner: gap(innerPhase), outerPhase, innerPhase };
+  }
+  function sustainedOpening(p, i, start, end) {
+    const a = windowEdges(p, i, start), b = windowEdges(p, i, end);
+    const clear = (k) => {
+      const lo = a[k + "Phase"], hi = b[k + "Phase"];
+      const firstMin = Math.PI + 2 * Math.PI * Math.ceil((lo - Math.PI) / (2 * Math.PI));
+      return firstMin > hi && Math.min(a[k], b[k]) >= clearance;
+    };
+    return { outer: clear("outer"), inner: clear("inner") };
   }
 
   // batches/sets-v4/rules.js
@@ -59720,6 +59979,9 @@ void main() {
       deadline2 = 10;
     } else if (kind === "crate") {
       arrivals = [(l2 ? 6 : 5) + drift, 7.8 + drift];
+      deadline2 = 9;
+    } else if (l2 && kind === "tracer") {
+      arrivals = [6 + drift, 7.2 + drift];
       deadline2 = 9;
     } else if (l2) {
       arrivals = [6 + drift, 12.8 + drift];
@@ -59757,6 +60019,10 @@ void main() {
   var side = (a) => Number(a.at(-1));
   function label(id, a) {
     const [site] = id.split("-"), [, , places, verb] = sites2[site], i = side(a);
+    if (id === "52-L2") {
+      const title = { route0: "\u8FD1\u7BA1\u9600\u534A\u5F00", route1: "\u8FDC\u7BA1\u9600\u534A\u5F00", act: "\u4ECE\u5171\u7528\u51FA\u53E3\u63A5\u53D6\u7B49\u91CF\u6DF7\u5408\u6DB2", deliver: "\u5C06\u6837\u676F\u653E\u5165\u7EFF\u8272\u6BD4\u8272\u73AF" };
+      if (title[a]) return title[a];
+    }
     if (a === "observe") return "\u89C2\u5BDF 1 \u79D2";
     if (a === "walk") return { "07": "\u63A8\u8F66\u5230\u914D\u9001\u5DF7\u53E3", "09": "\u63A8\u5230\u88C5\u8D27\u95E8", "12": "\u6CBF\u4EBA\u884C\u9053\u63A8\u5411\u5761\u53E3", "14": "\u6CBF\u6362\u4E58\u5ECA\u524D\u884C", "17": "\u6CBF\u5E72\u5CB8\u524D\u5F80\u4E0B\u6E38", "18": "\u4E0B\u5761\u8FDB\u5165\u767B\u4E58\u5ECA", "20": "\u524D\u5F80\u5CB8\u540A\u64CD\u7EB5\u4F4D", "30": "\u5728\u96C6\u8D27\u53E3\u9886\u53D6\u7A7A\u7B50" }[site];
     if (a === "wait") return "\u7B49\u5F85 / \u518D\u89C2\u5BDF";
@@ -59849,6 +60115,12 @@ void main() {
         const box2 = p.l2 ? s.cargo : 0;
         const bank = p.l2 ? box2 : p.flip;
         finish(lane === bank && (!p.l2 || box2 === fast) && contact(p, box2, end));
+      } else if (p.kind === "tracer" && p.l2) {
+        s.sample = mixture(p, lane, end);
+        finish(s.sample.match);
+      } else if (p.kind === "curtain" && p.l2) {
+        const aperture2 = sustainedOpening(p, lane, prev.t, end);
+        finish(aperture2.outer && aperture2.inner);
       } else if (["forklift", "traffic", "curtain"].includes(p.kind)) {
         const width = p.kind === "curtain" ? 0.44 : 0.91;
         finish([prev.t, (prev.t + end) / 2, end].every((t) => Math.abs(motion(p, lane, t)) <= width));
@@ -59918,12 +60190,14 @@ void main() {
       case "crop":
         return [x, 0.85, z];
       case "tracer":
-        return [1.55, 0.93, -0.94 - i * 1.4];
+        return p.l2 ? spout : [1.55, 0.93, -0.94 - i * 1.4];
       default:
         return [x, y, z];
     }
   }
-  function basketSite(kind, i) {
+  function basketSite(kind, i, id) {
+    if (id === "39-L2") return [0.33, 2.16];
+    if (id === "52-L2") return [3.11, 1.57];
     const places = { rack: [-0.85, 1.54], carousel: [1.02, 2.12], bottle: [3.55, 0.72], curtain: [0, 1.25], tracer: [2.15, 1.5] };
     return places[kind] ?? [side2(i) * 2.55, 1.72];
   }
@@ -59932,7 +60206,7 @@ void main() {
     if (p.kind === "parcel") return [3.44 + (p.l2 ? -0.38 * side2(i) : 0), 0.47, -0.6];
     if (p.kind === "crop") return [2.45 + side2(i) * 0.35, 0.24, 1.72];
     if (p.kind === "transfer") return cargoSeat(p, i, t, true);
-    const [x, z] = basketSite(p.kind, i);
+    const [x, z] = basketSite(p.kind, i, p.id);
     return [x, 0.24, z];
   }
   function follow(points, u) {
@@ -60005,6 +60279,7 @@ void main() {
         const end = route3(k, i, work), via = k === "lift" && i ? [[2.54, 0, 1.25], [2.54, 0.44, -0.89]] : k === "ferry" ? [[end[0], 0, b[2]]] : k === "walkway" && i ? [[0, 0, 0.84]] : [];
         base = follow([b, ...via, end], f);
         hand = rest(base);
+        if (p.id === "52-L2") hand = segment(hand, [i ? 2.17 : 1.05, 0.92, 0.51], Math.max(0, 3 * f - 2));
       } else if (a === "act" && ["forklift", "traffic", "lift", "walkway", "ferry"].includes(k)) {
         const [x, y, z] = targetBase(p, i, now);
         if (k === "ferry") {
@@ -60061,10 +60336,28 @@ void main() {
         loads[i] = loc;
         hand = [loc[0], loc[1] + 0.61, loc[2]];
         stroke = { a, f, i };
+      } else if (k === "tracer" && p.l2 && a === "act") {
+        const rack5 = cupRack(i);
+        hand = f < 0.25 ? segment(h, rack5, f * 4) : follow([rack5, [rack5[0], 0.97, 0.44], [spout[0], 0.97, 0.13], spout], (f - 0.25) * 2);
+        if (f >= 0.25) loads[i] = hand;
+        stroke = { a, f, i };
+      } else if (k === "curtain" && p.l2 && a === "act") {
+        const box2 = source(p, i, now), lip = [box2[0], 0.86, 0.36];
+        if (valid) {
+          hand = f < 0.3 ? segment(h, lip, f / 0.3) : f < 0.6 ? segment(lip, box2, (f - 0.3) / 0.3) : segment(box2, lip, (f - 0.6) / 0.4);
+          if (f >= 0.6) loads[i] = hand;
+        } else hand = segment(h, lip, f);
+        stroke = { a, f, i };
       } else if (a === "act") {
         const dest = k === "domino" ? segment(dominoPoint(i, 9), dominoPoint(i, 10), 0.5) : source(p, i, now);
         hand = segment(h, dest, f);
         if (valid && f === 1 && pickupKinds.has(k)) loads[i] = hand;
+        stroke = { a, f, i };
+      } else if (a === "deliver" && (p.id === "39-L2" || p.id === "52-L2")) {
+        const dest = receiver(p, i, now), src = loads[i] ?? h;
+        const path2 = k === "curtain" ? [[0.32, 1.02, 0.49], [0.32, 1.02, 1.9]] : [[2.98, 1.04, 0.15], [3.11, 1.01, 1.45]];
+        hand = follow([src, ...path2, dest], f);
+        loads[i] = hand;
         stroke = { a, f, i };
       } else if (a === "deliver") {
         const dest = receiver(p, i, now), src = loads[i] ?? h;
@@ -60086,6 +60379,66 @@ void main() {
       if (f < 1) break;
     }
     return { base, hand, gaze, yaw: aimYaw([base[0], base[2]], [gaze[0], gaze[2]]), stroke, state, loads };
+  }
+
+  // batches/sets-v4/mixer.js
+  function mixer(scene, targets, props) {
+    const materials = [];
+    function liquid(mesh2) {
+      mesh2.material = mesh2.material.clone();
+      materials.push(mesh2.material);
+      return mesh2;
+    }
+    function tint2(mesh2, sample) {
+      mesh2.visible = sample.volume > 1e-3;
+      mesh2.material.color.setHSL((190 - 156 * sample.amber) / 360, 0.84, 0.43);
+    }
+    const paths = [branch(0), branch(1)];
+    const inlets = targets.map((group2, i) => {
+      const z2 = paths[i][0][2], dye = i ? "#12adcd" : "#ffac0b";
+      const beads = Array.from({ length: 9 }, () => oval(group2, dye, 0, 0, 0, 0.154, 0.154, 0.154));
+      const gauge = cyl(group2, dye, 1.07, 1, z2, 0.134, 1);
+      cyl(scene, "glass", 1.07, 1.38, z2, 0.16, 0.74);
+      cyl(scene, "steel", 1.07, 1.77, z2, 0.17, 0.045);
+      const valve = box(scene, dye, 1.55, 1.24, z2, 0.33, 0.065, 0.067);
+      const control = i ? 2.17 : 1.05;
+      cyl(scene, "steel", control, 0.84, 0.51, 0.125, 0.065);
+      const key2 = cyl(scene, dye, control, 0.9, 0.51, 0.1, 0.075);
+      liquid(props[i].children[1]);
+      return { beads, gauge, valve, key: key2 };
+    });
+    const [x, , z] = spout;
+    const chamber = liquid(cyl(targets[0], "lake", 1.98, 1.58, -1.64, 0.19, 0.34));
+    const neck = liquid(bar(targets[0], "lake", [1.98, 1.6, -1.64], [x, 1.6, -1.64], 0.112));
+    const outlet = liquid(bar(targets[1], "lake", [x, 1.6, -1.64], [x, 1.6, z], 0.112));
+    const stream = liquid(cyl(targets[1], "lake", x, 1.135, z, 0.048, 0.205));
+    function sync({ p, t, state, stroke }) {
+      for (const [i, { beads, gauge, valve, key: key2 }] of inlets.entries()) {
+        const { u, radius } = pulse(p, i, t);
+        beads.forEach((bead, j) => {
+          const at = u + radius * (j - 4) / 4;
+          bead.visible = at >= 0 && at <= 1;
+          bead.position.fromArray(follow(paths[i], at));
+        });
+        const h = 0.075 + 0.61 * mixture(p, state.route, t + lag).amounts[i];
+        gauge.position.y = 1.04 + h / 2;
+        gauge.scale.y = h;
+        key2.position.y = state.route === i ? 0.858 : 0.9;
+        valve.rotation.y = state.route === i ? Math.PI / 2 : 0;
+        const fill2 = props[i].children[1], pour = stroke?.i === i && stroke.a === "act" && stroke.f > 0.75;
+        const sample = state.sample ?? mixture(p, state.route, t);
+        tint2(fill2, sample);
+        fill2.visible = fill2.visible && state.route === i && (!!state.sample || pour);
+        fill2.scale.y = Math.min(1, sample.volume) * (pour ? (stroke.f - 0.75) * 4 : 1);
+        fill2.position.y = 0.018 + 0.09 * fill2.scale.y;
+      }
+      tint2(chamber, mixture(p, state.route, t + lag));
+      tint2(neck, mixture(p, state.route, t + 0.53));
+      tint2(outlet, mixture(p, state.route, t + 0.25));
+      tint2(stream, mixture(p, state.route, t));
+      stream.visible = stream.visible && stroke?.a === "act" && stroke.f >= 0.75 && stroke.f < 1;
+    }
+    return { sync, dispose: () => materials.forEach((m) => m.dispose()) };
   }
 
   // batches/sets-v4/workstations.js
@@ -60420,9 +60773,9 @@ void main() {
       for (const x of [-2.4, 2.4]) rail2(p, [x, 1.2], [x, 2.2], 0.65);
     },
     bottle(p) {
-      for (const branch of [0, 1]) {
+      for (const branch2 of [0, 1]) {
         const points = Array.from({ length: 31 }, (_, n) => {
-          const [x, , z] = bottlePoint(branch, -1.82 + 2.23 * n / 30);
+          const [x, , z] = bottlePoint(branch2, -1.82 + 2.23 * n / 30);
           return [x, z];
         });
         channel(p, points, 0.84);
@@ -60462,20 +60815,47 @@ void main() {
       }
       bench(p, -2.5, -3.1, 2.6, "wood", 0.8);
     },
-    tracer(p) {
+    tracer(p, id) {
+      const mixed = id === "52-L2";
       for (const i of [0, 1]) {
         const z = -0.6 - i * 1.4;
         bench(p, 0, z, 6.6, "teal", 0.75);
+        if (mixed) {
+          const line = branch(i);
+          for (let j = 1; j < line.length; j++) bar(p, "glass", line[j - 1], line[j], 0.18);
+          for (const joint of line.slice(1, -1)) oval(p, "glass", ...joint, 0.18, 0.18, 0.18);
+          cyl(p, "steel", -3.25, 1.32, line[0][2], 0.41, 1.1);
+          ring(p, "brass", -3.25, 1.87, line[0][2], 0.39, 0.045).rotation.x = Math.PI / 2;
+          continue;
+        }
         const path2 = Array.from({ length: 25 }, (_, n) => tubePoint(i, -1.3 + 1.55 * n / 24));
         pipe(p, "glass", path2, 0.18);
         cyl(p, "steel", -3.25, 1.32, z, 0.41, 1.1);
         ring(p, "brass", -3.25, 1.87, z, 0.39, 0.045).rotation.x = Math.PI / 2;
         cyl(p, "glass", 2.55, 1.22, z, 0.26, 0.84);
       }
+      if (mixed) {
+        const [x, , z] = spout;
+        cyl(p, "teal", 1.98, 1.13, -1.64, 0.13, 0.77);
+        cyl(p, "brass", 1.98, 1.36, -1.64, 0.245, 0.1);
+        cyl(p, "glass", 1.98, 1.6, -1.64, 0.23, 0.41);
+        cyl(p, "steel", 1.98, 1.83, -1.64, 0.24, 0.07);
+        bar(p, "glass", [1.98, 1.6, -1.64], [x, 1.6, -1.64], 0.15);
+        bar(p, "glass", [x, 1.6, -1.64], [x, 1.6, z], 0.15);
+        for (const zz of [-1.64, z]) oval(p, "brass", x, 1.6, zz, 0.17, 0.17, 0.17);
+        cyl(p, "steel", x, 1.43, z, 0.09, 0.37);
+        cyl(p, "teal", x, 1.25, z, 0.115, 0.08);
+        for (const zz of [-1.55, -0.57]) {
+          bar(p, "iron", [x + 0.23, 0.75, zz], [x + 0.23, 1.6, zz], 0.042);
+          bar(p, "iron", [x + 0.23, 1.6, zz], [x + 0.15, 1.6, zz], 0.042);
+          ring(p, "brass", x, 1.6, zz, 0.16, 0.026);
+        }
+        ring(p, "#68b635", 3.11, 0.224, 1.57, 0.408, 0.052).rotation.x = Math.PI / 2;
+      }
       bench(p, -2.7, -3.62, 2.7, "oak", 0.61);
     }
   };
-  function buildGround(p, k) {
+  function buildGround(p, k, id) {
     const wet = waters.includes(k), material = wet ? "water" : ["curtain", "domino", "carousel"].includes(k) ? "oak" : k === "crop" ? "sage" : "concrete";
     const sizes = { forklift: [11, 8.1], rack: [10.5, 7.3], lift: [10, 7.3], parcel: [10.8, 7.8], traffic: [11.3, 8.6], walkway: [11.4, 7], crop: [10.4, 7.5], curtain: [9.4, 7.6], domino: [9.2, 7.8], tracer: [9.5, 7.35] };
     const [w, d] = sizes[k] ?? [10.8, 8.2], supports = [];
@@ -60495,7 +60875,7 @@ void main() {
       supports.push(slab(p, "concrete", 0, 2.12, 10.8, 4.22));
       slab(p, "sage", 0, -3.8, 10.8, 0.64, -0.14);
     }
-    builders3[k](p);
+    builders3[k](p, id);
     station(p, k);
     return supports;
   }
@@ -60619,11 +60999,11 @@ void main() {
     const scene = new three_module_exports.Scene(), stage = group(scene), kind = sites2[id.slice(0, 2)][0], wet = water.includes(kind);
     lighting(scene);
     scene.background = new three_module_exports.Color(wet ? 13231589 : 14673887);
-    const supports = buildGround(stage, kind);
+    const mixed = id === "52-L2", supports = buildGround(stage, kind, id);
     const arms = [], props = [], targets = [], innerCurtains = [];
     for (const i of [0, 1]) {
       const obj = group(scene);
-      makeTarget(obj, kind, i);
+      if (!mixed) makeTarget(obj, kind, i);
       targets.push(obj);
       if (art?.sideArm && kind === "bottle") {
         cyl(obj, "brass", 0, 0.534, 0, 0.095, 0.045);
@@ -60648,8 +61028,17 @@ void main() {
       } else freight2(prop, i, kind === "carousel" ? 0.21 : 0.54);
       props.push(prop);
       if (kind === "curtain" && id.endsWith("L2")) {
+        const centre = sign2(i) * 1.45;
+        bar(stage, "brass", [centre - 1.07, 1.98, -0.42], [centre + 1.07, 1.98, -0.42], 0.044);
         const drape = group(scene);
         for (let j = 0; j < 5; j++) box(drape, j % 2 ? "sage" : "linen", j * 0.12 - 0.24, 0.76, 0, 0.13, 1.4, 0.07);
+        for (const [layer, width] of [[obj, 0.38], [drape, 0.29]]) {
+          for (const dx of [-width * 0.78, 0, width * 0.78]) {
+            bar(layer, "brass", [dx, 1.42, 0], [dx, 1.84, 0], 0.018);
+            ring(layer, "brass", dx, 1.84, 0, 0.066, 0.012).rotation.y = Math.PI / 2;
+          }
+          box(layer, "wood", 0, 0.094, 0, width * 2, 0.046, 0.116);
+        }
         innerCurtains.push(drape);
       }
       if (kind === "lift") {
@@ -60666,7 +61055,7 @@ void main() {
     }
     const sharedBin = kind === "parcel" || kind === "crop";
     for (const i of sharedBin || ["rack", "carousel", "bottle", "curtain", "tracer"].includes(kind) ? [1] : ["rack", "crate", "carousel", "bottle", "curtain", "tracer"].includes(kind) ? [0, 1] : []) {
-      const x = kind === "parcel" ? 3.44 : sharedBin ? 2.45 : basketSite(kind, i)[0], z = kind === "parcel" ? -0.6 : sharedBin ? 1.72 : basketSite(kind, i)[1], w = sharedBin ? 1.8 : 0.96;
+      const x = kind === "parcel" ? 3.44 : sharedBin ? 2.45 : basketSite(kind, i, id)[0], z = kind === "parcel" ? -0.6 : sharedBin ? 1.72 : basketSite(kind, i, id)[1], w = sharedBin ? 1.8 : 0.96;
       if (kind === "tracer") {
         cyl(stage, "steel", x, 0.1, z, 0.47, 0.18);
         ring(stage, "brass", x, 0.27, z, 0.35, 0.046).rotation.x = Math.PI / 2;
@@ -60699,6 +61088,7 @@ void main() {
         supportMeshes.push(proxy);
       }
     });
+    const manifold2 = mixed ? mixer(scene, targets, props) : null;
     if (art) art.dress(stage, kind, targets, id);
     const inspectRays = art?.probe?.(stage, targets);
     bake(stage);
@@ -60757,6 +61147,11 @@ void main() {
     const moveFittings = art?.movingFittings(scene, kind);
     const full = lens(v2(...stations[kind][2]), v2(0, 0.6, -0.32), 48), limited = lens(v2(0, 1, 0), v2(0, 0, 0), 63);
     art?.panorama?.(full, kind);
+    if (mixed) {
+      full.position.set(5.12, 9.12, -5.85);
+      full.lookAt(0.04, 0.85, -0.49);
+      full.fov = 38;
+    }
     art?.workLens?.(limited, kind);
     for (const c of [full, limited]) {
       c.aspect = 1.6;
@@ -60772,7 +61167,7 @@ void main() {
     const mask = new three_module_exports.MeshBasicMaterial({ color: 16711935 });
     const originals = targets.map((g, i) => {
       const m = [];
-      for (const obj of [g, props[i]]) obj.traverse((o) => {
+      for (const obj of [g, props[i], ...innerCurtains[i] ? [innerCurtains[i]] : []]) obj.traverse((o) => {
         if (o.isMesh) m.push([o, o.material]);
       });
       return m;
@@ -60876,6 +61271,9 @@ void main() {
           selector.rotation.z = storing ? 0.55 : -0.4;
         }
         switch (kind) {
+          case "tracer":
+            if (mixed) g.position.set(0, 0, 0);
+            break;
           case "transfer": {
             const boat = barge(p, t, i === 1);
             g.position.set(boat.x, -0.31, boat.z);
@@ -60905,10 +61303,18 @@ void main() {
           case "bottle":
             g.rotation.y = -q;
             break;
-          case "curtain":
-            g.scale.x = 0.68 + 0.44 * Math.abs(q);
-            if (innerCurtains[i]) innerCurtains[i].position.set(sign2(i) * 1.45 + 0.92 * Math.cos(motion(p, 1 - i, t) * 2.4 + 0.72), 0.14, -0.4);
+          case "curtain": {
+            if (!p.l2) {
+              g.scale.x = 0.68 + 0.44 * Math.abs(q);
+              break;
+            }
+            const { outer: outer2, inner } = windowEdges(p, i, t), centre = sign2(i) * 1.45;
+            g.scale.x = (1.04 - outer2) / 0.76;
+            g.position.set(centre - (1.04 + outer2) / 2, 0.14, -0.2);
+            innerCurtains[i].scale.x = (1.04 - inner) / 0.58;
+            innerCurtains[i].position.set(centre + (1.04 + inner) / 2, 0.14, -0.42);
             break;
+          }
           case "domino": {
             g.position.set(0, 0, 0);
             const stopped = state.outcome === "success" && i === (state.route ?? 0);
@@ -60928,11 +61334,16 @@ void main() {
         if (objectIsTarget && loads[i]) g.position.fromArray(loads[i]);
         if (separate) props[i].position.fromArray(loads[i] ?? source(p, i, t));
         if (kind === "tracer" && !loads[i]) {
+          if (mixed) {
+            props[i].position.fromArray(cupRack(i));
+            return;
+          }
           const holder = [i ? 2.64 : 0.58, 0.79, 0.44];
           props[i].position.fromArray(stroke?.a === "act" && i === stroke.i ? hand : holder);
         }
         if (kind === "crop") g.scale.y = loads[i] ? 0.7 : 1;
       });
+      manifold2?.sync(f);
     }
     function render(eye, masked = [], signal = false) {
       const groups = signal ? signalMeshes : originals;
@@ -60956,6 +61367,7 @@ void main() {
       return points;
     }
     return { sync, render, wheelContact, inspectRay: inspectRays ? (eye, i) => inspectRays(eye === "limited" ? limited : full, i) : void 0, dispose() {
+      manifold2?.dispose();
       stage.traverse((o) => {
         if (o.isMesh && o.geometry.userData?.merged) o.geometry.dispose();
       });
@@ -61242,11 +61654,13 @@ void main() {
       }
     }
   };
-  function dress2(p, kind, targets) {
+  function dress2(p, kind, targets, id) {
     serviceOpenings(p);
     build[kind](p);
-    operatorFaces(p, kind);
-    finishes2(p, kind);
+    if (id !== "39-L2") {
+      operatorFaces(p, kind);
+      finishes2(p, kind);
+    }
     targets.forEach((g, i) => equipment(kind, g, i));
   }
   function operatorFaces(p, k) {
@@ -61718,6 +62132,15 @@ void main() {
     if (!stationsWithTools[f.p.kind] || f.t <= 1 || f.stroke || f.state.held !== null) return;
     const [x, z] = stations[f.p.kind][1], u = Math.min(1, (f.t - 1) * 2);
     const [dx, dz] = workOffset(f.p.kind);
+    if (f.p.id === "39-L2") {
+      gaze.lerp({ x: 0.46 * f.x + 0.15, y: 0.47, z: 2.09 }, u);
+      return;
+    }
+    if (f.p.id === "52-L2") {
+      const delta = f.x - x;
+      gaze.lerp({ x: x + dx + 0.82 * delta, y: 0.72, z: z + dz + 0.45 * Math.abs(delta) }, u);
+      return;
+    }
     gaze.lerp({ x: x + dx, y: f.p.kind === "carousel" ? 0.29 : 0.78, z: z + dz }, u);
   }
   function studio3(id, renderer2, chooseView, extraDress, sideArm = false) {
@@ -61731,7 +62154,7 @@ void main() {
     return studio(id, renderer2, { cartLoad, movingFittings, sideArm, rescue: id.startsWith("17-") && !!extraDress, panorama: chooseView || panorama, workLens(c, k) {
       if (k === "lift") c.fov = 43;
     }, aim: aim2, dress(p, k, t) {
-      dress2(p, k, t);
+      dress2(p, k, t, id);
       workSurface(p, k);
       if (k === "carousel") glassCanopy(p);
       extraDress?.(p, t);
@@ -62115,6 +62538,8 @@ void main() {
     seek(0);
   }
   for (let i = 0; i < 8; i++) $("seed").add(new Option(i, i));
+  var initialSeed = new URLSearchParams(location.search).get("seed");
+  if (/^[0-7]$/.test(initialSeed)) $("seed").value = initialSeed;
   $("seed").onchange = $("mode").onchange = $("reset").onclick = open;
   $("play").onclick = play;
   $("prev").onclick = () => seek(tick2 - 1);

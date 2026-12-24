@@ -6,7 +6,7 @@ from fontTools.ttLib import TTFont
 base=Path(__file__).resolve().parent
 old=TTFont(base/'../../collection/ui.otf')
 glyphs=set(old.getBestCmap())
-for path in [base/'../02-logic.html',base/'../../collection/gallery-review.html',base/'stages.json',base/'oracles.json']:
+for path in [base/'template.html',base/'findings.txt',base/'../02-logic.html',base/'../../collection/gallery-review.html',base/'stages.json',base/'oracles.json']:
     glyphs.update(ord(c) for c in path.read_text() if ord(c)>=128)
 font=TTFont(sys.argv[1])
 opts=subset.Options()

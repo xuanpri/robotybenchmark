@@ -222,7 +222,7 @@ export function refit(parent,id,prep,l2){
  case '19':
   paving(p,.15,2.07,6.85,1.03,.53,'concrete')
   for(const z of [1.52,2.62])for(let j=0;j<8;j++)box(p,'linen',-2.83+j*.85,.048,z,.836,.09,.11)
-  for(const x of [-1.52,1.52])paving(p,x,1.01,1.09,1.03,.56,'concrete')
+  if(!l2)for(const x of [-1.52,1.52])paving(p,x,1.01,1.09,1.03,.56,'concrete')
   plinth(q,2.9,2.97,1.22,.99,.088)
   break
  case '20':

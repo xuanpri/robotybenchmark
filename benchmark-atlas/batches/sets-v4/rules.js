@@ -1,4 +1,6 @@
 // Geometry units are metres; time and high-level action durations are integral seconds.
+import {mixture} from './tracer'
+import {sustainedOpening} from './shutters'
 import {stationary} from './geography'
 export const sites={
  '07':['forklift','物流仓 · 交叉口',['西配送通道','东配送通道'],'推车过路口'],
@@ -25,6 +27,7 @@ export function parameters(id,seed){
  if(['parcel','crop'].includes(kind)){arrivals=[5+drift,(kind==='crop'&&l2?9:7)+drift];deadline=11}
  else if(kind==='domino'){arrivals=[6.6+drift,13.5+drift];deadline=10}
  else if(kind==='crate'){arrivals=[(l2?6:5)+drift,7.8+drift];deadline=9}
+ else if(l2&&kind==='tracer'){arrivals=[6+drift,7.2+drift];deadline=9}
  else if(l2){arrivals=[6+drift,12.8+drift];deadline=9}
  if(flip)arrivals.reverse()
  if(kind==='crop'){arrivals[1]+=1;deadline+=2}
@@ -44,6 +47,10 @@ export function motion(p,i,t){
 const side=a=>Number(a.at(-1))
 export function label(id,a){
  const [site]=id.split('-'),[, ,places,verb]=sites[site],i=side(a)
+ if(id==='52-L2'){
+  const title={route0:'近管阀半开',route1:'远管阀半开',act:'从共用出口接取等量混合液',deliver:'将样杯放入绿色比色环'}
+  if(title[a])return title[a]
+ }
  if(a==='observe')return '观察 1 秒'
  if(a==='walk')return ({'07':'推车到配送巷口','09':'推到装货门','12':'沿人行道推向坡口','14':'沿换乘廊前行','17':'沿干岸前往下游','18':'下坡进入登乘廊','20':'前往岸吊操纵位','30':'在集货口领取空筐'})[site]
  if(a==='wait')return '等待 / 再观察'
@@ -109,6 +116,12 @@ export function next(p,prev,a){
    const box=p.l2?s.cargo:0
    const bank=p.l2?box: p.flip
    finish(lane===bank&&(!p.l2||box===fast)&&contact(p,box,end))
+  }else if(p.kind==='tracer'&&p.l2){
+   s.sample=mixture(p,lane,end)
+   finish(s.sample.match)
+  }else if(p.kind==='curtain'&&p.l2){
+   const aperture=sustainedOpening(p,lane,prev.t,end)
+   finish(aperture.outer&&aperture.inner)
   }else if(['forklift','traffic','curtain'].includes(p.kind)){
    // The cart/hand must fit throughout the crossing, with a finite usable interval.
    const width=p.kind==='curtain'?.44:.91

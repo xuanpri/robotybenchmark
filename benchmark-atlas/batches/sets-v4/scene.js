@@ -1,4 +1,7 @@
 import {T,group,box,cyl,oval,bar,crate,plate,robot,bench,lighting,bake,ring} from '../../assets/kit'
+import {mixer} from './mixer'
+import {cupRack} from './tracer'
+import {windowEdges} from './shutters'
 import {lens,v} from '../../src/gate-camera'
 import {sites,motion,pickupKinds} from './rules'
 import {buildGround} from './grounds'
@@ -74,10 +77,10 @@ export function frame(e,t=e.state().t){
 export function studio(id,renderer,art=null){
  const scene=new T.Scene(),stage=group(scene),kind=sites[id.slice(0,2)][0],wet=water.includes(kind)
  lighting(scene);scene.background=new T.Color(wet?0xc9e5e5:0xdfe7df)
- const supports=buildGround(stage,kind)
+ const mixed=id==='52-L2',supports=buildGround(stage,kind,id)
  const arms=[],props=[],targets=[],innerCurtains=[]
  for(const i of [0,1]){
-  const obj=group(scene);makeTarget(obj,kind,i);targets.push(obj)
+  const obj=group(scene);if(!mixed)makeTarget(obj,kind,i);targets.push(obj)
   
 
   if(art?.sideArm&&kind==='bottle'){
@@ -99,8 +102,17 @@ export function studio(id,renderer,art=null){
   }else freight(prop,i,kind==='carousel'?.21:.54)
   props.push(prop)
   if(kind==='curtain'&&id.endsWith('L2')){
+   const centre=sign(i)*1.45
+   bar(stage,'brass',[centre-1.07,1.98,-.42],[centre+1.07,1.98,-.42],.044)
    const drape=group(scene)
    for(let j=0;j<5;j++)box(drape,j%2?'sage':'linen',j*.12-.24,.76,0,.13,1.4,.07)
+   for(const [layer,width] of [[obj,.38],[drape,.29]]){
+    for(const dx of [-width*.78,0,width*.78]){
+     bar(layer,'brass',[dx,1.42,0],[dx,1.84,0],.018)
+     ring(layer,'brass',dx,1.84,0,.066,.012).rotation.y=Math.PI/2
+    }
+    box(layer,'wood',0,.094,0,width*2,.046,.116)
+   }
    innerCurtains.push(drape)
   }
   if(kind==='lift'){
@@ -118,7 +130,7 @@ export function studio(id,renderer,art=null){
  // Open receiving bins leave both the rim and the delivered article visible.
  const sharedBin=kind==='parcel'||kind==='crop'
  for(const i of sharedBin||['rack','carousel','bottle','curtain','tracer'].includes(kind)?[1]:['rack','crate','carousel','bottle','curtain','tracer'].includes(kind)?[0,1]:[]){
-  const x=kind==='parcel'?3.44:sharedBin?2.45:basketSite(kind,i)[0],z=kind==='parcel'?-.60:sharedBin?1.72:basketSite(kind,i)[1],w=sharedBin?1.8:.96
+  const x=kind==='parcel'?3.44:sharedBin?2.45:basketSite(kind,i,id)[0],z=kind==='parcel'?-.60:sharedBin?1.72:basketSite(kind,i,id)[1],w=sharedBin?1.8:.96
   if(kind==='tracer'){cyl(stage,'steel',x,.10,z,.47,.18);ring(stage,'brass',x,.27,z,.35,.046).rotation.x=Math.PI/2;continue}
   if(kind==='bottle'||kind==='carousel'){cyl(stage,'wood',x,.13,z,.42,.22);ring(stage,'oak',x,.33,z,.45,.055).rotation.x=Math.PI/2;for(let n=0;n<10;n++){const a=n*.628;bar(stage,'oak',[x+.38*Math.cos(a),.14,z+.38*Math.sin(a)],[x+.45*Math.cos(a),.33,z+.45*Math.sin(a)],.021)}continue}
   box(stage,'wood',x,.17,z,w,.12,.89)
@@ -130,6 +142,7 @@ export function studio(id,renderer,art=null){
  stage.updateWorldMatrix(true,true)
  const supportMeshes=[]
  stage.traverse(o=>{if(o.isMesh){const proxy=new T.Mesh(o.geometry,o.material);proxy.matrixAutoUpdate=false;proxy.matrixWorld.copy(o.matrixWorld);supportMeshes.push(proxy)}})
+ const manifold=mixed?mixer(scene,targets,props):null
  if(art)art.dress(stage,kind,targets,id)
  const inspectRays=art?.probe?.(stage,targets)
  bake(stage)
@@ -172,6 +185,11 @@ export function studio(id,renderer,art=null){
  const moveFittings=art?.movingFittings(scene,kind)
  const full=lens(v(...stations[kind][2]),v(0,.60,-.32),48),limited=lens(v(0,1,0),v(0,0,0),63)
  art?.panorama?.(full,kind)
+ if(mixed){
+  full.position.set(5.12,9.12,-5.85)
+  full.lookAt(.04,.85,-.49)
+  full.fov=38
+ }
  art?.workLens?.(limited,kind)
  for(const c of [full,limited]){c.aspect=1.6;c.updateProjectionMatrix()}
  const shade=oval(scene,'#54594d',0,.008,0,.40,.009,.30);shade.material=new T.MeshBasicMaterial({color:0x28332e,transparent:true,opacity:.26,depthWrite:false})
@@ -179,7 +197,7 @@ export function studio(id,renderer,art=null){
  scene.traverse(n=>{if(n.isDirectionalLight)n.shadow.mapSize.set(1024,1024)})
  renderer.shadowMap.needsUpdate=true
  const mask=new T.MeshBasicMaterial({color:0xff00ff})
- const originals=targets.map((g,i)=>{const m=[];for(const obj of [g,props[i]])obj.traverse(o=>{if(o.isMesh)m.push([o,o.material])});return m})
+ const originals=targets.map((g,i)=>{const m=[];for(const obj of [g,props[i],...(innerCurtains[i]?[innerCurtains[i]]:[])])obj.traverse(o=>{if(o.isMesh)m.push([o,o.material])});return m})
  const signalMeshes=targets.map((g,i)=>{
   const meshes=[]
   for(const obj of [g,...(kind==='curtain'&&innerCurtains[i]?[innerCurtains[i]]:[])])obj.traverse(o=>{
@@ -260,6 +278,7 @@ export function studio(id,renderer,art=null){
     gate.rotation.y=storing?-1.14:0;selector.rotation.z=storing?.55:-.40
    }
    switch(kind){
+   case 'tracer':if(mixed)g.position.set(0,0,0);break
    case 'transfer':{
     const boat=barge(p,t,i===1);g.position.set(boat.x,-.31,boat.z);g.rotation.y=boat.yaw;break}
    case 'crop':g.traverse(m=>{if(!m.userData.ripe)return
@@ -273,9 +292,15 @@ export function studio(id,renderer,art=null){
     pole.scale.y=length;pole.position.y=.35+length/2;break}
    case 'lift':g.userData.crank.rotation.z=(phase-1)*.48*Math.PI;break
    case 'bottle':g.rotation.y=-q;break
-   case 'curtain':g.scale.x=.68+.44*Math.abs(q)
-    if(innerCurtains[i])innerCurtains[i].position.set(sign(i)*1.45+.92*Math.cos(motion(p,1-i,t)*2.4+.72),.14,-.40)
+   case 'curtain':{
+    if(!p.l2){g.scale.x=.68+.44*Math.abs(q);break}
+    const {outer,inner}=windowEdges(p,i,t),centre=sign(i)*1.45
+    g.scale.x=(1.04-outer)/.76
+    g.position.set(centre-(1.04+outer)/2,.14,-.20)
+    innerCurtains[i].scale.x=(1.04-inner)/.58
+    innerCurtains[i].position.set(centre+(1.04+inner)/2,.14,-.42)
     break
+   }
    case 'domino':{
     g.position.set(0,0,0)
     const stopped=state.outcome==='success'&&i===(state.route??0)
@@ -293,12 +318,14 @@ export function studio(id,renderer,art=null){
    if(objectIsTarget&&loads[i])g.position.fromArray(loads[i])
    if(separate)props[i].position.fromArray(loads[i]??source(p,i,t))
    if(kind==='tracer'&&!loads[i]){
+    if(mixed){props[i].position.fromArray(cupRack(i));return}
     const holder=[i?2.64:.58,.79,.44]
     props[i].position.fromArray(stroke?.a==='act'&&i===stroke.i?hand:holder)
    }
    if(kind==='crop')g.scale.y=loads[i]?.70:1
 
   })
+  manifold?.sync(f)
  }
  function render(eye,masked=[],signal=false){const groups=signal?signalMeshes:originals;body.visible=eye==='full';for(const i of masked)for(const [o] of groups[i])o.material=mask
   renderer.render(scene,eye==='full'?full:limited)
@@ -317,6 +344,6 @@ export function studio(id,renderer,art=null){
   }
   return points
  }
- return {sync,render,wheelContact,inspectRay:inspectRays?(eye,i)=>inspectRays(eye==='limited'?limited:full,i):undefined,dispose(){stage.traverse(o=>{if(o.isMesh&&o.geometry.userData?.merged)o.geometry.dispose()});mask.dispose()}}
+ return {sync,render,wheelContact,inspectRay:inspectRays?(eye,i)=>inspectRays(eye==='limited'?limited:full,i):undefined,dispose(){manifold?.dispose();stage.traverse(o=>{if(o.isMesh&&o.geometry.userData?.merged)o.geometry.dispose()});mask.dispose()}}
 }
 export function device(){const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(512,320,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;return r}

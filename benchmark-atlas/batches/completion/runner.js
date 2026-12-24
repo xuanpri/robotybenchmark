@@ -19,6 +19,7 @@ export function legal(w,s){
 }
 export function duration(w,s,a){
  if(a==='prepare')return 2
+ if(w.l2&&w.family==='lock'&&a==='deliver')return 4
  if(w.family==='power'&&(a==='left'||a==='right'))return 3
  if(a==='deliver'&&w.kind==='exit')return Math.max(2,Math.ceil(w.times[0]-s.t)+1)
  if(a==='deliver'&&w.family==='lift'&&s.events.length)return Math.max(1,Math.ceil(w.times[s.events[0].lane]-s.t))+1
@@ -38,7 +39,12 @@ export function next(w,s,a){
  else if(a==='insulated'||a==='bare')n.tool=Number(a==='insulated')
  else if(a.startsWith('cold'))n.chilled=+a.at(-1)
  else if(a.startsWith('cover')){n.covered=+a.at(-1);if(end>8.7)n.status='failure'}
- else if(a==='deliver')n.status='success'
+ else if(a==='deliver'){
+  if(w.l2&&w.family==='lock'){
+   const [first,second]=s.events
+   n.status=first?.ok&&second?.ok&&first.lane!==second.lane&&end-second.end>=4?'success':'failure'
+  }else n.status='success'
+ }
  else if(a!=='wait'){
   const lane=a==='trigger'?s.locked:a.startsWith('nozzle')?+a.at(-1):Number(a==='right')
   if(w.family==='coffee'&&w.l2&&s.locked===null){n.locked=lane;n.stage='nozzle';return n}
@@ -83,5 +89,7 @@ export function replay(id,seed,manual=false){
  return e
 }
 export function caption(w,a){
+ if(w.l2&&w.family==='rail'&&a==='prepare')return '到装货位接手推车'
+ if(w.l2&&w.family==='lock'&&a==='deliver')return '穿过联络闸并驶出对岸闸室'
  return ({nozzle0:'近喷嘴接液',nozzle1:'远喷嘴接液',cold0:'将左份送上保冷滑柜',cold1:'将右份送上保冷滑柜',observe:'观察动态过程',prepare:w.prep,wait:'等待一秒',left:w.operations[0],right:w.operations[1],finish:'从中继位完成后段',trigger:'触发测量',bare:'选金属夹钳',insulated:'选隔热夹钳',cover0:'先遮盖外侧衣物',cover1:'先遮盖内侧衣物',deliver:({milk:'把热奶送到杯位',coffee:'取出接好的杯',ice:'送入封盒口',lift:'进入到站轿厢',rail:'推车进入收货棚',lock:'浮台驶出闸口',press:'收取加工托盘',forge:'将工件落模',arms:'松爪完成移交',gear:'锁紧导套',orchard:'放果入筐',shade:'锁止卷帘',spray:'干箱送达',swing:'推车驶出维护道',pinball:'收回接球器',bath:'确认阀门停水',laundry:'衣物送回室内',feeder:'收取接料碗',smoke:'走出模型出口',garage:'驶上出口坡',collapse:'驶出拱架区',power:'接收升降台物资',pendulum:'收回测量滑座',coaster:'收回接车轨',fluid:'将量杯送上杯架',queue:'通过共用扫描口'})[w.family]})[a]
 }

@@ -1,3 +1,5 @@
+import {doubleLock} from './lock-transfer'
+import {siding} from './rail-route'
 import {smokePuffs} from '../../panorama-review/revisions'
 import {enabled} from '../../style-review/range'
 import {gelato} from './ice'
@@ -87,11 +89,12 @@ export function apparatus(p,w,prep){
  case 'rail':{
   for(const z of [-1.53,-.53])bar(p,'steel',[-3.9,.13,z],[3.9,.13,z],.049)
   for(let j=0;j<16;j++)box(p,'wood',-3.8+j*.50,.07,-1.03,.20,.12,1.46)
-  walkway(p,-1.52,.58,1.03,2.43);walkway(prep,2.7,.3,.98,3.61);awning(prep,2.94,2.99,1.5,1.76,'teal')
-  target(0,-2.7,.27,-1.04,g=>{box(g,'teal',0,.45,0,1.43,.70,.71,.08);box(g,'steel',.39,.91,0,.55,.35,.65,.04);for(const d of sides)for(const side of sides)cyl(g,'rubber',d*.48,.08,side*.34,.18,.09).rotation.x=PI/2;return q=>g.position.x=-3.18+4.25*q})
+  walkway(p,-1.52,.58,1.03,2.43);if(w.l2)siding(p);else walkway(prep,2.7,.3,.98,3.61);awning(prep,2.94,2.99,1.5,1.76,'teal')
+  target(0,-2.7,.27,-1.04,g=>{box(g,'teal',0,.45,0,1.43,.70,.71,.08);box(g,'steel',.39,.91,0,.55,.35,.65,.04);for(const d of sides)for(const side of sides)cyl(g,'rubber',d*.48,.08,side*.34,.18,.09).rotation.x=PI/2;return q=>g.position.x=Math.min(w.l2?2.86:Infinity,-3.18+4.25*q)})
   footing(p,-2.03,.24,1.1);target(1,-2.03,1.07,.24,g=>{box(g,'milk',.71,0,0,1.5,.12,.12);for(const dx of [.28,.68,1.1])box(g,'orange',dx,0,.001,.19,.13,.13);return (_,t)=>g.rotation.z=1.47*clamp((.88-Math.abs(sin(2.2*(phase(w,0,t)-1))))/.41)})
   portsAt(-1.38,.52,-2.05);portsAt(2.68,.52,-2.05);break}
  case 'lock':{
+  if(w.l2){doubleLock(p,prep,w,ports,signals,updates);break}
   each((i,x,z)=>{
    for(const side of sides){
     box(p,'concrete',x+side*1.12,.34,z,.21,.80,3.46)

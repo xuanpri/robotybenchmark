@@ -43,7 +43,7 @@ export function architecture(p,w){
   // A continuous upper reach feeds the two gate mouths. Towpaths sit above the waterline.
   // The lower reach runs across the foreground and exits beside the lock house.
   box(p,'concrete',-.73,.015,1.17,6.83,.15,.99)
-  box(p,'water',-.73,.14,1.17,6.70,.10,.93)
+  box(p,'water',-.73,w.l2?.58:.14,1.17,6.70,.10,.93)
   box(p,'concrete',-.73,.20,1.70,6.88,.39,.16)
   for(const x of [-2.78,2.78]){
    box(p,'oak',x,.32,1.10,.55,.15,1.57)
@@ -55,9 +55,11 @@ export function architecture(p,w){
    box(p,'oak',x,.93,-3.78,.39,.12,2.82)}
   for(const x of [-2.76,2.76]){
    for(const z of [-3.55,-2.67]){cyl(p,'iron',x,.88,z,.12,.33);cyl(p,'brass',x,1.07,z,.16,.06)}}
+  if(!w.l2){
   box(p,'concrete',0,.34,-2.19,.63,.94,2.35)
   for(const z of [-2.99,-2.53,-2.07,-1.61])box(p,'wood',0,.85,z,.64,.11,.44)
   for(const z of [-2.34,-.81]){footing(p,0,z,1.40);wheel(p,0,1.46,z,.24)}
+  }
   // Gatekeeper's workshop on the dry outer bank.
   box(p,'teal',-3.69,.67,-1.00,1.0,1.34,1.54,.045)
   box(p,'porcelain',-3.69,1.01,-.21,.83,.46,.07)

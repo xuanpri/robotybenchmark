@@ -1,5 +1,6 @@
 // World-space grasp points are shared by the object meshes and the robot wrist.
 import {stations,stationary,flow,dominoPoint,aimYaw} from './geography'
+import {cupRack,spout} from './tracer'
 import {motion,seatHeight,pickupKinds} from './rules'
 const side=i=>i?1:-1
 const clamp=x=>Math.max(-3,Math.min(3,x))
@@ -46,11 +47,13 @@ export function source(p,i,t){
  case 'carousel':return [x+.12,y+.54,z+.18]
  case 'curtain':return [side(i)*1.45,.80,-.69]
  case 'crop':return [x,.85,z]
- case 'tracer':return [1.55,.93,-.94-i*1.4]
+ case 'tracer':return p.l2?spout:[1.55,.93,-.94-i*1.4]
  default:return [x,y,z]
  }
 }
-export function basketSite(kind,i){
+export function basketSite(kind,i,id){
+ if(id==='39-L2')return [.33,2.16]
+ if(id==='52-L2')return [3.11,1.57]
  const places={rack:[-.85,1.54],carousel:[1.02,2.12],bottle:[3.55,.72],curtain:[0,1.25],tracer:[2.15,1.50]}
  return places[kind]??[side(i)*2.55,1.72]
 }
@@ -59,10 +62,10 @@ export function receiver(p,i,t){
  if(p.kind==='parcel')return [3.44+(p.l2?-.38*side(i):0),.47,-.60]
  if(p.kind==='crop')return [2.45+side(i)*.35,.24,1.72]
  if(p.kind==='transfer')return cargoSeat(p,i,t,true)
- const [x,z]=basketSite(p.kind,i);return [x,.24,z]
+ const [x,z]=basketSite(p.kind,i,p.id);return [x,.24,z]
 }
 // Follow each connected path at constant speed, including intermediate corners.
-function follow(points,u){
+export function follow(points,u){
  const distances=points.slice(1).map((b,i)=>Math.hypot(...b.map((n,j)=>n-points[i][j])))
  let d=Math.max(0,Math.min(1,u))*distances.reduce((a,b)=>a+b,0)
  for(let i=0;i<distances.length;i++){if(d<=distances[i]&&distances[i])return mix(points[i],points[i+1],d/distances[i]);d-=distances[i]}
@@ -113,6 +116,7 @@ export function pose(e,t){
   }else if(a.startsWith('route')){
    const end=route(k,i,work),via=k==='lift'&&i?[[2.54,0,1.25],[2.54,.44,-.89]]:k==='ferry'?[[end[0],0,b[2]]]:k==='walkway'&&i?[[0,0,.84]]:[]
    base=follow([b,...via,end],f);hand=rest(base)
+   if(p.id==='52-L2')hand=segment(hand,[i?2.17:1.05,.92,.51],Math.max(0,3*f-2))
   }else if(a==='act'&&['forklift','traffic','lift','walkway','ferry'].includes(k)){
    const [x,y,z]=targetBase(p,i,now)
    if(k==='ferry'){const pier=i?1.90:-2.35;base=valid?follow([b,[pier,0,.95],[pier,0,-1.65],[pier+.96,0,-1.65],[x,.019,-1.65],[x,.019,z]],f):follow([b,[pier,0,.95],[pier,0,-1.65]],f)}
@@ -160,11 +164,27 @@ export function pose(e,t){
    // Tow out from the bridge before hoisting. Cross the quay edge above the winches.
    const loc=follow([src,[3.96,src[1],src[2]],[3.96,1.85,src[2]],[3.96,1.85,dest[2]],dest],f)
    loads[i]=loc;hand=[loc[0],loc[1]+.61,loc[2]];stroke={a,f,i}
+  }else if(k==='tracer'&&p.l2&&a==='act'){
+   const rack=cupRack(i)
+   hand=f<.25?segment(h,rack,f*4):follow([rack,[rack[0],.97,.44],[spout[0],.97,.13],spout],(f-.25)*2)
+   if(f>=.25)loads[i]=hand
+   stroke={a,f,i}
+  }else if(k==='curtain'&&p.l2&&a==='act'){
+   const box=source(p,i,now),lip=[box[0],.86,.36]
+   if(valid){
+    hand=f<.30?segment(h,lip,f/.30):f<.60?segment(lip,box,(f-.30)/.30):segment(box,lip,(f-.60)/.40)
+    if(f>=.6)loads[i]=hand
+   }else hand=segment(h,lip,f)
+   stroke={a,f,i}
   }else if(a==='act'){
    const dest=k==='domino'?segment(dominoPoint(i,9),dominoPoint(i,10),.5):source(p,i,now)
    hand=segment(h,dest,f)
    if(valid&&f===1&&pickupKinds.has(k))loads[i]=hand
    stroke={a,f,i}
+  }else if(a==='deliver'&&(p.id==='39-L2'||p.id==='52-L2')){
+   const dest=receiver(p,i,now),src=loads[i]??h
+   const path=k==='curtain'?[[.32,1.02,.49],[.32,1.02,1.90]]:[[2.98,1.04,.15],[3.11,1.01,1.45]]
+   hand=follow([src,...path,dest],f);loads[i]=hand;stroke={a,f,i}
   }else if(a==='deliver'){
    const dest=receiver(p,i,now),src=loads[i]??h
    const mounted=stationary.has(k)||k==='transfer'

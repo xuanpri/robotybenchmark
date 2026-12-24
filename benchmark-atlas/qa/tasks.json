@@ -1,0 +1,11964 @@
+{
+ "pipeline": "f3774c4eda79f4b3842e2d1abbe4d311f6da5015170c67e41d917b938bf968cc",
+ "config": {
+  "revision": 1,
+  "levels": 104,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "hz": 4,
+  "width": 512,
+  "height": 320,
+  "hard": {
+   "fullGroup": 12,
+   "fullTotal": 32,
+   "fullChannel": 10,
+   "hiddenPixels": 0,
+   "contactM": 0.02
+  },
+  "review": {
+   "area": 256,
+   "shortSide": 12,
+   "visibleFraction": 0.7,
+   "samples": 3,
+   "displacement": 20,
+   "angle": 15,
+   "height": 10,
+   "deltaE00": 5,
+   "areaChange": 0.1,
+   "changedPixels": 64,
+   "intervals": 2,
+   "historyPixels": 16
+  },
+  "reference": [
+   "01",
+   "10",
+   "16",
+   "27",
+   "31",
+   "41"
+  ]
+ },
+ "tasks": {
+  "01-L1": {
+   "id": "01-L1",
+   "site": "01",
+   "level": 1,
+   "title": "烤箱取餐",
+   "theme": "智能厨房",
+   "objective": "在金黄窗口取出烤盘",
+   "cue": "烤盘色泽与膨胀速度",
+   "hidden": "在备餐区时烤盘继续上色",
+   "designAcceptance": "按设计对照：两种升温率对应不同取盘窗口",
+   "observableEntities": [
+    "左盘面包"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "color",
+    "shape"
+   ],
+   "checkRelations": [
+    "烤盘",
+    "烤箱导轨",
+    "取盘手套"
+   ],
+   "referenceToCheck": "目标金黄色及其上下界",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在金黄窗口取出烤盘",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "到备餐台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 取左盘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "抽出烤盘",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     15
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/01-L1.json"
+  },
+  "01-L2": {
+   "id": "01-L2",
+   "site": "01",
+   "level": 2,
+   "title": "烤箱取餐",
+   "theme": "智能厨房",
+   "objective": "比较两盘受热，先取达到目标的一盘",
+   "cue": "烤盘色泽与膨胀速度",
+   "hidden": "在备餐区时烤盘继续上色",
+   "designAcceptance": "按设计对照：交换两盘增长率，先成熟的烤盘互换",
+   "observableEntities": [
+    "左盘面包",
+    "右盘面包"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color",
+    "shape"
+   ],
+   "checkRelations": [
+    "烤盘",
+    "烤箱导轨",
+    "取盘手套"
+   ],
+   "referenceToCheck": "目标金黄色及其上下界",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "比较两盘受热，先取达到目标的一盘",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "到备餐台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 取左盘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "抽出烤盘",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "route1": {
+     "name": "选定 · 取右盘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "抽出烤盘",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/01-L2.json"
+  },
+  "02-L1": {
+   "id": "02-L1",
+   "site": "02",
+   "level": 1,
+   "title": "防止牛奶溢出",
+   "theme": "智能厨房",
+   "objective": "从取杯处返回，在溢出前且达到加热目标后关火",
+   "cue": "液面至锅沿的距离与泡沫增长率",
+   "hidden": "转身取杯期间泡沫继续上涨",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：从取杯处返回，在溢出前且达到加热目标后关火。",
+   "observableEntities": [
+    "左锅泡沫"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "height",
+    "shape"
+   ],
+   "checkRelations": [
+    "牛奶锅",
+    "炉台",
+    "停火旋钮"
+   ],
+   "referenceToCheck": "安全泡沫高度与锅沿",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "从取杯处返回，在溢出前且达到加热目标后关火",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到背柜取杯",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "关左炉",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把热奶送到杯位",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/02-L1.json"
+  },
+  "02-L2": {
+   "id": "02-L2",
+   "site": "02",
+   "level": 2,
+   "title": "防止牛奶溢出",
+   "theme": "智能厨房",
+   "objective": "两口锅分别有不同升泡率；先为即将溢出的锅降温，再处理另一锅",
+   "cue": "液面至锅沿的距离与泡沫增长率",
+   "hidden": "转身取杯期间泡沫继续上涨",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两口锅分别有不同升泡率；先为即将溢出的锅降温，再处理另一锅。",
+   "observableEntities": [
+    "左锅泡沫",
+    "右锅泡沫"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "shape"
+   ],
+   "checkRelations": [
+    "牛奶锅",
+    "炉台",
+    "停火旋钮"
+   ],
+   "referenceToCheck": "安全泡沫高度与锅沿",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两口锅分别有不同升泡率；先为即将溢出的锅降温，再处理另一锅",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到背柜取杯",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "关左炉",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "关右炉",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把热奶送到杯位",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/02-L2.json"
+  },
+  "03-L1": {
+   "id": "03-L1",
+   "site": "03",
+   "level": 1,
+   "title": "接取咖啡",
+   "theme": "智能厨房",
+   "objective": "把杯放入即将经过喷嘴的杯槽",
+   "cue": "出液脉冲与托盘角速度",
+   "hidden": "绕到出杯口时，托盘和出液周期继续推进",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：把杯放入即将经过喷嘴的杯槽。",
+   "observableEntities": [
+    "旋转杯槽",
+    "喷嘴液流"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "height"
+   ],
+   "checkRelations": [
+    "杯底",
+    "转盘",
+    "喷嘴"
+   ],
+   "referenceToCheck": "目标咖啡量及杯槽对齐位置",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "把杯放入即将经过喷嘴的杯槽",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕机身取空杯",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "将杯扣入近槽",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "将杯扣入远槽",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "取出接好的杯",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/03-L1.json"
+  },
+  "03-L2": {
+   "id": "03-L2",
+   "site": "03",
+   "level": 2,
+   "title": "接取咖啡",
+   "theme": "智能厨房",
+   "objective": "两喷嘴出液不同步，选择杯槽与喷嘴组合接足目标量",
+   "cue": "出液脉冲与托盘角速度",
+   "hidden": "绕到出杯口时，托盘和出液周期继续推进",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两喷嘴出液不同步，选择杯槽与喷嘴组合接足目标量。",
+   "observableEntities": [
+    "旋转杯槽",
+    "喷嘴液流"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "height"
+   ],
+   "checkRelations": [
+    "杯底",
+    "转盘",
+    "喷嘴"
+   ],
+   "referenceToCheck": "目标咖啡量及杯槽对齐位置",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两喷嘴出液不同步，选择杯槽与喷嘴组合接足目标量",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕机身取空杯",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "将杯扣入近槽",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "right": {
+     "name": "将杯扣入远槽",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "nozzle0": {
+     "name": "近喷嘴接液",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "nozzle1": {
+     "name": "远喷嘴接液",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "取出接好的杯",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/03-L2.json"
+  },
+  "04-L1": {
+   "id": "04-L1",
+   "site": "04",
+   "level": 1,
+   "title": "双锅同步出餐",
+   "theme": "智能厨房",
+   "objective": "先取出会先过熟的一锅，再完成另一锅",
+   "cue": "两锅颜色与增稠速度",
+   "hidden": "到装盘台后两锅继续加热",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：先取出会先过熟的一锅，再完成另一锅。",
+   "observableEntities": [
+    "左锅酱汁",
+    "右锅酱汁"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color",
+    "shape"
+   ],
+   "checkRelations": [
+    "锅底",
+    "双灶",
+    "暂存台",
+    "装盘位"
+   ],
+   "referenceToCheck": "离火时的目标稠度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "先取出会先过熟的一锅，再完成另一锅",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察双锅",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "走向装盘台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "取左锅",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "取右锅",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 12,
+   "runner": "stall",
+   "source": [
+    "batches/sets-v4/kitchen-kernel.js"
+   ],
+   "branchEvidence": "worlds/04-L1.json"
+  },
+  "04-L2": {
+   "id": "04-L2",
+   "site": "04",
+   "level": 2,
+   "title": "双锅同步出餐",
+   "theme": "智能厨房",
+   "objective": "转移有冷却耗时，决定先离火暂存哪锅及何时装盘，使两份同时达标",
+   "cue": "两锅颜色与增稠速度",
+   "hidden": "到装盘台后两锅继续加热",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：转移有冷却耗时，决定先离火暂存哪锅及何时装盘，使两份同时达标。",
+   "observableEntities": [
+    "左锅酱汁",
+    "右锅酱汁"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color",
+    "shape"
+   ],
+   "checkRelations": [
+    "锅底",
+    "双灶",
+    "暂存台",
+    "装盘位"
+   ],
+   "referenceToCheck": "可装盘稠度和离火冷却范围",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "转移有冷却耗时，决定先离火暂存哪锅及何时装盘，使两份同时达标",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察双锅",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "走向装盘台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "取左锅",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "取右锅",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "plate": {
+     "name": "两份同时装盘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     7,
+     8,
+     9
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 12,
+   "runner": "stall",
+   "source": [
+    "batches/sets-v4/kitchen-kernel.js"
+   ],
+   "branchEvidence": "worlds/04-L2.json"
+  },
+  "05-L1": {
+   "id": "05-L1",
+   "site": "05",
+   "level": 1,
+   "title": "冰淇淋转运",
+   "theme": "智能厨房",
+   "objective": "在适宜软化窗口完成装盒",
+   "cue": "冰品边缘塌落速度",
+   "hidden": "经过包装台时冰品继续软化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在适宜软化窗口完成装盒。",
+   "observableEntities": [
+    "冰品边缘"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "shape",
+    "height"
+   ],
+   "checkRelations": [
+    "冰品",
+    "夹具",
+    "保冷托",
+    "包装盒"
+   ],
+   "referenceToCheck": "可装盒软化程度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在适宜软化窗口完成装盒",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "取衬盒",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "转运左份装盒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "送入封盒口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/05-L1.json"
+  },
+  "05-L2": {
+   "id": "05-L2",
+   "site": "05",
+   "level": 2,
+   "title": "冰淇淋转运",
+   "theme": "智能厨房",
+   "objective": "两份冰品软化率不同，选择哪份先走保冷路线并安排装盒次序",
+   "cue": "冰品边缘塌落速度",
+   "hidden": "经过包装台时冰品继续软化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两份冰品软化率不同，选择哪份先走保冷路线并安排装盒次序。",
+   "observableEntities": [
+    "冰品边缘",
+    "第二份冰品"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "shape",
+    "height"
+   ],
+   "checkRelations": [
+    "冰品",
+    "夹具",
+    "保冷托",
+    "包装盒"
+   ],
+   "referenceToCheck": "可装盒软化程度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两份冰品软化率不同，选择哪份先走保冷路线并安排装盒次序",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "取衬盒",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "cold0": {
+     "name": "将左份送上保冷滑柜",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "转运左份装盒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "转运右份装盒",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "送入封盒口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "cold1": {
+     "name": "将右份送上保冷滑柜",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/05-L2.json"
+  },
+  "06-L1": {
+   "id": "06-L1",
+   "site": "06",
+   "level": 1,
+   "title": "隧道包裹分拣",
+   "theme": "仓储物流中心",
+   "objective": "在目标件通过分流点时拨杆",
+   "cue": "包裹标记与滚筒位移",
+   "hidden": "进入隧道后包裹继续前进",
+   "designAcceptance": "按设计对照：改变带速使拨杆窗口分离",
+   "observableEntities": [
+    "橙色包裹"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "包裹",
+    "滚筒",
+    "分流板"
+   ],
+   "referenceToCheck": "分岔与接收标记",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在目标件通过分流点时拨杆",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走到分拣台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 拨入近线",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "拨动分流杆",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     18
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/06-L1.json"
+  },
+  "06-L2": {
+   "id": "06-L2",
+   "site": "06",
+   "level": 2,
+   "title": "隧道包裹分拣",
+   "theme": "仓储物流中心",
+   "objective": "考虑第二件到达的先后，选择空闲支线",
+   "cue": "包裹标记与滚筒位移",
+   "hidden": "进入隧道后包裹继续前进",
+   "designAcceptance": "按设计对照：交换两件到达次序，使空闲支线改变",
+   "observableEntities": [
+    "橙色包裹",
+    "蓝色包裹"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "包裹",
+    "滚筒",
+    "分流板"
+   ],
+   "referenceToCheck": "分岔与接收标记",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "考虑第二件到达的先后，选择空闲支线",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走到分拣台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 拨入近线",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "拨动分流杆",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "选定 · 拨入远线",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "拨动分流杆",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     18
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/06-L2.json"
+  },
+  "07-L1": {
+   "id": "07-L1",
+   "site": "07",
+   "level": 1,
+   "title": "叉车交叉口避让",
+   "theme": "仓储物流中心",
+   "objective": "在安全间隔内推车穿过单个路口",
+   "cue": "叉车间距、朝向与车速",
+   "hidden": "货架遮住车辆后交叉口仍有车辆经过",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在安全间隔内推车穿过单个路口。",
+   "observableEntities": [
+    "西侧叉车",
+    "东侧叉车"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "车轮",
+    "配送巷地坪",
+    "交叉口"
+   ],
+   "referenceToCheck": "通道净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在安全间隔内推车穿过单个路口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "推车到配送巷口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "推车过路口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/07-L1.json"
+  },
+  "07-L2": {
+   "id": "07-L2",
+   "site": "07",
+   "level": 2,
+   "title": "叉车交叉口避让",
+   "theme": "仓储物流中心",
+   "objective": "两个路口到达时间不同，选择能在截止前完成配送的通道",
+   "cue": "叉车间距、朝向与车速",
+   "hidden": "货架遮住车辆后交叉口仍有车辆经过",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两个路口到达时间不同，选择能在截止前完成配送的通道。",
+   "observableEntities": [
+    "西侧叉车",
+    "东侧叉车"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "车轮",
+    "配送巷地坪",
+    "交叉口"
+   ],
+   "referenceToCheck": "通道净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两个路口到达时间不同，选择能在截止前完成配送的通道",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "推车到配送巷口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西配送通道",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东配送通道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "act": {
+     "name": "推车过路口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 9,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/07-L2.json"
+  },
+  "08-L1": {
+   "id": "08-L1",
+   "site": "08",
+   "level": 1,
+   "title": "移动货架取货",
+   "theme": "仓储物流中心",
+   "objective": "提前伸出货钩接住目标架",
+   "cue": "货架编号与往返速度",
+   "hidden": "隔板后货架继续往返",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：提前伸出货钩接住目标架。",
+   "observableEntities": [
+    "近端货架",
+    "远端货架"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "货物",
+    "托架",
+    "挂钩",
+    "接收筐"
+   ],
+   "referenceToCheck": "挂钩接触区域",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "提前伸出货钩接住目标架",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "伸钩取货",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/08-L1.json"
+  },
+  "08-L2": {
+   "id": "08-L2",
+   "site": "08",
+   "level": 2,
+   "title": "移动货架取货",
+   "theme": "仓储物流中心",
+   "objective": "两个取货口有不同接近时长，决定到哪一端取货",
+   "cue": "货架编号与往返速度",
+   "hidden": "隔板后货架继续往返",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两个取货口有不同接近时长，决定到哪一端取货。",
+   "observableEntities": [
+    "近端货架",
+    "远端货架"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "货物",
+    "托架",
+    "挂钩",
+    "接收筐"
+   ],
+   "referenceToCheck": "挂钩接触区域",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两个取货口有不同接近时长，决定到哪一端取货",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往近端取货口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往远端取货口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "act": {
+     "name": "伸钩取货",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/08-L2.json"
+  },
+  "09-L1": {
+   "id": "09-L1",
+   "site": "09",
+   "level": 1,
+   "title": "装卸平台对接",
+   "theme": "仓储物流中心",
+   "objective": "在平台平齐窗口把车推上平台",
+   "cue": "升降台高度、方向和推车位移",
+   "hidden": "装卸墙后平台继续升降",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在平台平齐窗口把车推上平台。",
+   "observableEntities": [
+    "低层平台",
+    "高层平台"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "平台",
+    "导轨",
+    "推车"
+   ],
+   "referenceToCheck": "平台与门槛齐平位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在平台平齐窗口把车推上平台",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "推到装货门",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "推车对接",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/09-L1.json"
+  },
+  "09-L2": {
+   "id": "09-L2",
+   "site": "09",
+   "level": 2,
+   "title": "装卸平台对接",
+   "theme": "仓储物流中心",
+   "objective": "双层平台的对接顺序不同，选择装货层与出发时机",
+   "cue": "升降台高度、方向和推车位移",
+   "hidden": "装卸墙后平台继续升降",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：双层平台的对接顺序不同，选择装货层与出发时机。",
+   "observableEntities": [
+    "低层平台",
+    "高层平台"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "平台",
+    "导轨",
+    "推车"
+   ],
+   "referenceToCheck": "平台与门槛齐平位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "双层平台的对接顺序不同，选择装货层与出发时机",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "推到装货门",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往底层装卸口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往上层装卸口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "act": {
+     "name": "推车对接",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 9,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/09-L2.json"
+  },
+  "10-L1": {
+   "id": "10-L1",
+   "site": "10",
+   "level": 1,
+   "title": "多轨包裹合流",
+   "theme": "仓储物流中心",
+   "objective": "按预计先后把目标件引入接收筐",
+   "cue": "两带目标间距与各自速度",
+   "hidden": "挡板后两流在同一接口合流",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：按预计先后把目标件引入接收筐。",
+   "observableEntities": [
+    "甲带包裹",
+    "乙带包裹"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "包裹",
+    "输送带",
+    "暂存格",
+    "出货筐"
+   ],
+   "referenceToCheck": "入筐顺序与目标包裹",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "按预计先后把目标件引入接收筐",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "send0": {
+     "name": "将甲带包裹导入接收筐",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "send1": {
+     "name": "将乙带包裹导入接收筐",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 11,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/10-L1.json"
+  },
+  "10-L2": {
+   "id": "10-L2",
+   "site": "10",
+   "level": 2,
+   "title": "多轨包裹合流",
+   "theme": "仓储物流中心",
+   "objective": "合流处一次只能容纳一件，先暂存一侧再释放，保持指定出货顺序",
+   "cue": "两带目标间距与各自速度",
+   "hidden": "挡板后两流在同一接口合流",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：合流处一次只能容纳一件，先暂存一侧再释放，保持指定出货顺序。",
+   "observableEntities": [
+    "甲带包裹",
+    "乙带包裹"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "包裹",
+    "输送带",
+    "暂存格",
+    "出货筐"
+   ],
+   "referenceToCheck": "明确要求的出货先后次序",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "合流处一次只能容纳一件，先暂存一侧再释放，保持指定出货顺序",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "store0": {
+     "name": "将甲带包裹移入暂存格",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "store1": {
+     "name": "将乙带包裹移入暂存格",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "send0": {
+     "name": "将甲带包裹导入接收筐",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "release": {
+     "name": "释放暂存件",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "send1": {
+     "name": "将乙带包裹导入接收筐",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 11,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/10-L2.json"
+  },
+  "11-L1": {
+   "id": "11-L1",
+   "site": "11",
+   "level": 1,
+   "title": "隧道列车换乘",
+   "theme": "城市交通站",
+   "objective": "提前走到站台，在停车期间登车",
+   "cue": "列车减速趋势与道岔相位",
+   "hidden": "离开观察区后列车继续减速、停靠和驶离",
+   "designAcceptance": "按设计对照：调换停靠窗口",
+   "observableEntities": [
+    "列车车身"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "车轮",
+    "导轨",
+    "站台"
+   ],
+   "referenceToCheck": "可登乘站台及车门区域",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "提前走到站台，在停车期间登车",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "移至站台岔口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 去一号台",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "登车",
+     "elapsed": [
+      4
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     25
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/11-L1.json"
+  },
+  "11-L2": {
+   "id": "11-L2",
+   "site": "11",
+   "level": 2,
+   "title": "隧道列车换乘",
+   "theme": "城市交通站",
+   "objective": "观察支线列车与道岔节拍，选择接驳站台",
+   "cue": "列车减速趋势与道岔相位",
+   "hidden": "离开观察区后列车继续减速、停靠和驶离",
+   "designAcceptance": "按设计对照：错开道岔和停靠的相位，检验站台或登车窗口是否须改变",
+   "observableEntities": [
+    "列车车身",
+    "道岔指示杆"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "车轮",
+    "导轨",
+    "站台"
+   ],
+   "referenceToCheck": "可登乘站台及车门区域",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "观察支线列车与道岔节拍，选择接驳站台",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "移至站台岔口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 去一号台",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "登车",
+     "elapsed": [
+      4
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    },
+    "route1": {
+     "name": "选定 · 去二号台",
+     "elapsed": [
+      8
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "登车",
+     "elapsed": [
+      4
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     25
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/11-L2.json"
+  },
+  "12-L1": {
+   "id": "12-L1",
+   "site": "12",
+   "level": 1,
+   "title": "街角车辆避让",
+   "theme": "城市交通站",
+   "objective": "让推车在车辆抵达前后安全通过",
+   "cue": "车身在两标志点间的位移",
+   "hidden": "转角遮挡车辆，Agent 继续走向人行横道",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：让推车在车辆抵达前后安全通过。",
+   "observableEntities": [
+    "近车流",
+    "远车流"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "车辆",
+    "公路",
+    "斑马线"
+   ],
+   "referenceToCheck": "过街安全间隙",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "让推车在车辆抵达前后安全通过",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "沿人行道推向坡口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "推车过街",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/12-L1.json"
+  },
+  "12-L2": {
+   "id": "12-L2",
+   "site": "12",
+   "level": 2,
+   "title": "街角车辆避让",
+   "theme": "城市交通站",
+   "objective": "两股车流封闭不同路段，选择能全程通行的过街点",
+   "cue": "车身在两标志点间的位移",
+   "hidden": "转角遮挡车辆，Agent 继续走向人行横道",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两股车流封闭不同路段，选择能全程通行的过街点。",
+   "observableEntities": [
+    "近车流",
+    "远车流"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "车辆",
+    "公路",
+    "斑马线"
+   ],
+   "referenceToCheck": "过街安全间隙",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两股车流封闭不同路段，选择能全程通行的过街点",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "沿人行道推向坡口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西斑马线",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东斑马线",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "act": {
+     "name": "推车过街",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 9,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/12-L2.json"
+  },
+  "13-L1": {
+   "id": "13-L1",
+   "site": "13",
+   "level": 1,
+   "title": "电梯提前调度",
+   "theme": "城市交通站",
+   "objective": "到厅并在目标轿厢抵达前发出呼梯请求",
+   "cue": "楼层指示变化与历史停靠间隔",
+   "hidden": "进入连廊后轿厢继续停靠",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：到厅并在目标轿厢抵达前发出呼梯请求。",
+   "observableEntities": [
+    "西梯楼层指示",
+    "东梯楼层指示"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "轿厢",
+    "导轨",
+    "候梯区"
+   ],
+   "referenceToCheck": "目标楼层及门槛位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "到厅并在目标轿厢抵达前发出呼梯请求",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "走入换乘连廊",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "到西厅呼梯",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "进入到站轿厢",
+     "elapsed": [
+      2,
+      3,
+      4
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/13-L1.json"
+  },
+  "13-L2": {
+   "id": "13-L2",
+   "site": "13",
+   "level": 2,
+   "title": "电梯提前调度",
+   "theme": "城市交通站",
+   "objective": "两台电梯停靠序列不同，选择可在截止前完成换乘的电梯厅",
+   "cue": "楼层指示变化与历史停靠间隔",
+   "hidden": "进入连廊后轿厢继续停靠",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两台电梯停靠序列不同，选择可在截止前完成换乘的电梯厅。",
+   "observableEntities": [
+    "西梯楼层指示",
+    "东梯楼层指示"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "轿厢",
+    "导轨",
+    "候梯区"
+   ],
+   "referenceToCheck": "目标楼层及门槛位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两台电梯停靠序列不同，选择可在截止前完成换乘的电梯厅",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "走入换乘连廊",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "到西厅呼梯",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "到东厅呼梯",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "进入到站轿厢",
+     "elapsed": [
+      2,
+      3
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/13-L2.json"
+  },
+  "14-L1": {
+   "id": "14-L1",
+   "site": "14",
+   "level": 1,
+   "title": "移动步道换乘",
+   "theme": "城市交通站",
+   "objective": "在单一接驳点与目标平台会合",
+   "cue": "步道速度与目标平台的相对位移",
+   "hidden": "通道拐角后目标继续移动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在单一接驳点与目标平台会合。",
+   "observableEntities": [
+    "上游平台",
+    "下游平台"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "步道",
+    "换乘台",
+    "接驳车"
+   ],
+   "referenceToCheck": "交接边界",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在单一接驳点与目标平台会合",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "沿换乘廊前行",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "步入平台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/14-L1.json"
+  },
+  "14-L2": {
+   "id": "14-L2",
+   "site": "14",
+   "level": 2,
+   "title": "移动步道换乘",
+   "theme": "城市交通站",
+   "objective": "选择上游或下游接驳点，计入更换步道的步行时间",
+   "cue": "步道速度与目标平台的相对位移",
+   "hidden": "通道拐角后目标继续移动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：选择上游或下游接驳点，计入更换步道的步行时间。",
+   "observableEntities": [
+    "上游平台",
+    "下游平台"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "步道",
+    "换乘台",
+    "接驳车"
+   ],
+   "referenceToCheck": "交接边界",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "选择上游或下游接驳点，计入更换步道的步行时间",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "沿换乘廊前行",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往上游接驳点",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往下游接驳点",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "act": {
+     "name": "步入平台",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 9,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/14-L2.json"
+  },
+  "15-L1": {
+   "id": "15-L1",
+   "site": "15",
+   "level": 1,
+   "title": "铁路道口通行",
+   "theme": "城市交通站",
+   "objective": "在可完整通行的窗口操纵模拟搬运车过道口",
+   "cue": "道闸下降进度与模拟列车位置",
+   "hidden": "离开观察窗后闸门和列车继续运行",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在可完整通行的窗口操纵模拟搬运车过道口。",
+   "observableEntities": [
+    "模拟列车",
+    "道闸"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "车轮",
+    "平交板",
+    "收货位"
+   ],
+   "referenceToCheck": "开启角度及交付截止",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在可完整通行的窗口操纵模拟搬运车过道口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推车到岗亭背面",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶过平交板",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "deliver": {
+     "name": "推车进入收货棚",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/15-L1.json"
+  },
+  "15-L2": {
+   "id": "15-L2",
+   "site": "15",
+   "level": 2,
+   "title": "铁路道口通行",
+   "theme": "城市交通站",
+   "objective": "选择等待重开或提前绕行，使模拟货物准时送达",
+   "cue": "道闸下降进度与模拟列车位置",
+   "hidden": "离开观察窗后闸门和列车继续运行",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：选择等待重开或提前绕行，使模拟货物准时送达。",
+   "observableEntities": [
+    "模拟列车",
+    "道闸"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "车轮",
+    "平交板",
+    "外绕坡",
+    "收货棚"
+   ],
+   "referenceToCheck": "开启角度及交付截止",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "选择等待重开或提前绕行，使模拟货物准时送达",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到装货位接手推车",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶过平交板",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "驶上外绕坡",
+     "elapsed": [
+      7
+     ],
+     "timeouts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    "deliver": {
+     "name": "推车进入收货棚",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/15-L2.json"
+  },
+  "16-L1": {
+   "id": "16-L1",
+   "site": "16",
+   "level": 1,
+   "title": "潮汐浮桥通行",
+   "theme": "港口与水域",
+   "objective": "在桥面齐平时走上浮桥",
+   "cue": "潮位方向与浮桥倾角",
+   "hidden": "通行途中桥面升降并纵摇",
+   "designAcceptance": "按设计对照：改变升降相位，分离过桥窗口",
+   "observableEntities": [
+    "潮汐浮桥"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "height",
+    "angle"
+   ],
+   "checkRelations": [
+    "浮桥",
+    "浮筒",
+    "码头边缘"
+   ],
+   "referenceToCheck": "允许通行的高差和倾角",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在桥面齐平时走上浮桥",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走到引桥",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 走左桥端",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "踏上浮桥",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/16-L1.json"
+  },
+  "16-L2": {
+   "id": "16-L2",
+   "site": "16",
+   "level": 2,
+   "title": "潮汐浮桥通行",
+   "theme": "港口与水域",
+   "objective": "同时预测潮位和桥面倾角，选择齐平的一端",
+   "cue": "潮位方向与浮桥倾角",
+   "hidden": "通行途中桥面升降并纵摇",
+   "designAcceptance": "按设计对照：改变桥端相对高度，检验是否必须换端",
+   "observableEntities": [
+    "潮汐浮桥"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "height",
+    "angle"
+   ],
+   "checkRelations": [
+    "浮桥",
+    "浮筒",
+    "码头边缘"
+   ],
+   "referenceToCheck": "允许通行的高差和倾角",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "同时预测潮位和桥面倾角，选择齐平的一端",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走到引桥",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 走左桥端",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "踏上浮桥",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "route1": {
+     "name": "选定 · 走右桥端",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "踏上浮桥",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     13
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/16-L2.json"
+  },
+  "17-L1": {
+   "id": "17-L1",
+   "site": "17",
+   "level": 1,
+   "title": "漂流货箱打捞",
+   "theme": "港口与水域",
+   "objective": "提前到达对应下游接收点",
+   "cue": "货箱漂移速度与横向位移",
+   "hidden": "货箱进入桥底后继续随流移动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：提前到达对应下游接收点。",
+   "observableEntities": [
+    "橙色货箱",
+    "蓝色货箱"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "货箱",
+    "水面",
+    "吊具",
+    "接收台"
+   ],
+   "referenceToCheck": "岸边打捞范围",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "提前到达对应下游接收点",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "沿干岸前往下游",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西岸",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东岸",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "打捞货箱",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 11,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/17-L1.json"
+  },
+  "17-L2": {
+   "id": "17-L2",
+   "site": "17",
+   "level": 2,
+   "title": "漂流货箱打捞",
+   "theme": "港口与水域",
+   "objective": "两箱经过支流，选择先到达的目标及可达的接收岸",
+   "cue": "货箱漂移速度与横向位移",
+   "hidden": "货箱进入桥底后继续随流移动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两箱经过支流，选择先到达的目标及可达的接收岸。",
+   "observableEntities": [
+    "橙色货箱",
+    "蓝色货箱"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "货箱",
+    "水面",
+    "吊具",
+    "接收台"
+   ],
+   "referenceToCheck": "岸边打捞范围",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两箱经过支流，选择先到达的目标及可达的接收岸",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "沿干岸前往下游",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "cargo0": {
+     "name": "追踪橙箱",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "cargo1": {
+     "name": "追踪蓝箱",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西岸",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东岸",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "打捞货箱",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 9,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/17-L2.json"
+  },
+  "18-L1": {
+   "id": "18-L1",
+   "site": "18",
+   "level": 1,
+   "title": "渡船登船",
+   "theme": "港口与水域",
+   "objective": "提前出发，在指定岸上船",
+   "cue": "船首位置与往返周期",
+   "hidden": "售票亭后渡船继续往返靠泊",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：提前出发，在指定岸上船。",
+   "observableEntities": [
+    "西船",
+    "东船"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "船体",
+    "水面",
+    "登船板"
+   ],
+   "referenceToCheck": "靠岸登乘区",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "提前出发，在指定岸上船",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "下坡进入登乘廊",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "上船换乘",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/18-L1.json"
+  },
+  "18-L2": {
+   "id": "18-L2",
+   "site": "18",
+   "level": 2,
+   "title": "渡船登船",
+   "theme": "港口与水域",
+   "objective": "两渡船靠岸和换乘截止不同，选择可接驳班次",
+   "cue": "船首位置与往返周期",
+   "hidden": "售票亭后渡船继续往返靠泊",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两渡船靠岸和换乘截止不同，选择可接驳班次。",
+   "observableEntities": [
+    "西船",
+    "东船"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "船体",
+    "水面",
+    "登船板"
+   ],
+   "referenceToCheck": "靠岸登乘区",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两渡船靠岸和换乘截止不同，选择可接驳班次",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "下坡进入登乘廊",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西码头",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东码头",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "act": {
+     "name": "上船换乘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 9,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/18-L2.json"
+  },
+  "19-L1": {
+   "id": "19-L1",
+   "site": "19",
+   "level": 1,
+   "title": "船闸通行",
+   "theme": "港口与水域",
+   "objective": "在内外水位差满足阈值时通行",
+   "cue": "内外水尺读数及趋近速度",
+   "hidden": "操作室墙后水位继续趋向平衡",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在内外水位差满足阈值时通行。",
+   "observableEntities": [
+    "西闸水位",
+    "东闸水位"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "船体",
+    "水面",
+    "闸门"
+   ],
+   "referenceToCheck": "允许开闸的水位差",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在内外水位差满足阈值时通行",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "进入闸门操作房",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶入西闸室",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "浮台驶出闸口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/19-L1.json"
+  },
+  "19-L2": {
+   "id": "19-L2",
+   "site": "19",
+   "level": 2,
+   "title": "船闸通行",
+   "theme": "港口与水域",
+   "objective": "两段闸室充排不同步，决定先进入哪一室并完成转接",
+   "cue": "内外水尺读数及趋近速度",
+   "hidden": "操作室墙后水位继续趋向平衡",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两段闸室充排不同步，决定先进入哪一室并完成转接。",
+   "observableEntities": [
+    "西闸水面浮标",
+    "东闸水面浮标"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "船体",
+    "水面",
+    "联络闸"
+   ],
+   "referenceToCheck": "允许开闸的水位差",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两段闸室充排不同步，决定先进入哪一室并完成转接",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "进入闸门操作房",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶入西闸室",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "驶入东闸室",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "穿过联络闸并驶出对岸闸室",
+     "elapsed": [
+      4
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     13
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/19-L2.json"
+  },
+  "20-L1": {
+   "id": "20-L1",
+   "site": "20",
+   "level": 1,
+   "title": "双船货物交接",
+   "theme": "港口与水域",
+   "objective": "让模拟货箱在唯一会合窗口转移",
+   "cue": "两船航向与相对速度",
+   "hidden": "货舱挡住视线后两船继续接近",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：让模拟货箱在唯一会合窗口转移。",
+   "observableEntities": [
+    "发货船",
+    "接收船"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "货箱",
+    "甲板",
+    "吊臂"
+   ],
+   "referenceToCheck": "可吊装距离",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "让模拟货箱在唯一会合窗口转移",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "前往岸吊操纵位",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "搬运货箱",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "deliver": {
+     "name": "把货箱放到接收船",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 11,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/20-L1.json"
+  },
+  "20-L2": {
+   "id": "20-L2",
+   "site": "20",
+   "level": 2,
+   "title": "双船货物交接",
+   "theme": "港口与水域",
+   "objective": "在船头、船尾两个交接点间选一处，计入搬运耗时",
+   "cue": "两船航向与相对速度",
+   "hidden": "货舱挡住视线后两船继续接近",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在船头、船尾两个交接点间选一处，计入搬运耗时。",
+   "observableEntities": [
+    "发货船",
+    "接收船"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "货箱",
+    "甲板",
+    "吊臂"
+   ],
+   "referenceToCheck": "可吊装距离",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在船头、船尾两个交接点间选一处，计入搬运耗时",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "前往岸吊操纵位",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往船头",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往船尾",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "act": {
+     "name": "搬运货箱",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把货箱放到接收船",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/20-L2.json"
+  },
+  "21-L1": {
+   "id": "21-L1",
+   "site": "21",
+   "level": 1,
+   "title": "旋转工位装配",
+   "theme": "工业制造车间",
+   "objective": "在工件进入压装位前启动压头",
+   "cue": "夹具转角与主轴相位",
+   "hidden": "防护罩内转盘继续分度",
+   "designAcceptance": "按设计对照：错开工件到达压装位的时刻",
+   "observableEntities": [
+    "夹具相位标记"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "工件",
+    "旋转台",
+    "压头"
+   ],
+   "referenceToCheck": "对接角度",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在工件进入压装位前启动压头",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "转向压装台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 启动 A 头",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "启动压头",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     16
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/21-L1.json"
+  },
+  "21-L2": {
+   "id": "21-L2",
+   "site": "21",
+   "level": 2,
+   "title": "旋转工位装配",
+   "theme": "工业制造车间",
+   "objective": "根据夹具转角和第二主轴的位置选择压头",
+   "cue": "夹具转角与主轴相位",
+   "hidden": "防护罩内转盘继续分度",
+   "designAcceptance": "按设计对照：改变两轴相位关系，检验压头选择是否须改变",
+   "observableEntities": [
+    "夹具相位标记",
+    "主轴相位标记"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "工件",
+    "旋转台",
+    "压头"
+   ],
+   "referenceToCheck": "对接角度",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "根据夹具转角和第二主轴的位置选择压头",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "转向压装台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 启动 A 头",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "启动压头",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "选定 · 启动 B 头",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "启动压头",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     16
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/21-L2.json"
+  },
+  "22-L1": {
+   "id": "22-L1",
+   "site": "22",
+   "level": 1,
+   "title": "隐藏冲压周期",
+   "theme": "工业制造车间",
+   "objective": "在足够长的空挡把虚拟工件送过工位",
+   "cue": "模拟压头的伸缩方向与速度",
+   "hidden": "防护罩内压头继续往复",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在足够长的空挡把虚拟工件送过工位。",
+   "observableEntities": [
+    "前压头"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "工件",
+    "送料台",
+    "缓冲窝"
+   ],
+   "referenceToCheck": "压头安全净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在足够长的空挡把虚拟工件送过工位",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "将料盘推到送料口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "连续送料",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    },
+    "deliver": {
+     "name": "收取加工托盘",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     8,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/22-L1.json"
+  },
+  "22-L2": {
+   "id": "22-L2",
+   "site": "22",
+   "level": 2,
+   "title": "隐藏冲压周期",
+   "theme": "工业制造车间",
+   "objective": "相邻双压头不同步，选择缓冲位并分两段送料",
+   "cue": "模拟压头的伸缩方向与速度",
+   "hidden": "防护罩内压头继续往复",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：相邻双压头不同步，选择缓冲位并分两段送料。",
+   "observableEntities": [
+    "前压头",
+    "后压头"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "工件",
+    "送料台",
+    "缓冲窝"
+   ],
+   "referenceToCheck": "压头安全净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "相邻双压头不同步，选择缓冲位并分两段送料",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "将料盘推到送料口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "连续送料",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "送入缓冲窝",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "finish": {
+     "name": "从中继位完成后段",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "收取加工托盘",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/22-L2.json"
+  },
+  "23-L1": {
+   "id": "23-L1",
+   "site": "23",
+   "level": 1,
+   "title": "热加工工件转移",
+   "theme": "工业制造车间",
+   "objective": "在适温窗口把工件送入工位",
+   "cue": "工件表面色温与衰减斜率",
+   "hidden": "搬运时工件继续冷却",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在适温窗口把工件送入工位。",
+   "observableEntities": [
+    "左工件"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "color"
+   ],
+   "checkRelations": [
+    "工件",
+    "夹具",
+    "冷却架"
+   ],
+   "referenceToCheck": "允许夹取的温度色样",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在适温窗口把工件送入工位",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到隔热屏后取夹钳",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "夹送左件",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "将工件落模",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/23-L1.json"
+  },
+  "23-L2": {
+   "id": "23-L2",
+   "site": "23",
+   "level": 2,
+   "title": "热加工工件转移",
+   "theme": "工业制造车间",
+   "objective": "两种夹具散热不同，选择夹具和转运顺序使两件均达标",
+   "cue": "工件表面色温与衰减斜率",
+   "hidden": "搬运时工件继续冷却",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两种夹具散热不同，选择夹具和转运顺序使两件均达标。",
+   "observableEntities": [
+    "左工件",
+    "右工件"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color"
+   ],
+   "checkRelations": [
+    "工件",
+    "夹具",
+    "冷却架"
+   ],
+   "referenceToCheck": "允许夹取的温度色样",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两种夹具散热不同，选择夹具和转运顺序使两件均达标",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到隔热屏后取夹钳",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "insulated": {
+     "name": "选隔热夹钳",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "夹送左件",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "夹送右件",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "将工件落模",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "bare": {
+     "name": "选金属夹钳",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/23-L2.json"
+  },
+  "24-L1": {
+   "id": "24-L1",
+   "site": "24",
+   "level": 1,
+   "title": "双机械臂交接",
+   "theme": "工业制造车间",
+   "objective": "让夹爪在单个交接点同时到位",
+   "cue": "两臂姿态与接近速度",
+   "hidden": "隔板后夹爪继续沿轨迹移动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：让夹爪在单个交接点同时到位。",
+   "observableEntities": [
+    "西机械臂",
+    "东机械臂"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "工件",
+    "夹爪",
+    "转运台"
+   ],
+   "referenceToCheck": "交接范围",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "让夹爪在单个交接点同时到位",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移至交接墙侧",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "西窗交接",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "松爪完成移交",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/24-L1.json"
+  },
+  "24-L2": {
+   "id": "24-L2",
+   "site": "24",
+   "level": 2,
+   "title": "双机械臂交接",
+   "theme": "工业制造车间",
+   "objective": "两个交接点对应不同可达窗口，选择中转点与起动时机",
+   "cue": "两臂姿态与接近速度",
+   "hidden": "隔板后夹爪继续沿轨迹移动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两个交接点对应不同可达窗口，选择中转点与起动时机。",
+   "observableEntities": [
+    "西机械臂",
+    "东机械臂"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "工件",
+    "夹爪",
+    "转运台"
+   ],
+   "referenceToCheck": "交接范围",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两个交接点对应不同可达窗口，选择中转点与起动时机",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移至交接墙侧",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "西窗交接",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "right": {
+     "name": "东窗交接",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "松爪完成移交",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/24-L2.json"
+  },
+  "25-L1": {
+   "id": "25-L1",
+   "site": "25",
+   "level": 1,
+   "title": "多级齿轮对齐",
+   "theme": "工业制造车间",
+   "objective": "在隐藏槽与单插口对齐时插入销",
+   "cue": "外露齿轮标记的转向与角速度",
+   "hidden": "罩内相连齿轮继续转动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在隐藏槽与单插口对齐时插入销。",
+   "observableEntities": [
+    "近齿轮标记",
+    "远齿轮标记"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "齿轮",
+    "轴承",
+    "定位销"
+   ],
+   "referenceToCheck": "销孔对齐位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在隐藏槽与单插口对齐时插入销",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到导套操作侧",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "插入近销",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "锁紧导套",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/25-L1.json"
+  },
+  "25-L2": {
+   "id": "25-L2",
+   "site": "25",
+   "level": 2,
+   "title": "多级齿轮对齐",
+   "theme": "工业制造车间",
+   "objective": "传动比不同的两级齿轮须同时对齐，选择销位和插入窗口",
+   "cue": "外露齿轮标记的转向与角速度",
+   "hidden": "罩内相连齿轮继续转动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：传动比不同的两级齿轮须同时对齐，选择销位和插入窗口。",
+   "observableEntities": [
+    "近齿轮标记",
+    "远齿轮标记"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "齿轮",
+    "轴承",
+    "定位销"
+   ],
+   "referenceToCheck": "销孔对齐位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "传动比不同的两级齿轮须同时对齐，选择销位和插入窗口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到导套操作侧",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "插入近销",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "插入远销",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "锁紧导套",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/25-L2.json"
+  },
+  "26-L1": {
+   "id": "26-L1",
+   "site": "26",
+   "level": 1,
+   "title": "果实成熟采摘",
+   "theme": "温室与农业",
+   "objective": "在成熟窗口内返回采摘",
+   "cue": "果皮颜色与变色斜率",
+   "hidden": "取筐期间果实继续成熟并可能脱落",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在成熟窗口内返回采摘。",
+   "observableEntities": [
+    "西树果实"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "color"
+   ],
+   "checkRelations": [
+    "果实",
+    "枝条",
+    "筐"
+   ],
+   "referenceToCheck": "成熟色样",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在成熟窗口内返回采摘",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到棚后取果筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "剪取西树果实",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "放果入筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/26-L1.json"
+  },
+  "26-L2": {
+   "id": "26-L2",
+   "site": "26",
+   "level": 2,
+   "title": "果实成熟采摘",
+   "theme": "温室与农业",
+   "objective": "两株成熟窗口不同且相距较远，决定采收先后",
+   "cue": "果皮颜色与变色斜率",
+   "hidden": "取筐期间果实继续成熟并可能脱落",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两株成熟窗口不同且相距较远，决定采收先后。",
+   "observableEntities": [
+    "西树果实",
+    "东树果实"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color"
+   ],
+   "checkRelations": [
+    "果实",
+    "枝条",
+    "筐"
+   ],
+   "referenceToCheck": "成熟色样",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两株成熟窗口不同且相距较远，决定采收先后",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "到棚后取果筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "剪取西树果实",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "剪取东树果实",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "放果入筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/26-L2.json"
+  },
+  "27-L1": {
+   "id": "27-L1",
+   "site": "27",
+   "level": 1,
+   "title": "自动灌溉控制",
+   "theme": "温室与农业",
+   "objective": "提前转动截止阀，使苗床含水量落入目标区间",
+   "cue": "含水量仪表的变化率",
+   "hidden": "走到阀位期间苗床持续进水并蒸散",
+   "designAcceptance": "按设计对照：改变净供水率，分离关阀窗口",
+   "observableEntities": [
+    "一号水分表"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "angle",
+    "height"
+   ],
+   "checkRelations": [
+    "水管",
+    "支架",
+    "阀"
+   ],
+   "referenceToCheck": "目标含水量区间",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "提前转动截止阀，使苗床含水量落入目标区间",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "移至阀箱",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 关一号阀",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "转动截止阀",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     14
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/27-L1.json"
+  },
+  "27-L2": {
+   "id": "27-L2",
+   "site": "27",
+   "level": 2,
+   "title": "自动灌溉控制",
+   "theme": "温室与农业",
+   "objective": "两条支路蒸散速率不同，优先关闭适宜的阀门",
+   "cue": "含水量仪表的变化率",
+   "hidden": "走到阀位期间苗床持续进水并蒸散",
+   "designAcceptance": "按设计对照：交换两床蒸散速率，检验是否必须选择另一支路",
+   "observableEntities": [
+    "一号水分表",
+    "二号水分表"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "height"
+   ],
+   "checkRelations": [
+    "水管",
+    "支架",
+    "阀"
+   ],
+   "referenceToCheck": "目标含水量区间",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两条支路蒸散速率不同，优先关闭适宜的阀门",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "移至阀箱",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 关一号阀",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "转动截止阀",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "route1": {
+     "name": "选定 · 关二号阀",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "转动截止阀",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/27-L2.json"
+  },
+  "28-L1": {
+   "id": "28-L1",
+   "site": "28",
+   "level": 1,
+   "title": "温室遮阳帘调节",
+   "theme": "温室与农业",
+   "objective": "在温度越界前遮阳，同时满足最低光照量",
+   "cue": "温度趋势与日照强弱变化",
+   "hidden": "走到控制位后棚内继续受热或散热",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在温度越界前遮阳，同时满足最低光照量。",
+   "observableEntities": [
+    "西侧苗区指示",
+    "东侧苗区指示"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "color"
+   ],
+   "checkRelations": [
+    "遮阳帘",
+    "卷轴",
+    "苗床"
+   ],
+   "referenceToCheck": "温度和光照范围",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在温度越界前遮阳，同时满足最低光照量",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "走到卷轴端",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "放下西帘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "锁止卷帘",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/28-L1.json"
+  },
+  "28-L2": {
+   "id": "28-L2",
+   "site": "28",
+   "level": 2,
+   "title": "温室遮阳帘调节",
+   "theme": "温室与农业",
+   "objective": "两排苗对光照与温度的约束不同，先调哪幅帘才能同时达标",
+   "cue": "温度趋势与日照强弱变化",
+   "hidden": "走到控制位后棚内继续受热或散热",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两排苗对光照与温度的约束不同，先调哪幅帘才能同时达标。",
+   "observableEntities": [
+    "西侧苗区指示",
+    "东侧苗区指示"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "color"
+   ],
+   "checkRelations": [
+    "遮阳帘",
+    "卷轴",
+    "苗床"
+   ],
+   "referenceToCheck": "温度和光照范围",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两排苗对光照与温度的约束不同，先调哪幅帘才能同时达标",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "走到卷轴端",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "放下西帘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "放下东帘",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "锁止卷帘",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/28-L2.json"
+  },
+  "29-L1": {
+   "id": "29-L1",
+   "site": "29",
+   "level": 1,
+   "title": "移动喷淋区域穿越",
+   "theme": "温室与农业",
+   "objective": "在单段无水窗口运送纸箱",
+   "cue": "喷头方向、摆幅与扫过周期",
+   "hidden": "花架后喷头继续往复",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在单段无水窗口运送纸箱。",
+   "observableEntities": [
+    "第一喷头"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "喷头",
+    "支架",
+    "干箱托车"
+   ],
+   "referenceToCheck": "安全喷区边界",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在单段无水窗口运送纸箱",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推干箱到花架口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "连续穿过喷区",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    },
+    "deliver": {
+     "name": "干箱送达",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     7,
+     9
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/29-L1.json"
+  },
+  "29-L2": {
+   "id": "29-L2",
+   "site": "29",
+   "level": 2,
+   "title": "移动喷淋区域穿越",
+   "theme": "温室与农业",
+   "objective": "两段喷区不同步，选连续穿越或在中继位暂存",
+   "cue": "喷头方向、摆幅与扫过周期",
+   "hidden": "花架后喷头继续往复",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两段喷区不同步，选连续穿越或在中继位暂存。",
+   "observableEntities": [
+    "第一喷头",
+    "第二喷头"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "喷头",
+    "支架",
+    "干箱托车"
+   ],
+   "referenceToCheck": "安全喷区边界",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两段喷区不同步，选连续穿越或在中继位暂存",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推干箱到花架口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "连续穿过喷区",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "送到避水台",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "finish": {
+     "name": "从中继位完成后段",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "干箱送达",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     8,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/29-L2.json"
+  },
+  "30-L1": {
+   "id": "30-L1",
+   "site": "30",
+   "level": 1,
+   "title": "多区域采收调度",
+   "theme": "温室与农业",
+   "objective": "在两区之间选择优先采收区",
+   "cue": "不同作物的色泽变化与区间距离",
+   "hidden": "离开观察点后各区持续成熟",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在两区之间选择优先采收区。",
+   "observableEntities": [
+    "西区作物",
+    "东区作物"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color",
+    "shape"
+   ],
+   "checkRelations": [
+    "果实",
+    "植株",
+    "筐",
+    "卸筐位"
+   ],
+   "referenceToCheck": "成熟色样与筐容量",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在两区之间选择优先采收区",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "在集货口领取空筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "pick0": {
+     "name": "前往西区采收",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "pick1": {
+     "name": "前往东区采收",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 13,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/30-L1.json"
+  },
+  "30-L2": {
+   "id": "30-L2",
+   "site": "30",
+   "level": 2,
+   "title": "多区域采收调度",
+   "theme": "温室与农业",
+   "objective": "筐容量有限，安排采收与卸筐顺序以赶上两区窗口",
+   "cue": "不同作物的色泽变化与区间距离",
+   "hidden": "离开观察点后各区持续成熟",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：筐容量有限，安排采收与卸筐顺序以赶上两区窗口。",
+   "observableEntities": [
+    "西区作物",
+    "东区作物"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color",
+    "shape"
+   ],
+   "checkRelations": [
+    "果实",
+    "植株",
+    "筐",
+    "卸筐位"
+   ],
+   "referenceToCheck": "成熟色样与筐容量",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "筐容量有限，安排采收与卸筐顺序以赶上两区窗口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "在集货口领取空筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "pick0": {
+     "name": "前往西区采收",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "pick1": {
+     "name": "前往东区采收",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "unload": {
+     "name": "返回集货位卸筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     7,
+     10,
+     12
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 13,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/30-L2.json"
+  },
+  "31-L1": {
+   "id": "31-L1",
+   "site": "31",
+   "level": 1,
+   "title": "摩天轮座舱登乘",
+   "theme": "游乐园",
+   "objective": "在橙色座舱到达登乘口时登乘",
+   "cue": "标记座舱位置与轮速",
+   "hidden": "走向闸机时座舱继续转动",
+   "designAcceptance": "按设计对照：改变指定舱到站时刻",
+   "observableEntities": [
+    "橙色座舱"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "座舱",
+    "轮辐",
+    "站台"
+   ],
+   "referenceToCheck": "登乘位置及闸机节拍",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在橙色座舱到达登乘口时登乘",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走到检票处",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 进橙色门",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "进入座舱",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     19
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/31-L1.json"
+  },
+  "31-L2": {
+   "id": "31-L2",
+   "site": "31",
+   "level": 2,
+   "title": "摩天轮座舱登乘",
+   "theme": "游乐园",
+   "objective": "预测相邻蓝色座舱和检票闸节拍，选择入口",
+   "cue": "标记座舱位置与轮速",
+   "hidden": "走向闸机时座舱继续转动",
+   "designAcceptance": "按设计对照：改变相邻舱与入口闸相位，检验入口与时间",
+   "observableEntities": [
+    "橙色座舱",
+    "蓝色座舱",
+    "检票闸"
+   ],
+   "groupCount": 3,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "座舱",
+    "轮辐",
+    "站台"
+   ],
+   "referenceToCheck": "登乘位置及闸机节拍",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "预测相邻蓝色座舱和检票闸节拍，选择入口",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走到检票处",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 进橙色门",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "进入座舱",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "route1": {
+     "name": "选定 · 进蓝色门",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "进入座舱",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     15
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/31-L2.json"
+  },
+  "32-L1": {
+   "id": "32-L1",
+   "site": "32",
+   "level": 1,
+   "title": "旋转木马取物",
+   "theme": "游乐园",
+   "objective": "在物品经过时于取物口接下",
+   "cue": "指定木马及其随身物的角位置",
+   "hidden": "装饰屏后木马继续旋转",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在物品经过时于取物口接下。",
+   "observableEntities": [
+    "低位木马",
+    "高位木马"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "height"
+   ],
+   "checkRelations": [
+    "木马",
+    "升降杆",
+    "接收筐"
+   ],
+   "referenceToCheck": "接取高度",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在物品经过时于取物口接下",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "接取物品",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/32-L1.json"
+  },
+  "32-L2": {
+   "id": "32-L2",
+   "site": "32",
+   "level": 2,
+   "title": "旋转木马取物",
+   "theme": "游乐园",
+   "objective": "不同木马上下起伏周期不同，选择对应高度的接取口",
+   "cue": "指定木马及其随身物的角位置",
+   "hidden": "装饰屏后木马继续旋转",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：不同木马上下起伏周期不同，选择对应高度的接取口。",
+   "observableEntities": [
+    "低位木马",
+    "高位木马"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "height"
+   ],
+   "checkRelations": [
+    "木马",
+    "升降杆",
+    "接收筐"
+   ],
+   "referenceToCheck": "接取高度",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "不同木马上下起伏周期不同，选择对应高度的接取口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往低位取物口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往高位取物口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "act": {
+     "name": "接取物品",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/32-L2.json"
+  },
+  "33-L1": {
+   "id": "33-L1",
+   "site": "33",
+   "level": 1,
+   "title": "摆锤下方通行",
+   "theme": "游乐园",
+   "objective": "在空档让模型推车完整穿过",
+   "cue": "虚拟摆锤方向与周期",
+   "hidden": "隔板后摆锤继续扫过模型通道",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在空档让模型推车完整穿过。",
+   "observableEntities": [
+    "第一摆锤"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "摆锤",
+    "吊点",
+    "推车"
+   ],
+   "referenceToCheck": "通行净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在空档让模型推车完整穿过",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推车到维护通道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "整车通过",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    },
+    "deliver": {
+     "name": "推车驶出维护道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     7,
+     9
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/33-L1.json"
+  },
+  "33-L2": {
+   "id": "33-L2",
+   "site": "33",
+   "level": 2,
+   "title": "摆锤下方通行",
+   "theme": "游乐园",
+   "objective": "两道摆锤有不同相位，选择一段通过或在中间停车再过",
+   "cue": "虚拟摆锤方向与周期",
+   "hidden": "隔板后摆锤继续扫过模型通道",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两道摆锤有不同相位，选择一段通过或在中间停车再过。",
+   "observableEntities": [
+    "第一摆锤",
+    "第二摆锤"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "摆锤",
+    "吊点",
+    "推车"
+   ],
+   "referenceToCheck": "通行净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两道摆锤有不同相位，选择一段通过或在中间停车再过",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推车到维护通道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "整车通过",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "停入中央凹位",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "finish": {
+     "name": "从中继位完成后段",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "推车驶出维护道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     8,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/33-L2.json"
+  },
+  "34-L1": {
+   "id": "34-L1",
+   "site": "34",
+   "level": 1,
+   "title": "隐藏弹球接取",
+   "theme": "游乐园",
+   "objective": "在预测的出口放置接取器",
+   "cue": "弹球入射方向与斜坡速度",
+   "hidden": "碰撞板后的反弹段不可见",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在预测的出口放置接取器。",
+   "observableEntities": [
+    "入射球"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "球",
+    "轨道",
+    "接收器"
+   ],
+   "referenceToCheck": "接球出口",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在预测的出口放置接取器",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕拱罩取接球器",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "移至左出口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "移至右出口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收回接球器",
+     "elapsed": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/34-L1.json"
+  },
+  "34-L2": {
+   "id": "34-L2",
+   "site": "34",
+   "level": 2,
+   "title": "隐藏弹球接取",
+   "theme": "游乐园",
+   "objective": "可见两段入射轨迹决定二次反弹分支，选择出口并安排移动时机",
+   "cue": "弹球入射方向与斜坡速度",
+   "hidden": "碰撞板后的反弹段不可见",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：可见两段入射轨迹决定二次反弹分支，选择出口并安排移动时机。",
+   "observableEntities": [
+    "入射球"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "球",
+    "轨道",
+    "接收器"
+   ],
+   "referenceToCheck": "接球出口",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "可见两段入射轨迹决定二次反弹分支，选择出口并安排移动时机",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕拱罩取接球器",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "移至左出口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "移至右出口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收回接球器",
+     "elapsed": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/34-L2.json"
+  },
+  "35-L1": {
+   "id": "35-L1",
+   "site": "35",
+   "level": 1,
+   "title": "漂流瓶套取",
+   "theme": "游乐园",
+   "objective": "在固定位置套取指定瓶",
+   "cue": "瓶子标记与水面环流速度",
+   "hidden": "布景后瓶子沿水道继续运动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在固定位置套取指定瓶。",
+   "observableEntities": [
+    "西侧瓶",
+    "东侧瓶"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "瓶体",
+    "水面",
+    "接收筐"
+   ],
+   "referenceToCheck": "下游接收位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在固定位置套取指定瓶",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "套瓶",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/35-L1.json"
+  },
+  "35-L2": {
+   "id": "35-L2",
+   "site": "35",
+   "level": 2,
+   "title": "漂流瓶套取",
+   "theme": "游乐园",
+   "objective": "不同支路在下游汇合，选择能接到目标瓶的岸边位置",
+   "cue": "瓶子标记与水面环流速度",
+   "hidden": "布景后瓶子沿水道继续运动",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：不同支路在下游汇合，选择能接到目标瓶的岸边位置。",
+   "observableEntities": [
+    "西侧瓶",
+    "东侧瓶"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "瓶体",
+    "水面",
+    "接收筐"
+   ],
+   "referenceToCheck": "下游接收位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "不同支路在下游汇合，选择能接到目标瓶的岸边位置",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西侧支流",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东侧支流",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "act": {
+     "name": "套瓶",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/35-L2.json"
+  },
+  "36-L1": {
+   "id": "36-L1",
+   "site": "36",
+   "level": 1,
+   "title": "扫地机器人避让",
+   "theme": "居家生活",
+   "objective": "搬运推车时避开移动清洁机",
+   "cue": "机器人行进方向、速度及折返点",
+   "hidden": "搬运路线上清洁机仍在扫掠",
+   "designAcceptance": "按设计对照：改变机器人相位，要求所有种子共用时机检查",
+   "observableEntities": [
+    "一号清洁机"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "清洁机",
+    "地面",
+    "通道"
+   ],
+   "referenceToCheck": "通道净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "搬运推车时避开移动清洁机",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "到推车后方",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 走近通道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "推车通过",
+     "elapsed": [
+      4
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     14
+    ]
+   },
+   "firstChoiceSeconds": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/36-L1.json"
+  },
+  "36-L2": {
+   "id": "36-L2",
+   "site": "36",
+   "level": 2,
+   "title": "扫地机器人避让",
+   "theme": "居家生活",
+   "objective": "两台清洁机交错运动，选择安全通道",
+   "cue": "机器人行进方向、速度及折返点",
+   "hidden": "搬运路线上清洁机仍在扫掠",
+   "designAcceptance": "按设计对照：两条通道占用互换，检验通道选择和穿越耗时",
+   "observableEntities": [
+    "一号清洁机",
+    "二号清洁机"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "清洁机",
+    "地面",
+    "通道"
+   ],
+   "referenceToCheck": "通道净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两台清洁机交错运动，选择安全通道",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "到推车后方",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 走近通道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "推车通过",
+     "elapsed": [
+      4
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    },
+    "route1": {
+     "name": "选定 · 走远通道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "推车通过",
+     "elapsed": [
+      4
+     ],
+     "timeouts": [
+      1,
+      2,
+      3
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     22
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/36-L2.json"
+  },
+  "37-L1": {
+   "id": "37-L1",
+   "site": "37",
+   "level": 1,
+   "title": "浴缸定量蓄水",
+   "theme": "居家生活",
+   "objective": "预留关阀延迟，在目标水位停水",
+   "cue": "浴缸水位及上涨斜率",
+   "hidden": "走到门外阀位时继续注水",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：预留关阀延迟，在目标水位停水。",
+   "observableEntities": [
+    "左缸液面"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "水面",
+    "浴缸",
+    "进水阀"
+   ],
+   "referenceToCheck": "目标水位刻度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "预留关阀延迟，在目标水位停水",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕到检修阀箱",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "关闭左支阀",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "确认阀门停水",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/37-L1.json"
+  },
+  "37-L2": {
+   "id": "37-L2",
+   "site": "37",
+   "level": 2,
+   "title": "浴缸定量蓄水",
+   "theme": "居家生活",
+   "objective": "两缸由同一水源分流，选择先关哪支阀并补足另一缸",
+   "cue": "浴缸水位及上涨斜率",
+   "hidden": "走到门外阀位时继续注水",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两缸由同一水源分流，选择先关哪支阀并补足另一缸。",
+   "observableEntities": [
+    "左缸液面",
+    "右缸液面"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height"
+   ],
+   "checkRelations": [
+    "水面",
+    "浴缸",
+    "进水阀"
+   ],
+   "referenceToCheck": "目标水位刻度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两缸由同一水源分流，选择先关哪支阀并补足另一缸",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕到检修阀箱",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "关闭左支阀",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "关闭右支阀",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "确认阀门停水",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/37-L2.json"
+  },
+  "38-L1": {
+   "id": "38-L1",
+   "site": "38",
+   "level": 1,
+   "title": "阳台晾晒收衣",
+   "theme": "居家生活",
+   "objective": "在晾干后降雨前收衣",
+   "cue": "布料湿度变化与雨云移动",
+   "hidden": "进入室内取筐时衣物继续变干、雨云继续靠近",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在晾干后降雨前收衣。",
+   "observableEntities": [
+    "外侧布料"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "color",
+    "move"
+   ],
+   "checkRelations": [
+    "衣物",
+    "晾衣杆",
+    "收纳筐"
+   ],
+   "referenceToCheck": "可收取湿度和雨前时限",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在晾干后降雨前收衣",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "回室内取筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "收外侧衣物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "衣物送回室内",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/38-L1.json"
+  },
+  "38-L2": {
+   "id": "38-L2",
+   "site": "38",
+   "level": 2,
+   "title": "阳台晾晒收衣",
+   "theme": "居家生活",
+   "objective": "两处晾晒点干燥时间和行走距离不同，安排遮盖与收取顺序",
+   "cue": "布料湿度变化与雨云移动",
+   "hidden": "进入室内取筐时衣物继续变干、雨云继续靠近",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两处晾晒点干燥时间和行走距离不同，安排遮盖与收取顺序。",
+   "observableEntities": [
+    "外侧布料",
+    "内侧布料"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "color",
+    "move"
+   ],
+   "checkRelations": [
+    "衣物",
+    "晾衣杆",
+    "收纳筐"
+   ],
+   "referenceToCheck": "可收取湿度和雨前时限",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两处晾晒点干燥时间和行走距离不同，安排遮盖与收取顺序",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "回室内取筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "收外侧衣物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "right": {
+     "name": "收内侧衣物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "cover0": {
+     "name": "先遮盖外侧衣物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "cover1": {
+     "name": "先遮盖内侧衣物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "衣物送回室内",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/38-L2.json"
+  },
+  "39-L1": {
+   "id": "39-L1",
+   "site": "39",
+   "level": 1,
+   "title": "自动窗帘取物",
+   "theme": "居家生活",
+   "objective": "在物品可达窗口完成取物",
+   "cue": "帘边位置与开合速度",
+   "hidden": "侧墙遮住帘后开口随周期变化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在物品可达窗口完成取物。",
+   "observableEntities": [
+    "西窗帘组",
+    "东窗帘组"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "shape"
+   ],
+   "checkRelations": [
+    "取物盒",
+    "窗台",
+    "接收筐"
+   ],
+   "referenceToCheck": "伸手所需净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在物品可达窗口完成取物",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "伸手取物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 12,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js",
+    "batches/sets-v4/shutters.js"
+   ],
+   "branchEvidence": "worlds/39-L1.json"
+  },
+  "39-L2": {
+   "id": "39-L2",
+   "site": "39",
+   "level": 2,
+   "title": "自动窗帘取物",
+   "theme": "居家生活",
+   "objective": "双层帘相位不同，从两个取物口中选择持续敞开的一侧",
+   "cue": "帘边位置与开合速度",
+   "hidden": "侧墙遮住帘后开口随周期变化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：双层帘相位不同，从两个取物口中选择持续敞开的一侧。",
+   "observableEntities": [
+    "西窗帘组",
+    "东窗帘组"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "shape"
+   ],
+   "checkRelations": [
+    "取物盒",
+    "窗台",
+    "接收筐"
+   ],
+   "referenceToCheck": "伸手所需净空",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "双层帘相位不同，从两个取物口中选择持续敞开的一侧",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往西取物口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往东取物口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "act": {
+     "name": "伸手取物",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js",
+    "batches/sets-v4/shutters.js"
+   ],
+   "branchEvidence": "worlds/39-L2.json"
+  },
+  "40-L1": {
+   "id": "40-L1",
+   "site": "40",
+   "level": 1,
+   "title": "定时喂食器接取",
+   "theme": "居家生活",
+   "objective": "在一次投放前放好接收容器",
+   "cue": "转轮齿位与历史落料间隔",
+   "hidden": "绕至投放口后设备继续轮转",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在一次投放前放好接收容器。",
+   "observableEntities": [
+    "左口转轮"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "颗粒",
+    "料口",
+    "碗"
+   ],
+   "referenceToCheck": "落料位置与容器对应",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在一次投放前放好接收容器",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕到出料侧取碗",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "把浅碗放到左口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收取接料碗",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/40-L1.json"
+  },
+  "40-L2": {
+   "id": "40-L2",
+   "site": "40",
+   "level": 2,
+   "title": "定时喂食器接取",
+   "theme": "居家生活",
+   "objective": "两个出口交替落料，提前调换容器以分开接收两类颗粒",
+   "cue": "转轮齿位与历史落料间隔",
+   "hidden": "绕至投放口后设备继续轮转",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两个出口交替落料，提前调换容器以分开接收两类颗粒。",
+   "observableEntities": [
+    "左口转轮",
+    "右口转轮"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "angle",
+    "move"
+   ],
+   "checkRelations": [
+    "颗粒",
+    "料口",
+    "碗"
+   ],
+   "referenceToCheck": "落料位置与容器对应",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两个出口交替落料，提前调换容器以分开接收两类颗粒",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "绕到出料侧取碗",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "把浅碗放到左口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "把深碗放到右口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收取接料碗",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/40-L2.json"
+  },
+  "41-L1": {
+   "id": "41-L1",
+   "site": "41",
+   "level": 1,
+   "title": "火势蔓延逃生",
+   "theme": "应急与环境变化",
+   "objective": "根据初期火势及时选择可通行出口",
+   "cue": "初期模拟火源与烟雾推进",
+   "hidden": "隔墙后的虚拟路网继续演化",
+   "designAcceptance": "按设计对照：改变封路次序，检查出口动作集合",
+   "observableEntities": [
+    "火源",
+    "出口 A 烟雾",
+    "出口 B 烟雾"
+   ],
+   "groupCount": 3,
+   "featureFamilies": [
+    "spread"
+   ],
+   "checkRelations": [
+    "机器人",
+    "疏散通道",
+    "出口"
+   ],
+   "referenceToCheck": "可通行烟雾上限",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "根据初期火势及时选择可通行出口",
+   "failureOutcomes": [
+    "collision"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "转入岔口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 走出口 A",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "沿所选路线撤离",
+     "elapsed": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "timeouts": []
+    },
+    "route1": {
+     "name": "选定 · 走出口 B",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "沿所选路线撤离",
+     "elapsed": [
+      1,
+      2,
+      3,
+      4,
+      8
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     16
+    ]
+   },
+   "firstChoiceSeconds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "timeLimit": 21,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/41-L1.json"
+  },
+  "41-L2": {
+   "id": "41-L2",
+   "site": "41",
+   "level": 2,
+   "title": "火势蔓延逃生",
+   "theme": "应急与环境变化",
+   "objective": "跟踪风门打开后的烟雾传播，选择逃生路线",
+   "cue": "初期模拟火源与烟雾推进",
+   "hidden": "隔墙后的虚拟路网继续演化",
+   "designAcceptance": "按设计对照：改变通风门时序，检查选路前图像能否区分种子",
+   "observableEntities": [
+    "火源",
+    "出口 A 烟雾",
+    "出口 B 烟雾"
+   ],
+   "groupCount": 3,
+   "featureFamilies": [
+    "spread"
+   ],
+   "checkRelations": [
+    "机器人",
+    "疏散通道",
+    "出口"
+   ],
+   "referenceToCheck": "可通行烟雾上限",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "跟踪风门打开后的烟雾传播，选择逃生路线",
+   "failureOutcomes": [
+    "collision"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "转入岔口",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 走出口 A",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "沿所选路线撤离",
+     "elapsed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "timeouts": []
+    },
+    "route1": {
+     "name": "选定 · 走出口 B",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "沿所选路线撤离",
+     "elapsed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     13
+    ]
+   },
+   "firstChoiceSeconds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "timeLimit": 18,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/41-L2.json"
+  },
+  "42-L1": {
+   "id": "42-L1",
+   "site": "42",
+   "level": 1,
+   "title": "烟雾扩散避险",
+   "theme": "应急与环境变化",
+   "objective": "在模型中选仍可通行的走廊",
+   "cue": "模拟烟层位置与通风方向",
+   "hidden": "离开监视窗后走廊通行状态继续变化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在模型中选仍可通行的走廊。",
+   "observableEntities": [
+    "西侧烟层",
+    "东侧烟层"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "spread",
+    "height"
+   ],
+   "checkRelations": [
+    "机器人",
+    "走廊",
+    "出口"
+   ],
+   "referenceToCheck": "安全烟层高度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在模型中选仍可通行的走廊",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到监视窗后岔口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "走西走廊",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "走东走廊",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "走出模型出口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/42-L1.json"
+  },
+  "42-L2": {
+   "id": "42-L2",
+   "site": "42",
+   "level": 2,
+   "title": "烟雾扩散避险",
+   "theme": "应急与环境变化",
+   "objective": "风向按可见周期改变，选择可持续通行的路线及出发时刻",
+   "cue": "模拟烟层位置与通风方向",
+   "hidden": "离开监视窗后走廊通行状态继续变化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：风向按可见周期改变，选择可持续通行的路线及出发时刻。",
+   "observableEntities": [
+    "西侧烟层",
+    "东侧烟层"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "spread",
+    "height"
+   ],
+   "checkRelations": [
+    "机器人",
+    "走廊",
+    "出口"
+   ],
+   "referenceToCheck": "安全烟层高度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "风向按可见周期改变，选择可持续通行的路线及出发时刻",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到监视窗后岔口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "走西走廊",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "走东走廊",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "走出模型出口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     12
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/42-L2.json"
+  },
+  "43-L1": {
+   "id": "43-L1",
+   "site": "43",
+   "level": 1,
+   "title": "地下车库积水",
+   "theme": "应急与环境变化",
+   "objective": "选择抵达前仍可通行的出口",
+   "cue": "积水边界、上涨速度及坡度",
+   "hidden": "拐角后模型车道逐段积水",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：选择抵达前仍可通行的出口。",
+   "observableEntities": [
+    "内环积水",
+    "外环积水"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "spread"
+   ],
+   "checkRelations": [
+    "车轮",
+    "坡道",
+    "低洼路段"
+   ],
+   "referenceToCheck": "最大可涉水高度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "选择抵达前仍可通行的出口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "进入坡道转角",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶入内环低道",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "驶入外环坡道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "驶上出口坡",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/43-L1.json"
+  },
+  "43-L2": {
+   "id": "43-L2",
+   "site": "43",
+   "level": 2,
+   "title": "地下车库积水",
+   "theme": "应急与环境变化",
+   "objective": "两条路含不同低洼段，依据到达各段的时间决定路线",
+   "cue": "积水边界、上涨速度及坡度",
+   "hidden": "拐角后模型车道逐段积水",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两条路含不同低洼段，依据到达各段的时间决定路线。",
+   "observableEntities": [
+    "内环积水",
+    "外环积水"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "spread"
+   ],
+   "checkRelations": [
+    "车轮",
+    "坡道",
+    "低洼路段"
+   ],
+   "referenceToCheck": "最大可涉水高度",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两条路含不同低洼段，依据到达各段的时间决定路线",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "进入坡道转角",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶入内环低道",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "驶入外环坡道",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "驶上出口坡",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/43-L2.json"
+  },
+  "44-L1": {
+   "id": "44-L1",
+   "site": "44",
+   "level": 1,
+   "title": "连锁倒塌避让",
+   "theme": "应急与环境变化",
+   "objective": "驱动小车在单段通道封闭前通过",
+   "cue": "积木倾倒方向与前沿速度",
+   "hidden": "挡板后模型积木链继续倾倒",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：驱动小车在单段通道封闭前通过。",
+   "observableEntities": [
+    "左支倒塌链",
+    "右支倒塌链"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "front"
+   ],
+   "checkRelations": [
+    "积木",
+    "地基",
+    "通道"
+   ],
+   "referenceToCheck": "通道受阻边界",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "驱动小车在单段通道封闭前通过",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推车到展墙后",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶过左拱架",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "deliver": {
+     "name": "驶出拱架区",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/44-L1.json"
+  },
+  "44-L2": {
+   "id": "44-L2",
+   "site": "44",
+   "level": 2,
+   "title": "连锁倒塌避让",
+   "theme": "应急与环境变化",
+   "objective": "双支链到达两段通道的顺序不同，选择仍可通行的支路",
+   "cue": "积木倾倒方向与前沿速度",
+   "hidden": "挡板后模型积木链继续倾倒",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：双支链到达两段通道的顺序不同，选择仍可通行的支路。",
+   "observableEntities": [
+    "左支倒塌链",
+    "右支倒塌链"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "front"
+   ],
+   "checkRelations": [
+    "积木",
+    "地基",
+    "通道"
+   ],
+   "referenceToCheck": "通道受阻边界",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "双支链到达两段通道的顺序不同，选择仍可通行的支路",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "推车到展墙后",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "驶过左拱架",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "驶过右拱架",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "驶出拱架区",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/44-L2.json"
+  },
+  "45-L1": {
+   "id": "45-L1",
+   "site": "45",
+   "level": 1,
+   "title": "应急电源调度",
+   "theme": "应急与环境变化",
+   "objective": "在单台升降设备停机前转运物资",
+   "cue": "备用电量读数与放电斜率",
+   "hidden": "仓储间内设备继续耗电",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在单台升降设备停机前转运物资。",
+   "observableEntities": [
+    "西区电量表",
+    "东区电量表"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "color"
+   ],
+   "checkRelations": [
+    "电源",
+    "推车",
+    "货笼"
+   ],
+   "referenceToCheck": "供电截止及电量要求",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在单台升降设备停机前转运物资",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "进库装运物资",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "向西货笼卸货",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "deliver": {
+     "name": "接收升降台物资",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/45-L1.json"
+  },
+  "45-L2": {
+   "id": "45-L2",
+   "site": "45",
+   "level": 2,
+   "title": "应急电源调度",
+   "theme": "应急与环境变化",
+   "objective": "两个用电区共享推车，安排转运次序以满足两个截止时间",
+   "cue": "备用电量读数与放电斜率",
+   "hidden": "仓储间内设备继续耗电",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两个用电区共享推车，安排转运次序以满足两个截止时间。",
+   "observableEntities": [
+    "西区电量表",
+    "东区电量表"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "color"
+   ],
+   "checkRelations": [
+    "电源",
+    "推车",
+    "货笼"
+   ],
+   "referenceToCheck": "供电截止及电量要求",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两个用电区共享推车，安排转运次序以满足两个截止时间",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "进库装运物资",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "向西货笼卸货",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "right": {
+     "name": "向东货笼卸货",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "deliver": {
+     "name": "接收升降台物资",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     6,
+     9,
+     11
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/45-L2.json"
+  },
+  "46-L1": {
+   "id": "46-L1",
+   "site": "46",
+   "level": 1,
+   "title": "多米诺骨牌拦截",
+   "theme": "科学实验室",
+   "objective": "在传播到达前向指定空槽送入隔断",
+   "cue": "骨牌前沿速度与间距",
+   "hidden": "进入屏幕后倾倒逐块传播",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在传播到达前向指定空槽送入隔断。",
+   "observableEntities": [
+    "左支骨牌",
+    "右支骨牌"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "front"
+   ],
+   "checkRelations": [
+    "骨牌",
+    "台面",
+    "隔断槽"
+   ],
+   "referenceToCheck": "隔断槽与保护目标",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在传播到达前向指定空槽送入隔断",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "移至备片槽",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "插入隔断",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/46-L1.json"
+  },
+  "46-L2": {
+   "id": "46-L2",
+   "site": "46",
+   "level": 2,
+   "title": "多米诺骨牌拦截",
+   "theme": "科学实验室",
+   "objective": "分叉链传播速度不同，选择能保住目标末端的隔断槽",
+   "cue": "骨牌前沿速度与间距",
+   "hidden": "进入屏幕后倾倒逐块传播",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：分叉链传播速度不同，选择能保住目标末端的隔断槽。",
+   "observableEntities": [
+    "左支骨牌",
+    "右支骨牌"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "front"
+   ],
+   "checkRelations": [
+    "骨牌",
+    "台面",
+    "隔断槽"
+   ],
+   "referenceToCheck": "隔断槽与保护目标",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "分叉链传播速度不同，选择能保住目标末端的隔断槽",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "walk": {
+     "name": "移至备片槽",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "前往左支隔断槽",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "前往右支隔断槽",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "act": {
+     "name": "插入隔断",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js"
+   ],
+   "branchEvidence": "worlds/46-L2.json"
+  },
+  "47-L1": {
+   "id": "47-L1",
+   "site": "47",
+   "level": 1,
+   "title": "双摆球接触预测",
+   "theme": "科学实验室",
+   "objective": "在球间距首次满足条件时启动测量",
+   "cue": "两摆球的位置与运动方向",
+   "hidden": "遮板后相位差持续变化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在球间距首次满足条件时启动测量。",
+   "observableEntities": [
+    "左摆球",
+    "右摆球"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "摆球",
+    "吊点",
+    "测量滑座"
+   ],
+   "referenceToCheck": "测点触发距离",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "在球间距首次满足条件时启动测量",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到测量滑座",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "锁定左测点",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收回测量滑座",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     6
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/47-L1.json"
+  },
+  "47-L2": {
+   "id": "47-L2",
+   "site": "47",
+   "level": 2,
+   "title": "双摆球接触预测",
+   "theme": "科学实验室",
+   "objective": "异频摆球有多个近遇点，先选测量位置再选择启动窗口",
+   "cue": "两摆球的位置与运动方向",
+   "hidden": "遮板后相位差持续变化",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：异频摆球有多个近遇点，先选测量位置再选择启动窗口。",
+   "observableEntities": [
+    "左摆球",
+    "右摆球"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "angle"
+   ],
+   "checkRelations": [
+    "摆球",
+    "吊点",
+    "测量滑座"
+   ],
+   "referenceToCheck": "测点触发距离",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "异频摆球有多个近遇点，先选测量位置再选择启动窗口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到测量滑座",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "锁定左测点",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "right": {
+     "name": "锁定右测点",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "trigger": {
+     "name": "触发测量",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "deliver": {
+     "name": "收回测量滑座",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/47-L2.json"
+  },
+  "48-L1": {
+   "id": "48-L1",
+   "site": "48",
+   "level": 1,
+   "title": "隐藏轨道小车",
+   "theme": "科学实验室",
+   "objective": "在车到达前把接收器移到出口",
+   "cue": "小车速度及轨道坡段",
+   "hidden": "封闭轨道中小车继续加速或减速",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在车到达前把接收器移到出口。",
+   "observableEntities": [
+    "坡段小车"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "小车",
+    "轨道",
+    "缓冲器"
+   ],
+   "referenceToCheck": "接收轨道标记",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在车到达前把接收器移到出口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "沿坡箱走到接车端",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "对接左短轨",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "对接右短轨",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收回接车轨",
+     "elapsed": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/48-L1.json"
+  },
+  "48-L2": {
+   "id": "48-L2",
+   "site": "48",
+   "level": 2,
+   "title": "隐藏轨道小车",
+   "theme": "科学实验室",
+   "objective": "两条坡段和切换器周期耦合，选择接收轨道并预留移动时间",
+   "cue": "小车速度及轨道坡段",
+   "hidden": "封闭轨道中小车继续加速或减速",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两条坡段和切换器周期耦合，选择接收轨道并预留移动时间。",
+   "observableEntities": [
+    "坡段小车"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "小车",
+    "轨道",
+    "缓冲器"
+   ],
+   "referenceToCheck": "接收轨道标记",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两条坡段和切换器周期耦合，选择接收轨道并预留移动时间",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "沿坡箱走到接车端",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "对接左短轨",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "对接右短轨",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "收回接车轨",
+     "elapsed": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/48-L2.json"
+  },
+  "49-L1": {
+   "id": "49-L1",
+   "site": "49",
+   "level": 1,
+   "title": "液体分流收集",
+   "theme": "科学实验室",
+   "objective": "在目标支流到达时放置容器",
+   "cue": "上游流量趋势与分流器相位",
+   "hidden": "管道内液体继续流动并分配",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在目标支流到达时放置容器。",
+   "observableEntities": [
+    "近支路液流"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "height",
+    "move"
+   ],
+   "checkRelations": [
+    "管口",
+    "量杯",
+    "接收架"
+   ],
+   "referenceToCheck": "规定体积与接液时段",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在目标支流到达时放置容器",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到下游杯架",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "近管放量杯",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "将量杯送上杯架",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/49-L1.json"
+  },
+  "49-L2": {
+   "id": "49-L2",
+   "site": "49",
+   "level": 2,
+   "title": "液体分流收集",
+   "theme": "科学实验室",
+   "objective": "有传播延迟的两支路先后到液，选择换杯顺序以收集规定体积",
+   "cue": "上游流量趋势与分流器相位",
+   "hidden": "管道内液体继续流动并分配",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：有传播延迟的两支路先后到液，选择换杯顺序以收集规定体积。",
+   "observableEntities": [
+    "近支路液流",
+    "远支路液流"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "height",
+    "move"
+   ],
+   "checkRelations": [
+    "管口",
+    "量杯",
+    "接收架"
+   ],
+   "referenceToCheck": "规定体积与接液时段",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "有传播延迟的两支路先后到液，选择换杯顺序以收集规定体积",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "移到下游杯架",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "近管放量杯",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "远管放量杯",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "将量杯送上杯架",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/49-L2.json"
+  },
+  "50-L1": {
+   "id": "50-L1",
+   "site": "50",
+   "level": 1,
+   "title": "多球碰撞分离",
+   "theme": "科学实验室",
+   "objective": "根据来球速度把接收杯送到出口",
+   "cue": "球的位置、速度与接近趋势",
+   "hidden": "球在封闭段滚动，L2 在内部发生碰撞",
+   "designAcceptance": "按设计对照：改变来球速度，检验到达窗口",
+   "observableEntities": [
+    "目标球"
+   ],
+   "groupCount": 1,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "球",
+    "轨道",
+    "接收杯"
+   ],
+   "referenceToCheck": "接收杯位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "根据来球速度把接收杯送到出口",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走向接杯滑轨",
+     "elapsed": [
+      3
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 接近侧轨",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "移动接收杯",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     4,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     15
+    ]
+   },
+   "firstChoiceSeconds": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/50-L1.json"
+  },
+  "50-L2": {
+   "id": "50-L2",
+   "site": "50",
+   "level": 2,
+   "title": "多球碰撞分离",
+   "theme": "科学实验室",
+   "objective": "预测两球碰撞后的速度及分岔，选择接收杯位置",
+   "cue": "球的位置、速度与接近趋势",
+   "hidden": "球在封闭段滚动，L2 在内部发生碰撞",
+   "designAcceptance": "按设计对照：改变碰前相对速度，检验分岔与接收位置",
+   "observableEntities": [
+    "目标球",
+    "撞击球"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "球",
+    "轨道",
+    "接收杯"
+   ],
+   "referenceToCheck": "接收杯位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "预测两球碰撞后的速度及分岔，选择接收杯位置",
+   "failureOutcomes": [
+    "collision",
+    "timeout"
+   ],
+   "actions": {
+    "wait": {
+     "name": "等待 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "prepare": {
+     "name": "走向接杯滑轨",
+     "elapsed": [
+      3
+     ],
+     "timeouts": []
+    },
+    "route0": {
+     "name": "选定 · 接近侧轨",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "execute0": {
+     "name": "移动接收杯",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    },
+    "route1": {
+     "name": "选定 · 接远侧轨",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "execute1": {
+     "name": "移动接收杯",
+     "elapsed": [
+      3
+     ],
+     "timeouts": [
+      1,
+      2
+     ]
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     4,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     17
+    ]
+   },
+   "firstChoiceSeconds": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "timeLimit": 32,
+   "runner": "legacy",
+   "source": [
+    "embodied-v2/episode.js",
+    "src/tasks.js"
+   ],
+   "branchEvidence": "worlds/50-L2.json"
+  },
+  "51-L1": {
+   "id": "51-L1",
+   "site": "51",
+   "level": 1,
+   "title": "缓冲架双队列放行",
+   "theme": "仓储物流中心",
+   "objective": "选择释放时刻，让目标件赶上扫描窗口",
+   "cue": "可见入口队列的间距与扫描节拍",
+   "hidden": "包裹进入不透明缓冲架后继续排队出库",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：选择释放时刻，让目标件赶上扫描窗口。",
+   "observableEntities": [
+    "上列队首",
+    "下列队首"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "队首货物",
+    "输送机",
+    "止挡"
+   ],
+   "referenceToCheck": "扫描口释放间隔",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "选择释放时刻，让目标件赶上扫描窗口",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "走到缓冲架止挡",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "放行上列",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "通过共用扫描口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/51-L1.json"
+  },
+  "51-L2": {
+   "id": "51-L2",
+   "site": "51",
+   "level": 2,
+   "title": "缓冲架双队列放行",
+   "theme": "仓储物流中心",
+   "objective": "两路队列共用一个扫描口；选先释放的队列，再安排第二次放行",
+   "cue": "可见入口队列的间距与扫描节拍",
+   "hidden": "包裹进入不透明缓冲架后继续排队出库",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两路队列共用一个扫描口；选先释放的队列，再安排第二次放行。",
+   "observableEntities": [
+    "上列队首",
+    "下列队首"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move"
+   ],
+   "checkRelations": [
+    "队首货物",
+    "输送机",
+    "止挡"
+   ],
+   "referenceToCheck": "扫描口释放间隔",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "两路队列共用一个扫描口；选先释放的队列，再安排第二次放行",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察动态过程",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "prepare": {
+     "name": "走到缓冲架止挡",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待一秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "left": {
+     "name": "放行上列",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "right": {
+     "name": "放行下列",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "通过共用扫描口",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     12
+    ]
+   },
+   "firstChoiceSeconds": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "timeLimit": 18,
+   "runner": "completion",
+   "source": [
+    "batches/completion/runner.js",
+    "batches/completion/tasks.js"
+   ],
+   "branchEvidence": "worlds/51-L2.json"
+  },
+  "52-L1": {
+   "id": "52-L1",
+   "site": "52",
+   "level": 1,
+   "title": "延迟回路取样",
+   "theme": "科学实验室",
+   "objective": "在目标色带经过采样口时取样",
+   "cue": "示踪色带的宽度与行进速率",
+   "hidden": "两股色带进入不透明回路后继续延迟输运",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：在目标色带经过采样口时取样。",
+   "observableEntities": [
+    "近管色带",
+    "远管色带"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "color"
+   ],
+   "checkRelations": [
+    "管口",
+    "样杯",
+    "接收架"
+   ],
+   "referenceToCheck": "目标色带与采样口的相对位置",
+   "requiresClarification": false,
+   "referenceAsset": null,
+   "successRule": "在目标色带经过采样口时取样",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "act": {
+     "name": "取样",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "把取得的物品放入接收筐",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     7
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 11,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js",
+    "batches/sets-v4/tracer.js"
+   ],
+   "branchEvidence": "worlds/52-L1.json"
+  },
+  "52-L2": {
+   "id": "52-L2",
+   "site": "52",
+   "level": 2,
+   "title": "延迟回路取样",
+   "theme": "科学实验室",
+   "objective": "两条不同延迟的回路汇流；选择支路与采样时段取得指定颜色",
+   "cue": "示踪色带的宽度与行进速率",
+   "hidden": "两股色带进入不透明回路后继续延迟输运",
+   "designAcceptance": "构造两段可见历史，使下列成功动作集合不相交：两条不同延迟的回路汇流；选择支路与采样时段取得指定颜色。",
+   "observableEntities": [
+    "近管色带",
+    "远管色带"
+   ],
+   "groupCount": 2,
+   "featureFamilies": [
+    "move",
+    "color"
+   ],
+   "checkRelations": [
+    "支管",
+    "阀门",
+    "样杯",
+    "比色环"
+   ],
+   "referenceToCheck": "目标颜色及允许混合比例",
+   "requiresClarification": true,
+   "referenceAsset": null,
+   "successRule": "两条不同延迟的回路汇流；选择支路与采样时段取得指定颜色",
+   "failureOutcomes": [
+    "failure",
+    "timeout"
+   ],
+   "actions": {
+    "observe": {
+     "name": "观察 1 秒",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "wait": {
+     "name": "等待 / 再观察",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route0": {
+     "name": "近管阀半开",
+     "elapsed": [
+      1
+     ],
+     "timeouts": [
+      1
+     ]
+    },
+    "route1": {
+     "name": "远管阀半开",
+     "elapsed": [
+      2
+     ],
+     "timeouts": [
+      2
+     ]
+    },
+    "act": {
+     "name": "从共用出口接取等量混合液",
+     "elapsed": [
+      1
+     ],
+     "timeouts": []
+    },
+    "deliver": {
+     "name": "将样杯放入绿色比色环",
+     "elapsed": [
+      2
+     ],
+     "timeouts": []
+    }
+   },
+   "observation": {
+    "resolution": [
+     512,
+     320
+    ],
+    "events": "初始及已执行命令结束",
+    "publicSecondsPerTick": 1,
+    "reviewHz": 4,
+    "oracleTicks": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ]
+   },
+   "firstChoiceSeconds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "timeLimit": 10,
+   "runner": "sets",
+   "source": [
+    "batches/places-v6/runner.js",
+    "batches/sets-v4/rules.js",
+    "batches/sets-v4/tracer.js"
+   ],
+   "branchEvidence": "worlds/52-L2.json"
+  }
+ }
+}

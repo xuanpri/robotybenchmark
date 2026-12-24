@@ -79,6 +79,12 @@ export function liftHeight(q){
  const floors=[0,1,2,1,0],u=clamp((cyclic-level-.22)/.68)
  return .045+(floors[level]+(floors[level+1]-floors[level])*u)*.89
 }
+// Chamber levels match the external pool at 0.63 m. Opening a valid
+// valve equalises that chamber until the vessel leaves.
+export function lockLevel(w,i,t,events=[]){
+ if(events.some(e=>e.lane===i&&e.ok&&t>=e.end))return .63
+ return .18+.45*clamp(phase(w,i,t),0,1.48)
+}
 export function checkWork(w,state,lane,start,end,action){
  const q=t=>phase(w,lane,t,state.events)
  const accept=t=>w.accept(q(t),lane,w.l2)
@@ -91,6 +97,12 @@ export function checkWork(w,state,lane,start,end,action){
   return aligned&&(!w.l2||apparatusState(w,nozzle,end).jet>.72)
  }
  if(w.family==='lift')return q(end)>=.72&&q(end)<=1&&(!w.l2||w.times[lane]<8.6)
+ if(w.family==='lock'&&w.l2){
+  const first=state.events[0]
+  if(first&&(first.lane===lane||end-first.end<3))return false
+  const level=first?lockLevel(w,first.lane,end,state.events):.63
+  return Math.abs(lockLevel(w,lane,end)-level)<.075
+ }
  if(w.family==='lock')return physical.stageGap<.075
  if(w.family==='arms')return Math.abs(Math.sin(physical.arm))<.32
  if(w.family==='gear')return Math.abs(physical.tooth)<.48&&(!w.l2||Math.abs(Math.sin((phase(w,lane,end)-1)*(lane?6:3)))<.48)

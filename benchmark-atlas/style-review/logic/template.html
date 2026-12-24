@@ -7,8 +7,8 @@
 #view{display:flex;gap:4px}.eyes canvas{cursor:zoom-in}.eyes>div{min-width:0}.eyes.single{grid-template-columns:1fr}.eyes.single canvas{cursor:zoom-out}.player:fullscreen{overflow:auto;padding:12px 3vw}.player:fullscreen .eyes canvas{max-height:calc(100vh - 225px);object-fit:contain}.player:fullscreen .eyes>div{text-align:center}.eyes>div[hidden]{display:none}
 </style>
 <header><div class="line"><div><small>OUT-OF-VIEW BENCHMARK　/　02 + 03</small><h1>动作、动线与可见性复核</h1></div><nav><a href="../collection/gallery.html">浏览图库</a><a href="../collection/gallery-review.html">批注图库</a><a href="logic/audit.csv">逐关表格 ↓</a></nav></div><div class="metrics" id="stats"></div></header>
-<main><aside><input type="search" id="q" placeholder="搜索编号、场地、动作…" aria-label="搜索"><div class="filters"><select id="grade"><option value="">全部判断</option><option>设计缺口</option><option>需复看</option><option>可直读</option></select><select id="level"><option value="">全部等级</option><option>L1</option><option>L2</option></select></div><div class="line"><small id="count"></small><button id="export">导出批注</button></div><div id="list"></div></aside>
-<section><div class="line"><div class="visual"><h2 id="title"></h2><span id="tag"></span></div><nav><a id="other">切换等级</a><a id="open">原尺寸操作 ↗</a></nav></div>
+<main><aside><input type="search" id="q" placeholder="搜索编号、场地、动作…" aria-label="搜索"><div class="filters"><select id="grade"><option value="">全部判断</option><option>本次修订</option><option>设计缺口</option><option>需复看</option><option>可直读</option></select><select id="level"><option value="">全部等级</option><option>L1</option><option>L2</option></select></div><div class="line"><small id="count"></small><button id="export">导出批注</button></div><div id="list"></div></aside>
+<section><div class="line"><div class="visual"><h2 id="title"></h2><span id="tag"></span></div><nav><a id="alternate" hidden>另一条路线 · 种子 1 ↗</a><a id="other">切换等级</a><a id="open">原尺寸操作 ↗</a></nav></div>
 <div class="focus"><b id="goal"></b><p id="note"></p><p class="muted" id="edit"></p></div>
 <div class="player"><div class="line"><div id="mode"><button id="after" class="on">修订后</button><button id="before">修订前</button></div><div id="view"><button id="both" class="on">双视角</button><button id="largeF">Full +</button><button id="largeL">Limited +</button><button id="expand">全屏</button></div><span id="clock"></span></div>
 <div class="eyes"><div>FULL · 全景<canvas width="1280" height="800" id="full"></canvas></div><div>LIMITED · 第一人称<canvas width="1280" height="800" id="limited"></canvas></div></div>
@@ -20,9 +20,9 @@
 <article><div class="line"><b id="where">本帧批注</b><span class="muted">本机保存，跨设备请导出 JSON</span></div><div class="notes"><textarea id="text" rows="2" placeholder="记录看不清的对象、状态或动作"></textarea><button id="save">保存本帧</button></div><div id="saved"></div></article>
 <details><summary>检查范围、门槛和已知限制</summary><p id="method"></p>
 <p>逐帧检测由程序完成。人工结合设计表、执行代码和关键帧审阅。可直读指能从回放辨认主要操作及其物理结果。需复看指细节、定量状态或其他分支仍不充分。设计缺口表示场景结构或判定与清单有实质差异。这些判断均未作为配对证书。</p>
-<p>第一项选择或操作排除观察、等待、步行及准备。检查从历史后第一次目标消失到该项开始，并延伸至首个取放、执行或通行命令起点。后续取物时允许看见所接触的物体。手动操作、其他种子的像素、全部动作前缀、错误轨迹及间接泄漏仍需另测。</p>
+<p>第一项选择或操作排除观察、等待、步行及准备。检查从历史后第一次目标消失到该项开始，并延伸至首个取放、执行或通行命令起点。后续取物时允许看见所接触的物体。本次修订的四关另查了全部开发种子的 Oracle 画面与合法命令，并抽查手动回放。所有可达分支的像素与间接泄漏仍需另测。</p>
 <p>Full 用原图和目标材质替换或隐藏后的 RGB 通道差大于 10 的像素数，逐组至少 12，组计数之和至少 32。组和是筛查值，可能重叠。Limited 用非零像素差检查遮挡。41-L1 出口 B 的烟量始终为零，保留原始零数，不将未生成的烟团算成被遮挡。</p>
-<p>0 与 1 秒的变化统计只计算 1 秒目标区域里通道差大于 10 的像素，受相机运动影响。20 个早期关卡只记全图变化。08、20、30、32、39、52 另测去除道具的过程对象。掩膜不能证明能认出对象、辨认速度、区分世界或预测成功。两次比较的轨迹、动作及起点相同。</p>
+<p>0 与 1 秒的变化统计只计算 1 秒目标区域里通道差大于 10 的像素，受相机运动影响。20 个早期关卡只记全图变化。08、20、30、32、39、52 另测去除道具的过程对象。掩膜不能证明能认出对象、辨认速度、区分世界或预测成功。修订前沿用本轮逻辑审查的初始版本。种子 0 的命令及起点相同，19-L2 的末段航行延长 2 秒。</p>
 <p><a href="logic/summary.json">汇总记录</a>　<a href="logic/oracles.json">832 个开发世界命令</a>　<a href="logic/before.sha256">备份校验和</a></p></details>
 </section></main>
 <!-- preview sheets -->
@@ -33,10 +33,10 @@ let fallback=false,d,t=0,old=false,timer,img,notes={},file='atlas-logic-audit-v1
 try{notes=JSON.parse(localStorage.getItem(file)||'{}')}catch{}
 const fmt=t=>(t/4).toFixed(2)+' s',rows=()=>old?d.before:d.pixels,tag=g=>['可直读','需复看','设计缺口'].indexOf(g)
 $('stats').innerHTML='<span><b>52</b> 场地　<b>104</b> 关</span><span><b>'+summary.after.ticks+'</b> 组同步帧</span>'+Object.entries(summary.grades).map(([g,n])=>'<span><b>'+n+'</b> '+g+'</span>').join('')+'<span>开发种子 0 · 每秒 4 帧</span>'
-put('method','修前与修后各 '+summary.after.ticks+' 个时刻。Full 全程低于筛查门槛的关卡从 '+summary.before.low+' 降至 '+summary.after.low+'，早期 Limited 目标不足 12 像素的关卡从 '+summary.before.early+' 降至 '+summary.after.early+'。首项决定时仍可见目标的关卡从 '+summary.before.leak+' 降至 '+summary.after.leak+'。')
+put('method','修前 '+summary.before.ticks+' 个时刻，修后 '+summary.after.ticks+' 个时刻。Full 全程低于筛查门槛的关卡从 '+summary.before.low+' 降至 '+summary.after.low+'，早期 Limited 目标不足 12 像素的关卡从 '+summary.before.early+' 降至 '+summary.after.early+'。首项决定时仍可见目标的关卡从 '+summary.before.leak+' 降至 '+summary.after.leak+'。')
 function list(){
  const q=$('q').value.trim().toLowerCase(),g=$('grade').value,l=$('level').value
- const found=data.filter(x=>(!g||g===x.grade)&&(!l||x.id.endsWith(l))&&[x.id,x.name,x.note,x.goal,x.theme,x.edit].join(' ').toLowerCase().includes(q))
+ const found=data.filter(x=>(!g||g===x.grade||(g==='本次修订'&&['15-L2','19-L2','39-L2','52-L2'].includes(x.id)))&&(!l||x.id.endsWith(l))&&[x.id,x.name,x.note,x.goal,x.theme,x.edit].join(' ').toLowerCase().includes(q))
  put('count',found.length+' / 104 关')
  $('list').replaceChildren(...found.map(x=>{
   const a=document.createElement('a');a.href='#'+x.id;a.className=d===x?'on':''
@@ -59,7 +59,7 @@ function paint(){
  }
  put('clock',fmt(t)+' / '+fmt(rows().length-1)+'　·　帧 '+t)
  $('seek').value=t
- const h=d.plan.filter(h=>h[0]*4<=t).at(-1)
+ const h=(old&&d.previousPlan||d.plan).filter(h=>h[0]*4<=t).at(-1)
  put('action',t===rows().length-1?'回放结束':h?.[2]||'初始')
  put('numbers','目标可见像素　Full '+pixels[0].join(' / ')+'　Limited '+pixels[1].join(' / ')+(pixels[2]?'　过程对象 F '+pixels[2].join(' / ')+'　L '+pixels[3].join(' / '):''))
  for(const [i,b] of [...$('strip').children].entries())b.classList.toggle('current',i===t)
@@ -68,6 +68,8 @@ function paint(){
 function loadSheet(){
  stop()
  const m=old?d.prev:d.now
+ t=Math.min(t,m.n-1)
+ actionButtons()
  $('after').classList.toggle('on',!old);$('before').classList.toggle('on',old)
  $('steps').replaceChildren();$('strip').replaceChildren()
  rows().forEach((p,i)=>{const b=jump('strip','',i);b.title=fmt(i);b.tabIndex=-1;b.setAttribute('aria-label',fmt(i));b.className=m.weak.includes(i)?'dim':p[1].some(Boolean)||p[3]?.some(Boolean)?'':'hide'})
@@ -97,19 +99,27 @@ function openLevel(){
  d=data.find(x=>x.id===location.hash.slice(1))||data[0];t=0;old=false
  put('title',d.id+'　'+d.name);put('tag',d.grade);$('tag').className='tag g'+tag(d.grade)
  put('goal',d.goal);put('note',d.note);put('edit','本轮复核　'+d.edit)
+ const repaired=['15-L2','19-L2','39-L2','52-L2'].includes(d.id)
+ $('alternate').hidden=!repaired
+ $('alternate').href='../collection/gallery-review.html?seed=1#'+d.id
+ $('alternate').textContent=(d.id==='15-L2'?'查看外绕坡':'查看另一分支')+' · 种子 1 ↗'
  $('other').href='#'+d.id.slice(0,-1)+(d.id.endsWith('1')?'2':'1');$('open').href='../collection/gallery-review.html#'+d.id
  put('cue','观察　'+d.cue);put('hidden','遮挡后　'+d.hidden)
- put('variant','Oracle 成功 '+d.success+' / 8　去掉等待后有 '+d.variants+' 种实走命令序列。未穷举其余成功策略。')
+ put('variant','Oracle 成功 '+d.success+' / 8　去掉等待后有 '+d.variants+' 种实走命令序列。'+(repaired?'已枚举 8 个开发种子的合法动作。':'未穷举其余成功策略。'))
  const m=d.now,o=d.prev
  put('check','全景各组最低像素 '+o.full+' → '+m.full+'，早期第一人称最低 '+o.early+' → '+m.early+'，首次决定时残留 '+o.leak+' → '+m.leak+'。')
  put('signal',(m.returns.length?'中途再次可见 '+m.returns.map(fmt).join('、'):'目标连续不可见 '+fmt(m.blind)+' 至 '+fmt(m.work))+'。'+(m.signal?'首秒目标区变化 '+m.signal.join(' / ')+' px。':'首秒全画面变化 '+m.change+' px。')+(d.id==='41-L1'?'出口 B 未生烟。':''))
  $('evidence').innerHTML='<a href="logic/final/'+d.id+'.json">逐帧测量</a>　<a href="logic/frames/'+d.id+'.json">修前记录</a>'
- $('script').replaceChildren()
- for(let i=0;i<d.plan.length;i++){const [s,a,name]=d.plan[i];let count=1
-  if(a==='wait')while(d.plan[i+1]?.[1]===a){count++;i++}
-  jump('script',s+' s · '+(count>1?'等待 '+count+' 秒':name),s*4)}
+ if(repaired)$('evidence').innerHTML+='　<a href="gaps/'+d.id+'-branches.json">动作枚举</a>'
  $('text').value='';showNotes();list();loadSheet()
  const a=$('list').querySelector('.on');if(a)$('list').scrollTop=a.offsetTop-$('list').offsetTop-60
+}
+function actionButtons(){
+ const plan=old&&d.previousPlan||d.plan
+ $('script').replaceChildren()
+ for(let i=0;i<plan.length;i++){const [s,a,name]=plan[i];let count=1
+  if(a==='wait')while(plan[i+1]?.[1]===a){count++;i++}
+  jump('script',s+' s · '+(count>1?'等待 '+count+' 秒':name),s*4)}
 }
 $('before').onclick=()=>{old=true;loadSheet()};$('after').onclick=()=>{old=false;loadSheet()}
 $('back').onclick=()=>seek(t-1);$('forward').onclick=()=>seek(t+1);$('seek').oninput=e=>seek(+e.target.value)
