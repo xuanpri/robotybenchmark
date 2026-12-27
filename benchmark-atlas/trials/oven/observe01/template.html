@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01 / 烤箱观察实验</title>
+<style>
+*{box-sizing:border-box}body{margin:3% auto;background:#f6f4ec;color:#123838;width:94%;max-width:1140px;font:16px/1.55 system-ui}h1{font-size:30px;margin:6px 0}h2{margin:24px 0 8px;font-size:21px}p{margin:10px 0}small{color:#566b67}a{color:teal}button,select{font:inherit;background:white;color:inherit;border:1px solid #abc2bb;border-radius:6px;padding:6px 12px;cursor:pointer}button.on{background:#123838;color:white}button:hover{border-color:#d1793d}.pane{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:12px 0}.card{border-radius:10px;background:#fffdf8;padding:16px;min-width:0}.legend{color:#087a77;font-weight:bold}.control{color:#b75016}img{width:100%;display:block}#hero{border-radius:6px}svg{width:100%;display:block}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:center;padding:4px;border-bottom:1px solid #d9e0da}tr.active{background:#e2f0e8}tbody tr{cursor:pointer}#frames,#rounds{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}#thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#thumbs img{cursor:pointer}.note{color:#725739;font-size:14px}#predictions{margin:16px 0}#feedback{padding:10px;background:#efe9d9;border-radius:5px}#examples img{width:20%}#examples div{display:flex}#links{font-size:14px}button:focus-visible{outline:2px solid orange}@media(max-width:820px){.pane{grid-template-columns:1fr}}
+</style>
+<small>OUT OF VIEW　/　01　·　FULL OBSERVATION</small>
+<h1>烤箱观察实验　｜　跨轮经验</h1>
+<p>每轮 6 题，连续 8 轮。每次先看 4 帧全景，猜哪盘先金黄、在第几秒达到。模型不取盘。</p>
+<div class="pane"><div class="card"><select id="metric"><option value="correct">选盘正确率</option><option value="mae">首盘时间平均绝对误差（秒）</option><option value="joint">选盘正确且误差 ≤ 1 秒</option></select>
+<p><span class="legend">● 记忆与反馈</span>　<span class="legend control">● 独立作答</span></p><svg id="chart" viewBox="0 0 600 244"></svg><p id="totals"></p></div>
+<div class="card"><small>点击表格行复核相应轮次</small><table><thead><tr><th>轮次</th><th>记忆组</th><th>对照组</th></tr></thead><tbody id="table"></tbody></table><p id="half"></p></div></div>
+<h2>逐题回放</h2><div id="rounds"></div><select id="chain"></select> <button id="mirror">同轮镜像题</button> <button id="next">同一序列下一轮</button>
+<div class="pane"><div class="card"><img id="hero"><div id="frames"></div><div id="thumbs"></div></div>
+<div class="card"><small>目标色样　·　各轮共用</small><img style="max-width:270px" src="../gold3/gold.png"><div id="predictions"></div><div id="feedback"></div><p class="note">0–3 秒为模型实际输入。第一盘金黄的画面和实测答案只在下一轮起进入记忆。第二盘金黄的画面仅供审阅。</p><div id="links"></div></div></div>
+<details><summary>查看本题之前已交付的记忆</summary><div id="examples"></div></details>
+<p>单轮 6 题来自 3 对镜像题。两组使用完全相同的当前图片。误差按预测时间与实际第一盘金黄时刻计算，包含选错盘的预测。历史组包含过去的图片、回答和反馈，不能单独区分三者的贡献。</p>
+<a href="scores.csv">下载逐题记录</a>　<a href="scores.json">查看聚合数据</a>
+<script>
+const {summary:s,rows}=DATASET,design=DESIGNSET,$=id=>document.getElementById(id)
+let round=1,c=1,idx=0
+const size=(a,k)=>k==='mae'?a[k]:100*a[k]/a.n,fmt=(a,k)=>k==='mae'?a[k]+' 秒':a[k]+'/'+a.n+' ('+Math.round(size(a,k))+'%)'
+function plot(){
+ const k=$('metric').value,top=k==='mae'?Math.ceil(Math.max(...s.rounds.flatMap(x=>[x.memory.mae,x.control.mae]))):100
+ let svg='',x=i=>56+i*73,y=n=>205-180*n/top
+ for(let i=0;i<=4;i++){let n=top*i/4;svg+='<path stroke="#d9e0da" d="M45 '+y(n)+'H580"/><text x="37" text-anchor="end" y="'+(y(n)+5)+'">'+(+n.toFixed(2))+'</text>'}
+ for(let i=0;i<8;i++)svg+='<text text-anchor="middle" x="'+x(i)+'" y="232">'+(i+1)+'</text>'
+ for(let [m,col] of [['control','#b75016'],['memory','#087a77']]){
+ let points=s.rounds.map((a,i)=>[x(i),y(size(a[m],k))])
+ svg+='<polyline stroke="'+col+'" stroke-width="3" fill="none" points="'+points.join(' ')+'"/>'
+ points.forEach(([a,b],i)=>svg+='<circle fill="'+col+'" cx="'+a+'" cy="'+b+'" r="'+(m==='control'?7:4)+'"><title>第 '+(i+1)+' 轮　'+fmt(s.rounds[i][m],k)+'</title></circle>')
+ }
+ $('chart').innerHTML=svg;$('table').replaceChildren()
+ s.rounds.forEach((a,i)=>{let tr=$('table').insertRow();tr.className=round===i+1?'active':'';tr.onclick=()=>{round=i+1;load()};for(let v of [i+1,fmt(a.memory,k),fmt(a.control,k)])tr.insertCell().textContent=v})
+ $('totals').textContent='总体　记忆组 '+fmt(s.overall.memory,k)+'　对照组 '+fmt(s.overall.control,k)
+ $('half').innerHTML=['memory','control'].map((m,i)=>(i?'对照':'记忆')+'　'+s.halves.map(a=>fmt(a[m],k)).join(' → ')).join('<br>')
+}
+function buttons(name,labels,active,fn){$(name).replaceChildren();labels.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=i===active?'on':'';b.onclick=()=>fn(i);$(name).appendChild(b)})}
+const path=(a,i)=>'frames/'+a.chain+'-'+a.round+'/'+i+'.png',side=v=>v==='LEFT'?'左盘':v==='RIGHT'?'右盘':'格式错误'
+function load(){plot();idx=(round-1)*6+c-1;let a=rows[idx];$('chain').value=c
+ buttons('rounds',s.rounds.map((_,i)=>'第 '+(i+1)+' 轮'),round-1,i=>{round=i+1;load()})
+ function show(i){$('hero').src=path(a,i);buttons('frames',['0 秒','1 秒','2 秒','3 秒','首盘金黄','次盘金黄'],i,show)}
+ show(3);$('thumbs').replaceChildren()
+ for(let i=0;i<4;i++){const img=new Image();img.src=path(a,i);img.onclick=()=>show(i);$('thumbs').appendChild(img)}
+ $('predictions').innerHTML=['memory','control'].map((m,i)=>'<p>'+(i?'对照组':'记忆组')+'　'+side(a[m].side)+'　'+a[m].t+' 秒　'+(a[m].correct?'选对':'选错')+'</p>').join('')
+ $('feedback').textContent='实际　'+side(a.truth)+'先成熟 · '+a.gold.toFixed(2)+' 秒，另一盘 '+design[idx].other.toFixed(2)+' 秒'
+ $('links').innerHTML=['memory','control'].map((m,i)=>'<a href="'+m+'/'+c+'-'+round+'.request.json">'+(i?'对照组':'记忆组')+'输入</a>').join('　')
+ $('examples').innerHTML=rows.filter(t=>t.chain===c&&t.round<round).map(t=>'<p>第 '+t.round+' 轮　回答 '+side(t.memory.side)+' '+t.memory.t+' 秒，实际 '+side(t.truth)+' '+t.gold.toFixed(2)+' 秒</p><div>'+[0,1,2,3,4].map(i=>'<img loading="lazy" src="'+path(t,i)+'">').join('')+'</div>').join('')||'首轮没有历史。'
+}
+for(let i=1;i<=6;i++)$('chain').add(new Option('序列 '+i,i))
+$('metric').onchange=plot;$('chain').onchange=()=>{c=+$('chain').value;load()};$('next').onclick=()=>{round=round%8+1;load()}
+$('mirror').onclick=()=>{c=rows.find(x=>x.round===round&&x.chain!==c&&x.pair===rows[idx].pair).chain;load()};load()
+</script></html>

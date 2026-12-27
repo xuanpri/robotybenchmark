@@ -1,0 +1,2459 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01 / 烤箱观察实验</title>
+<style>
+*{box-sizing:border-box}body{margin:3% auto;background:#f6f4ec;color:#123838;width:94%;max-width:1140px;font:16px/1.55 system-ui}h1{font-size:30px;margin:6px 0}h2{margin:24px 0 8px;font-size:21px}p{margin:10px 0}small{color:#566b67}a{color:teal}button,select{font:inherit;background:white;color:inherit;border:1px solid #abc2bb;border-radius:6px;padding:6px 12px;cursor:pointer}button.on{background:#123838;color:white}button:hover{border-color:#d1793d}.pane{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:12px 0}.card{border-radius:10px;background:#fffdf8;padding:16px;min-width:0}.legend{color:#087a77;font-weight:bold}.control{color:#b75016}img{width:100%;display:block}#hero{border-radius:6px}svg{width:100%;display:block}table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:center;padding:4px;border-bottom:1px solid #d9e0da}tr.active{background:#e2f0e8}tbody tr{cursor:pointer}#frames,#rounds{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}#thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#thumbs img{cursor:pointer}.note{color:#725739;font-size:14px}#predictions{margin:16px 0}#feedback{padding:10px;background:#efe9d9;border-radius:5px}#examples img{width:20%}#examples div{display:flex}#links{font-size:14px}button:focus-visible{outline:2px solid orange}@media(max-width:820px){.pane{grid-template-columns:1fr}}
+</style>
+<small>OUT OF VIEW　/　01　·　FULL OBSERVATION</small>
+<h1>烤箱观察实验　｜　跨轮经验</h1>
+<p>每轮 6 题，连续 8 轮。每次先看 4 帧全景，猜哪盘先金黄、在第几秒达到。模型不取盘。</p>
+<div class="pane"><div class="card"><select id="metric"><option value="correct">选盘正确率</option><option value="mae">首盘时间平均绝对误差（秒）</option><option value="joint">选盘正确且误差 ≤ 1 秒</option></select>
+<p><span class="legend">● 记忆与反馈</span>　<span class="legend control">● 独立作答</span></p><svg id="chart" viewBox="0 0 600 244"></svg><p id="totals"></p></div>
+<div class="card"><small>点击表格行复核相应轮次</small><table><thead><tr><th>轮次</th><th>记忆组</th><th>对照组</th></tr></thead><tbody id="table"></tbody></table><p id="half"></p></div></div>
+<h2>逐题回放</h2><div id="rounds"></div><select id="chain"></select> <button id="mirror">同轮镜像题</button> <button id="next">同一序列下一轮</button>
+<div class="pane"><div class="card"><img id="hero"><div id="frames"></div><div id="thumbs"></div></div>
+<div class="card"><small>目标色样　·　各轮共用</small><img style="max-width:270px" src="../gold3/gold.png"><div id="predictions"></div><div id="feedback"></div><p class="note">0–3 秒为模型实际输入。第一盘金黄的画面和实测答案只在下一轮起进入记忆。第二盘金黄的画面仅供审阅。</p><div id="links"></div></div></div>
+<details><summary>查看本题之前已交付的记忆</summary><div id="examples"></div></details>
+<p>单轮 6 题来自 3 对镜像题。两组使用完全相同的当前图片。误差按预测时间与实际第一盘金黄时刻计算，包含选错盘的预测。历史组包含过去的图片、回答和反馈，不能单独区分三者的贡献。</p>
+<a href="scores.csv">下载逐题记录</a>　<a href="scores.json">查看聚合数据</a>
+<script>
+const {summary:s,rows}={
+ "summary": {
+  "cost": "3.231738",
+  "tokens": 267316,
+  "calls": 96,
+  "overall": {
+   "memory": {
+    "n": 48,
+    "correct": 22,
+    "joint": 3,
+    "mae": 2.3,
+    "right": 24,
+    "invalid": 0
+   },
+   "control": {
+    "n": 48,
+    "correct": 24,
+    "joint": 4,
+    "mae": 6.07,
+    "right": 44,
+    "invalid": 0
+   }
+  },
+  "halves": [
+   {
+    "memory": {
+     "n": 24,
+     "correct": 13,
+     "joint": 1,
+     "mae": 2.79,
+     "right": 13,
+     "invalid": 0
+    },
+    "control": {
+     "n": 24,
+     "correct": 12,
+     "joint": 2,
+     "mae": 5.61,
+     "right": 22,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 24,
+     "correct": 9,
+     "joint": 2,
+     "mae": 1.82,
+     "right": 11,
+     "invalid": 0
+    },
+    "control": {
+     "n": 24,
+     "correct": 12,
+     "joint": 2,
+     "mae": 6.54,
+     "right": 22,
+     "invalid": 0
+    }
+   }
+  ],
+  "rounds": [
+   {
+    "memory": {
+     "n": 6,
+     "correct": 2,
+     "joint": 0,
+     "mae": 4.76,
+     "right": 5,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 3,
+     "joint": 0,
+     "mae": 7.09,
+     "right": 6,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 3,
+     "joint": 0,
+     "mae": 1.44,
+     "right": 4,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 3,
+     "joint": 0,
+     "mae": 3.65,
+     "right": 6,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 4,
+     "joint": 1,
+     "mae": 3.06,
+     "right": 3,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 3,
+     "joint": 0,
+     "mae": 4.91,
+     "right": 6,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 4,
+     "joint": 0,
+     "mae": 1.89,
+     "right": 1,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 3,
+     "joint": 2,
+     "mae": 6.79,
+     "right": 4,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 2,
+     "joint": 0,
+     "mae": 1.36,
+     "right": 3,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 3,
+     "joint": 2,
+     "mae": 3.82,
+     "right": 6,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 6,
+     "joint": 2,
+     "mae": 2.27,
+     "right": 3,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 2,
+     "joint": 0,
+     "mae": 12.62,
+     "right": 5,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 1,
+     "joint": 0,
+     "mae": 1.46,
+     "right": 2,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 4,
+     "joint": 0,
+     "mae": 5.88,
+     "right": 5,
+     "invalid": 0
+    }
+   },
+   {
+    "memory": {
+     "n": 6,
+     "correct": 0,
+     "joint": 0,
+     "mae": 2.18,
+     "right": 3,
+     "invalid": 0
+    },
+    "control": {
+     "n": 6,
+     "correct": 3,
+     "joint": 0,
+     "mae": 3.85,
+     "right": 6,
+     "invalid": 0
+    }
+   }
+  ],
+  "memoryPairs": 8,
+  "memoryByChain": [
+   [
+    2,
+    2
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    2,
+    1
+   ]
+  ],
+  "controlPairs": 2,
+  "controlByChain": [
+   [
+    2,
+    2
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    1,
+    3
+   ]
+  ],
+  "pairedWins": [
+   12,
+   14
+  ],
+  "afterFirst": {
+   "memory": {
+    "n": 42,
+    "correct": 20,
+    "joint": 3,
+    "mae": 1.95,
+    "right": 19,
+    "invalid": 0
+   },
+   "control": {
+    "n": 42,
+    "correct": 21,
+    "joint": 4,
+    "mae": 5.93,
+    "right": 38,
+    "invalid": 0
+   }
+  },
+  "priorMedianMAE": 2.11,
+  "priorMedianMAEbyHalf": [
+   2.33,
+   1.94
+  ],
+  "pairedTrend": [
+   1,
+   -3
+  ]
+ },
+ "rows": [
+  {
+   "round": 1,
+   "chain": 1,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 13.4459,
+   "memory": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": false,
+    "error": 10.5541,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": false,
+    "error": 10.5541,
+    "joint": false
+   },
+   "priorMedian": null
+  },
+  {
+   "round": 1,
+   "chain": 2,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 8.8331,
+   "memory": {
+    "side": "RIGHT",
+    "t": 15.0,
+    "correct": false,
+    "error": 6.1669,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 20.0,
+    "correct": false,
+    "error": 11.1669,
+    "joint": false
+   },
+   "priorMedian": null
+  },
+  {
+   "round": 1,
+   "chain": 3,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 13.4459,
+   "memory": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": true,
+    "error": 4.5541,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 15.0,
+    "correct": true,
+    "error": 1.5541,
+    "joint": false
+   },
+   "priorMedian": null
+  },
+  {
+   "round": 1,
+   "chain": 4,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 8.8331,
+   "memory": {
+    "side": "LEFT",
+    "t": 10.0,
+    "correct": false,
+    "error": 1.1669,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 13.0,
+    "correct": true,
+    "error": 4.1669,
+    "joint": false
+   },
+   "priorMedian": null
+  },
+  {
+   "round": 1,
+   "chain": 5,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 13.4473,
+   "memory": {
+    "side": "RIGHT",
+    "t": 15.0,
+    "correct": false,
+    "error": 1.5527,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": false,
+    "error": 4.5527,
+    "joint": false
+   },
+   "priorMedian": null
+  },
+  {
+   "round": 1,
+   "chain": 6,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 13.4473,
+   "memory": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": true,
+    "error": 4.5527,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": true,
+    "error": 10.5527,
+    "joint": false
+   },
+   "priorMedian": null
+  },
+  {
+   "round": 2,
+   "chain": 1,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 10.0602,
+   "memory": {
+    "side": "RIGHT",
+    "t": 11.5,
+    "correct": true,
+    "error": 1.4398,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": true,
+    "error": 1.9398,
+    "joint": false
+   },
+   "priorMedian": 13.45
+  },
+  {
+   "round": 2,
+   "chain": 2,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 10.0602,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.0,
+    "correct": true,
+    "error": 1.0602,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 10.0,
+    "correct": false,
+    "error": 0.0602,
+    "joint": false
+   },
+   "priorMedian": 8.83
+  },
+  {
+   "round": 2,
+   "chain": 3,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 11.5088,
+   "memory": {
+    "side": "RIGHT",
+    "t": 13.45,
+    "correct": false,
+    "error": 1.9412,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 23.0,
+    "correct": false,
+    "error": 11.4912,
+    "joint": false
+   },
+   "priorMedian": 13.45
+  },
+  {
+   "round": 2,
+   "chain": 4,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 11.5088,
+   "memory": {
+    "side": "RIGHT",
+    "t": 9.1,
+    "correct": true,
+    "error": 2.4088,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": true,
+    "error": 6.4912,
+    "joint": false
+   },
+   "priorMedian": 8.83
+  },
+  {
+   "round": 2,
+   "chain": 5,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 11.5422,
+   "memory": {
+    "side": "LEFT",
+    "t": 12.8,
+    "correct": false,
+    "error": 1.2578,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 13.0,
+    "correct": true,
+    "error": 1.4578,
+    "joint": false
+   },
+   "priorMedian": 13.45
+  },
+  {
+   "round": 2,
+   "chain": 6,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 11.5422,
+   "memory": {
+    "side": "RIGHT",
+    "t": 11.0,
+    "correct": false,
+    "error": 0.5422,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": false,
+    "error": 0.4578,
+    "joint": false
+   },
+   "priorMedian": 13.45
+  },
+  {
+   "round": 3,
+   "chain": 1,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 9.897,
+   "memory": {
+    "side": "LEFT",
+    "t": 11.8,
+    "correct": true,
+    "error": 1.903,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": false,
+    "error": 2.103,
+    "joint": false
+   },
+   "priorMedian": 11.754999999999999
+  },
+  {
+   "round": 3,
+   "chain": 2,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 13.7898,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.5,
+    "correct": false,
+    "error": 4.2898,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": true,
+    "error": 4.2102,
+    "joint": false
+   },
+   "priorMedian": 9.445
+  },
+  {
+   "round": 3,
+   "chain": 3,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 14.0956,
+   "memory": {
+    "side": "LEFT",
+    "t": 10.5,
+    "correct": true,
+    "error": 3.5956,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 21.0,
+    "correct": false,
+    "error": 6.9044,
+    "joint": false
+   },
+   "priorMedian": 12.48
+  },
+  {
+   "round": 3,
+   "chain": 4,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 14.0956,
+   "memory": {
+    "side": "RIGHT",
+    "t": 10.2,
+    "correct": true,
+    "error": 3.8956,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": true,
+    "error": 3.9044,
+    "joint": false
+   },
+   "priorMedian": 10.17
+  },
+  {
+   "round": 3,
+   "chain": 5,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 9.897,
+   "memory": {
+    "side": "RIGHT",
+    "t": 10.8,
+    "correct": true,
+    "error": 0.903,
+    "joint": true
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": true,
+    "error": 2.103,
+    "joint": false
+   },
+   "priorMedian": 12.495
+  },
+  {
+   "round": 3,
+   "chain": 6,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 13.7898,
+   "memory": {
+    "side": "RIGHT",
+    "t": 10.0,
+    "correct": false,
+    "error": 3.7898,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": false,
+    "error": 10.2102,
+    "joint": false
+   },
+   "priorMedian": 12.495
+  },
+  {
+   "round": 4,
+   "chain": 1,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 8.3894,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.1,
+    "correct": false,
+    "error": 0.7106,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 9.0,
+    "correct": true,
+    "error": 0.6106,
+    "joint": true
+   },
+   "priorMedian": 10.06
+  },
+  {
+   "round": 4,
+   "chain": 2,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 11.2439,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.5,
+    "correct": true,
+    "error": 1.7439,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": false,
+    "error": 0.7561,
+    "joint": false
+   },
+   "priorMedian": 10.06
+  },
+  {
+   "round": 4,
+   "chain": 3,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 11.2439,
+   "memory": {
+    "side": "LEFT",
+    "t": 13.5,
+    "correct": false,
+    "error": 2.2561,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": true,
+    "error": 0.7561,
+    "joint": true
+   },
+   "priorMedian": 13.45
+  },
+  {
+   "round": 4,
+   "chain": 4,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 15.0013,
+   "memory": {
+    "side": "RIGHT",
+    "t": 11.5,
+    "correct": true,
+    "error": 3.5013,
+    "joint": false
+   },
+   "control": {
+    "side": "LEFT",
+    "t": 19.0,
+    "correct": false,
+    "error": 3.9987,
+    "joint": false
+   },
+   "priorMedian": 11.51
+  },
+  {
+   "round": 4,
+   "chain": 5,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 8.3894,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.5,
+    "correct": true,
+    "error": 1.1106,
+    "joint": false
+   },
+   "control": {
+    "side": "LEFT",
+    "t": 10.0,
+    "correct": true,
+    "error": 1.6106,
+    "joint": false
+   },
+   "priorMedian": 11.54
+  },
+  {
+   "round": 4,
+   "chain": 6,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 15.0013,
+   "memory": {
+    "side": "LEFT",
+    "t": 13.0,
+    "correct": true,
+    "error": 2.0013,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 48.0,
+    "correct": false,
+    "error": 32.9987,
+    "joint": false
+   },
+   "priorMedian": 13.45
+  },
+  {
+   "round": 5,
+   "chain": 1,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 10.5056,
+   "memory": {
+    "side": "RIGHT",
+    "t": 9.4,
+    "correct": true,
+    "error": 1.1056,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 10.0,
+    "correct": true,
+    "error": 0.5056,
+    "joint": true
+   },
+   "priorMedian": 9.98
+  },
+  {
+   "round": 5,
+   "chain": 2,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 8.6553,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.5,
+    "correct": false,
+    "error": 0.8447,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 9.0,
+    "correct": true,
+    "error": 0.3447,
+    "joint": true
+   },
+   "priorMedian": 10.65
+  },
+  {
+   "round": 5,
+   "chain": 3,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 8.6553,
+   "memory": {
+    "side": "RIGHT",
+    "t": 11.5,
+    "correct": false,
+    "error": 2.8447,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 8.0,
+    "correct": false,
+    "error": 0.6553,
+    "joint": false
+   },
+   "priorMedian": 12.48
+  },
+  {
+   "round": 5,
+   "chain": 4,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 14.538,
+   "memory": {
+    "side": "RIGHT",
+    "t": 13.5,
+    "correct": false,
+    "error": 1.038,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": false,
+    "error": 9.462,
+    "joint": false
+   },
+   "priorMedian": 12.805
+  },
+  {
+   "round": 5,
+   "chain": 5,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 10.5056,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.2,
+    "correct": true,
+    "error": 1.3056,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 8.0,
+    "correct": false,
+    "error": 2.5056,
+    "joint": false
+   },
+   "priorMedian": 10.719999999999999
+  },
+  {
+   "round": 5,
+   "chain": 6,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 14.538,
+   "memory": {
+    "side": "LEFT",
+    "t": 13.5,
+    "correct": false,
+    "error": 1.038,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": true,
+    "error": 9.462,
+    "joint": false
+   },
+   "priorMedian": 13.62
+  },
+  {
+   "round": 6,
+   "chain": 1,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 13.6997,
+   "memory": {
+    "side": "RIGHT",
+    "t": 9.7,
+    "correct": true,
+    "error": 3.9997,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 35.0,
+    "correct": true,
+    "error": 21.3003,
+    "joint": false
+   },
+   "priorMedian": 10.06
+  },
+  {
+   "round": 6,
+   "chain": 2,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 12.8893,
+   "memory": {
+    "side": "LEFT",
+    "t": 10.5,
+    "correct": true,
+    "error": 2.3893,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 30.0,
+    "correct": false,
+    "error": 17.1107,
+    "joint": false
+   },
+   "priorMedian": 10.06
+  },
+  {
+   "round": 6,
+   "chain": 3,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 14.566,
+   "memory": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": true,
+    "error": 2.566,
+    "joint": false
+   },
+   "control": {
+    "side": "LEFT",
+    "t": 22.0,
+    "correct": false,
+    "error": 7.434,
+    "joint": false
+   },
+   "priorMedian": 11.51
+  },
+  {
+   "round": 6,
+   "chain": 4,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 12.8893,
+   "memory": {
+    "side": "RIGHT",
+    "t": 12.5,
+    "correct": true,
+    "error": 0.3893,
+    "joint": true
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 18.0,
+    "correct": true,
+    "error": 5.1107,
+    "joint": false
+   },
+   "priorMedian": 14.1
+  },
+  {
+   "round": 6,
+   "chain": 5,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 13.6997,
+   "memory": {
+    "side": "LEFT",
+    "t": 10.0,
+    "correct": true,
+    "error": 3.6997,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": false,
+    "error": 10.3003,
+    "joint": false
+   },
+   "priorMedian": 10.51
+  },
+  {
+   "round": 6,
+   "chain": 6,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 14.566,
+   "memory": {
+    "side": "LEFT",
+    "t": 14.0,
+    "correct": true,
+    "error": 0.566,
+    "joint": true
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 29.0,
+    "correct": false,
+    "error": 14.434,
+    "joint": false
+   },
+   "priorMedian": 13.79
+  },
+  {
+   "round": 7,
+   "chain": 1,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 10.1896,
+   "memory": {
+    "side": "RIGHT",
+    "t": 9.2,
+    "correct": false,
+    "error": 0.9896,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": false,
+    "error": 1.8104,
+    "joint": false
+   },
+   "priorMedian": 10.285
+  },
+  {
+   "round": 7,
+   "chain": 2,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 12.1849,
+   "memory": {
+    "side": "LEFT",
+    "t": 10.5,
+    "correct": false,
+    "error": 1.6849,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 23.0,
+    "correct": true,
+    "error": 10.8151,
+    "joint": false
+   },
+   "priorMedian": 10.65
+  },
+  {
+   "round": 7,
+   "chain": 3,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 10.1896,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.5,
+    "correct": false,
+    "error": 0.6896,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": true,
+    "error": 1.8104,
+    "joint": false
+   },
+   "priorMedian": 12.48
+  },
+  {
+   "round": 7,
+   "chain": 4,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 14.0058,
+   "memory": {
+    "side": "RIGHT",
+    "t": 11.5,
+    "correct": false,
+    "error": 2.5058,
+    "joint": false
+   },
+   "control": {
+    "side": "LEFT",
+    "t": 12.0,
+    "correct": true,
+    "error": 2.0058,
+    "joint": false
+   },
+   "priorMedian": 13.495000000000001
+  },
+  {
+   "round": 7,
+   "chain": 5,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 12.1849,
+   "memory": {
+    "side": "LEFT",
+    "t": 9.3,
+    "correct": true,
+    "error": 2.8849,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 28.0,
+    "correct": false,
+    "error": 15.8151,
+    "joint": false
+   },
+   "priorMedian": 11.024999999999999
+  },
+  {
+   "round": 7,
+   "chain": 6,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 14.0058,
+   "memory": {
+    "side": "LEFT",
+    "t": 14.0,
+    "correct": false,
+    "error": 0.0058,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 11.0,
+    "correct": true,
+    "error": 3.0058,
+    "joint": false
+   },
+   "priorMedian": 14.165
+  },
+  {
+   "round": 8,
+   "chain": 1,
+   "pair": 2,
+   "truth": "LEFT",
+   "gold": 11.7833,
+   "memory": {
+    "side": "RIGHT",
+    "t": 9.2,
+    "correct": false,
+    "error": 2.5833,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 24.0,
+    "correct": false,
+    "error": 12.2167,
+    "joint": false
+   },
+   "priorMedian": 10.19
+  },
+  {
+   "round": 8,
+   "chain": 2,
+   "pair": 1,
+   "truth": "LEFT",
+   "gold": 8.6795,
+   "memory": {
+    "side": "RIGHT",
+    "t": 10.5,
+    "correct": false,
+    "error": 1.8205,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 9.0,
+    "correct": false,
+    "error": 0.3205,
+    "joint": false
+   },
+   "priorMedian": 11.24
+  },
+  {
+   "round": 8,
+   "chain": 3,
+   "pair": 2,
+   "truth": "RIGHT",
+   "gold": 11.7833,
+   "memory": {
+    "side": "LEFT",
+    "t": 11.5,
+    "correct": false,
+    "error": 0.2833,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 15.0,
+    "correct": true,
+    "error": 3.2167,
+    "joint": false
+   },
+   "priorMedian": 11.51
+  },
+  {
+   "round": 8,
+   "chain": 4,
+   "pair": 0,
+   "truth": "LEFT",
+   "gold": 9.169,
+   "memory": {
+    "side": "RIGHT",
+    "t": 11.8,
+    "correct": false,
+    "error": 2.631,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 9.0,
+    "correct": false,
+    "error": 0.169,
+    "joint": false
+   },
+   "priorMedian": 14.01
+  },
+  {
+   "round": 8,
+   "chain": 5,
+   "pair": 1,
+   "truth": "RIGHT",
+   "gold": 8.6795,
+   "memory": {
+    "side": "LEFT",
+    "t": 10.6,
+    "correct": false,
+    "error": 1.9205,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 13.0,
+    "correct": true,
+    "error": 4.3205,
+    "joint": false
+   },
+   "priorMedian": 11.54
+  },
+  {
+   "round": 8,
+   "chain": 6,
+   "pair": 0,
+   "truth": "RIGHT",
+   "gold": 9.169,
+   "memory": {
+    "side": "LEFT",
+    "t": 13.0,
+    "correct": false,
+    "error": 3.831,
+    "joint": false
+   },
+   "control": {
+    "side": "RIGHT",
+    "t": 12.0,
+    "correct": true,
+    "error": 2.831,
+    "joint": false
+   },
+   "priorMedian": 14.01
+  }
+ ]
+},design=[
+  {
+    "chain": 1,
+    "round": 1,
+    "pair": 0,
+    "marks": [
+      [
+        0.037496441645026586,
+        0.04865439724937546,
+        0.09260425146992665,
+        0.16934600430668012
+      ],
+      [
+        0.037496441645026586,
+        0.08144629586557776,
+        0.12539615008612895,
+        0.16934600430668012
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 13.44587802077642,
+    "other": 21.239764464530374
+  },
+  {
+    "chain": 2,
+    "round": 1,
+    "pair": 2,
+    "marks": [
+      [
+        0.06757590583765553,
+        0.17200560379926305,
+        0.23159431902744054,
+        0.24634205152218797
+      ],
+      [
+        0.06757590583765553,
+        0.127164621065833,
+        0.18675333629401047,
+        0.24634205152218797
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 8.833061696860176,
+    "other": 13.222487074305741
+  },
+  {
+    "chain": 3,
+    "round": 1,
+    "pair": 0,
+    "marks": [
+      [
+        0.037496441645026586,
+        0.08144629586557776,
+        0.12539615008612895,
+        0.16934600430668012
+      ],
+      [
+        0.037496441645026586,
+        0.04865439724937546,
+        0.09260425146992665,
+        0.16934600430668012
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 13.44587802077642,
+    "other": 21.239764464530374
+  },
+  {
+    "chain": 4,
+    "round": 1,
+    "pair": 2,
+    "marks": [
+      [
+        0.06757590583765553,
+        0.127164621065833,
+        0.18675333629401047,
+        0.24634205152218797
+      ],
+      [
+        0.06757590583765553,
+        0.17200560379926305,
+        0.23159431902744054,
+        0.24634205152218797
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 8.833061696860176,
+    "other": 13.222487074305741
+  },
+  {
+    "chain": 5,
+    "round": 1,
+    "pair": 1,
+    "marks": [
+      [
+        0.035230950735766854,
+        0.044086890902714324,
+        0.0873853812789029,
+        0.16512642186433257
+      ],
+      [
+        0.035230950735766854,
+        0.07852944111195542,
+        0.121827931488144,
+        0.16512642186433257
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 13.447299640228755,
+    "other": 21.757788973303747
+  },
+  {
+    "chain": 6,
+    "round": 1,
+    "pair": 1,
+    "marks": [
+      [
+        0.035230950735766854,
+        0.07852944111195542,
+        0.121827931488144,
+        0.16512642186433257
+      ],
+      [
+        0.035230950735766854,
+        0.044086890902714324,
+        0.0873853812789029,
+        0.16512642186433257
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 13.447299640228755,
+    "other": 21.757788973303747
+  },
+  {
+    "chain": 1,
+    "round": 2,
+    "pair": 0,
+    "marks": [
+      [
+        0.0506023887291482,
+        0.10590757335014322,
+        0.16121275797113827,
+        0.2165179425921333
+      ],
+      [
+        0.0506023887291482,
+        0.0643736992962177,
+        0.11967888391721274,
+        0.2165179425921333
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 10.060220874459336,
+    "other": 15.362405951721886
+  },
+  {
+    "chain": 2,
+    "round": 2,
+    "pair": 0,
+    "marks": [
+      [
+        0.0506023887291482,
+        0.0643736992962177,
+        0.11967888391721274,
+        0.2165179425921333
+      ],
+      [
+        0.0506023887291482,
+        0.10590757335014322,
+        0.16121275797113827,
+        0.2165179425921333
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 10.060220874459336,
+    "other": 15.362405951721886
+  },
+  {
+    "chain": 3,
+    "round": 2,
+    "pair": 1,
+    "marks": [
+      [
+        0.0243225898815197,
+        0.03017389250400234,
+        0.07968848360688455,
+        0.17286636319016635
+      ],
+      [
+        0.0243225898815197,
+        0.07383718098440191,
+        0.12335177208728412,
+        0.17286636319016635
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 11.508823076575316,
+    "other": 19.01213045215744
+  },
+  {
+    "chain": 4,
+    "round": 2,
+    "pair": 1,
+    "marks": [
+      [
+        0.0243225898815197,
+        0.07383718098440191,
+        0.12335177208728412,
+        0.17286636319016635
+      ],
+      [
+        0.0243225898815197,
+        0.03017389250400234,
+        0.07968848360688455,
+        0.17286636319016635
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 11.508823076575316,
+    "other": 19.01213045215744
+  },
+  {
+    "chain": 5,
+    "round": 2,
+    "pair": 2,
+    "marks": [
+      [
+        0.04803354377671845,
+        0.09708647163306078,
+        0.1461393994894031,
+        0.19519232734574543
+      ],
+      [
+        0.04803354377671845,
+        0.05985937494596553,
+        0.10891230280230785,
+        0.19519232734574543
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 11.542176309472246,
+    "other": 18.02497840279972
+  },
+  {
+    "chain": 6,
+    "round": 2,
+    "pair": 2,
+    "marks": [
+      [
+        0.04803354377671845,
+        0.05985937494596553,
+        0.10891230280230785,
+        0.19519232734574543
+      ],
+      [
+        0.04803354377671845,
+        0.09708647163306078,
+        0.1461393994894031,
+        0.19519232734574543
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 11.542176309472246,
+    "other": 18.02497840279972
+  },
+  {
+    "chain": 1,
+    "round": 3,
+    "pair": 2,
+    "marks": [
+      [
+        0.06471534815799257,
+        0.08341899288888954,
+        0.13940693362123097,
+        0.23267917035501678
+      ],
+      [
+        0.06471534815799257,
+        0.12070328889033398,
+        0.1766912296226754,
+        0.23267917035501678
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 9.897037067402456,
+    "other": 14.490011343475878
+  },
+  {
+    "chain": 2,
+    "round": 3,
+    "pair": 0,
+    "marks": [
+      [
+        0.08244534755053008,
+        0.12351642597963113,
+        0.16458750440873215,
+        0.20565858283783323
+      ],
+      [
+        0.08244534755053008,
+        0.14832744689742813,
+        0.18939852532652915,
+        0.20565858283783323
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 13.789782808262714,
+    "other": 20.307885989225436
+  },
+  {
+    "chain": 3,
+    "round": 3,
+    "pair": 1,
+    "marks": [
+      [
+        0.07816791947804644,
+        0.14656605837132378,
+        0.18265441491490314,
+        0.18643298910878447
+      ],
+      [
+        0.07816791947804644,
+        0.11425627602162577,
+        0.15034463256520514,
+        0.18643298910878447
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 14.095587387431541,
+    "other": 24.029428877194505
+  },
+  {
+    "chain": 4,
+    "round": 3,
+    "pair": 1,
+    "marks": [
+      [
+        0.07816791947804644,
+        0.11425627602162577,
+        0.15034463256520514,
+        0.18643298910878447
+      ],
+      [
+        0.07816791947804644,
+        0.14656605837132378,
+        0.18265441491490314,
+        0.18643298910878447
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 14.095587387431541,
+    "other": 24.029428877194505
+  },
+  {
+    "chain": 5,
+    "round": 3,
+    "pair": 2,
+    "marks": [
+      [
+        0.06471534815799257,
+        0.12070328889033398,
+        0.1766912296226754,
+        0.23267917035501678
+      ],
+      [
+        0.06471534815799257,
+        0.08341899288888954,
+        0.13940693362123097,
+        0.23267917035501678
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 9.897037067402456,
+    "other": 14.490011343475878
+  },
+  {
+    "chain": 6,
+    "round": 3,
+    "pair": 0,
+    "marks": [
+      [
+        0.08244534755053008,
+        0.14832744689742813,
+        0.18939852532652915,
+        0.20565858283783323
+      ],
+      [
+        0.08244534755053008,
+        0.12351642597963113,
+        0.16458750440873215,
+        0.20565858283783323
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 13.789782808262714,
+    "other": 20.307885989225436
+  },
+  {
+    "chain": 1,
+    "round": 4,
+    "pair": 1,
+    "marks": [
+      [
+        0.05488890720784567,
+        0.11764933438741537,
+        0.18040976156698507,
+        0.24317018874655477
+      ],
+      [
+        0.05488890720784567,
+        0.16938695052792083,
+        0.23214737770749053,
+        0.24317018874655477
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 8.389389287715629,
+    "other": 12.83222319962934
+  },
+  {
+    "chain": 2,
+    "round": 4,
+    "pair": 0,
+    "marks": [
+      [
+        0.0635731842380115,
+        0.07676090817664265,
+        0.12573509824225165,
+        0.2104957544348386
+      ],
+      [
+        0.0635731842380115,
+        0.11254737430362052,
+        0.16152156436922954,
+        0.2104957544348386
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 11.243926431211566,
+    "other": 17.26793608994448
+  },
+  {
+    "chain": 3,
+    "round": 4,
+    "pair": 0,
+    "marks": [
+      [
+        0.0635731842380115,
+        0.11254737430362052,
+        0.16152156436922954,
+        0.2104957544348386
+      ],
+      [
+        0.0635731842380115,
+        0.07676090817664265,
+        0.12573509824225165,
+        0.2104957544348386
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 11.243926431211566,
+    "other": 17.26793608994448
+  },
+  {
+    "chain": 4,
+    "round": 4,
+    "pair": 2,
+    "marks": [
+      [
+        0.08783802609903552,
+        0.12497475616711762,
+        0.16211148623519972,
+        0.1992482163032818
+      ],
+      [
+        0.08783802609903552,
+        0.14840457356265366,
+        0.18554130363073576,
+        0.1992482163032818
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 15.00133555042784,
+    "other": 22.57306036124399
+  },
+  {
+    "chain": 5,
+    "round": 4,
+    "pair": 1,
+    "marks": [
+      [
+        0.05488890720784567,
+        0.16938695052792083,
+        0.23214737770749053,
+        0.24317018874655477
+      ],
+      [
+        0.05488890720784567,
+        0.11764933438741537,
+        0.18040976156698507,
+        0.24317018874655477
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 8.389389287715629,
+    "other": 12.83222319962934
+  },
+  {
+    "chain": 6,
+    "round": 4,
+    "pair": 2,
+    "marks": [
+      [
+        0.08783802609903552,
+        0.14840457356265366,
+        0.18554130363073576,
+        0.1992482163032818
+      ],
+      [
+        0.08783802609903552,
+        0.12497475616711762,
+        0.16211148623519972,
+        0.1992482163032818
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 15.00133555042784,
+    "other": 22.57306036124399
+  },
+  {
+    "chain": 1,
+    "round": 5,
+    "pair": 1,
+    "marks": [
+      [
+        0.060721182175234936,
+        0.11270406623314776,
+        0.16468695029106056,
+        0.2166698343489734
+      ],
+      [
+        0.060721182175234936,
+        0.07364502867019564,
+        0.12562791272810844,
+        0.2166698343489734
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 10.505612820577397,
+    "other": 16.145200127147444
+  },
+  {
+    "chain": 2,
+    "round": 5,
+    "pair": 0,
+    "marks": [
+      [
+        0.03696094342361722,
+        0.10291564071359935,
+        0.16887033800358148,
+        0.2348250352935636
+      ],
+      [
+        0.03696094342361722,
+        0.05606664267556397,
+        0.1220213399655461,
+        0.2348250352935636
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 8.655288241320973,
+    "other": 12.672357511721723
+  },
+  {
+    "chain": 3,
+    "round": 5,
+    "pair": 0,
+    "marks": [
+      [
+        0.03696094342361722,
+        0.05606664267556397,
+        0.1220213399655461,
+        0.2348250352935636
+      ],
+      [
+        0.03696094342361722,
+        0.10291564071359935,
+        0.16887033800358148,
+        0.2348250352935636
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 8.655288241320973,
+    "other": 12.672357511721723
+  },
+  {
+    "chain": 4,
+    "round": 5,
+    "pair": 2,
+    "marks": [
+      [
+        0.05037315992736732,
+        0.1181840128131829,
+        0.1604064928793518,
+        0.17704060012587405
+      ],
+      [
+        0.05037315992736732,
+        0.09259563999353623,
+        0.13481812005970514,
+        0.17704060012587405
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 14.537953976228103,
+    "other": 21.530377620148787
+  },
+  {
+    "chain": 5,
+    "round": 5,
+    "pair": 1,
+    "marks": [
+      [
+        0.060721182175234936,
+        0.07364502867019564,
+        0.12562791272810844,
+        0.2166698343489734
+      ],
+      [
+        0.060721182175234936,
+        0.11270406623314776,
+        0.16468695029106056,
+        0.2166698343489734
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 10.505612820577397,
+    "other": 16.145200127147444
+  },
+  {
+    "chain": 6,
+    "round": 5,
+    "pair": 2,
+    "marks": [
+      [
+        0.05037315992736732,
+        0.09259563999353623,
+        0.13481812005970514,
+        0.17704060012587405
+      ],
+      [
+        0.05037315992736732,
+        0.1181840128131829,
+        0.1604064928793518,
+        0.17704060012587405
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 14.537953976228103,
+    "other": 21.530377620148787
+  },
+  {
+    "chain": 1,
+    "round": 6,
+    "pair": 2,
+    "marks": [
+      [
+        0.05571536170839637,
+        0.09537491612505071,
+        0.13503447054170506,
+        0.1746940249583594
+      ],
+      [
+        0.05571536170839637,
+        0.12938719149756986,
+        0.1690467459142242,
+        0.1746940249583594
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 13.699679102037747,
+    "other": 22.87578905508538
+  },
+  {
+    "chain": 2,
+    "round": 6,
+    "pair": 1,
+    "marks": [
+      [
+        0.09265454797406733,
+        0.10036286443048534,
+        0.13957290957703491,
+        0.21028468341371606
+      ],
+      [
+        0.09265454797406733,
+        0.1318645931206169,
+        0.17107463826716648,
+        0.21028468341371606
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 12.889276615812454,
+    "other": 20.834416891183967
+  },
+  {
+    "chain": 3,
+    "round": 6,
+    "pair": 0,
+    "marks": [
+      [
+        0.050922003105942235,
+        0.09285989784024216,
+        0.1347977925745421,
+        0.17673568730884204
+      ],
+      [
+        0.050922003105942235,
+        0.11863413751310152,
+        0.16057203224740146,
+        0.17673568730884204
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 14.566033009957671,
+    "other": 21.674298905313616
+  },
+  {
+    "chain": 4,
+    "round": 6,
+    "pair": 1,
+    "marks": [
+      [
+        0.09265454797406733,
+        0.1318645931206169,
+        0.17107463826716648,
+        0.21028468341371606
+      ],
+      [
+        0.09265454797406733,
+        0.10036286443048534,
+        0.13957290957703491,
+        0.21028468341371606
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 12.889276615812454,
+    "other": 20.834416891183967
+  },
+  {
+    "chain": 5,
+    "round": 6,
+    "pair": 2,
+    "marks": [
+      [
+        0.05571536170839637,
+        0.12938719149756986,
+        0.1690467459142242,
+        0.1746940249583594
+      ],
+      [
+        0.05571536170839637,
+        0.09537491612505071,
+        0.13503447054170506,
+        0.1746940249583594
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 13.699679102037747,
+    "other": 22.87578905508538
+  },
+  {
+    "chain": 6,
+    "round": 6,
+    "pair": 0,
+    "marks": [
+      [
+        0.050922003105942235,
+        0.11863413751310152,
+        0.16057203224740146,
+        0.17673568730884204
+      ],
+      [
+        0.050922003105942235,
+        0.09285989784024216,
+        0.1347977925745421,
+        0.17673568730884204
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 14.566033009957671,
+    "other": 21.674298905313616
+  },
+  {
+    "chain": 1,
+    "round": 7,
+    "pair": 0,
+    "marks": [
+      [
+        0.07650321756375991,
+        0.09670774529869264,
+        0.1505947202491812,
+        0.23816414241522552
+      ],
+      [
+        0.07650321756375991,
+        0.13039019251424844,
+        0.184277167464737,
+        0.23816414241522552
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 10.18960601073903,
+    "other": 14.68352175159961
+  },
+  {
+    "chain": 2,
+    "round": 7,
+    "pair": 1,
+    "marks": [
+      [
+        0.08530963974147637,
+        0.12633471760610937,
+        0.1673597954707424,
+        0.20838487333537542
+      ],
+      [
+        0.08530963974147637,
+        0.16196100174229341,
+        0.20298607960692644,
+        0.20838487333537542
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 12.18493550909189,
+    "other": 20.161157353183228
+  },
+  {
+    "chain": 3,
+    "round": 7,
+    "pair": 0,
+    "marks": [
+      [
+        0.07650321756375991,
+        0.13039019251424844,
+        0.184277167464737,
+        0.23816414241522552
+      ],
+      [
+        0.07650321756375991,
+        0.09670774529869264,
+        0.1505947202491812,
+        0.23816414241522552
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 10.18960601073903,
+    "other": 14.68352175159961
+  },
+  {
+    "chain": 4,
+    "round": 7,
+    "pair": 2,
+    "marks": [
+      [
+        0.054215309279768156,
+        0.07097952605805383,
+        0.11414793235656578,
+        0.183720528175304
+      ],
+      [
+        0.054215309279768156,
+        0.0973837155782801,
+        0.14055212187679206,
+        0.183720528175304
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 14.005751194862157,
+    "other": 20.737478522299174
+  },
+  {
+    "chain": 5,
+    "round": 7,
+    "pair": 1,
+    "marks": [
+      [
+        0.08530963974147637,
+        0.16196100174229341,
+        0.20298607960692644,
+        0.20838487333537542
+      ],
+      [
+        0.08530963974147637,
+        0.12633471760610937,
+        0.1673597954707424,
+        0.20838487333537542
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 12.18493550909189,
+    "other": 20.161157353183228
+  },
+  {
+    "chain": 6,
+    "round": 7,
+    "pair": 2,
+    "marks": [
+      [
+        0.054215309279768156,
+        0.0973837155782801,
+        0.14055212187679206,
+        0.183720528175304
+      ],
+      [
+        0.054215309279768156,
+        0.07097952605805383,
+        0.11414793235656578,
+        0.183720528175304
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 14.005751194862157,
+    "other": 20.737478522299174
+  },
+  {
+    "chain": 1,
+    "round": 8,
+    "pair": 2,
+    "marks": [
+      [
+        0.04739081076968642,
+        0.13071555159765552,
+        0.18066995145979287,
+        0.1972540103560984
+      ],
+      [
+        0.04739081076968642,
+        0.09734521063182375,
+        0.1472996104939611,
+        0.1972540103560984
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 11.783285334433264,
+    "other": 17.650660925354586
+  },
+  {
+    "chain": 2,
+    "round": 8,
+    "pair": 1,
+    "marks": [
+      [
+        0.04084138114813192,
+        0.054847147192914066,
+        0.11860662051167067,
+        0.23211980110440178
+      ],
+      [
+        0.04084138114813192,
+        0.10460085446688853,
+        0.16836032778564514,
+        0.23211980110440178
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 8.679521037755853,
+    "other": 13.111446404456716
+  },
+  {
+    "chain": 3,
+    "round": 8,
+    "pair": 2,
+    "marks": [
+      [
+        0.04739081076968642,
+        0.09734521063182375,
+        0.1472996104939611,
+        0.1972540103560984
+      ],
+      [
+        0.04739081076968642,
+        0.13071555159765552,
+        0.18066995145979287,
+        0.1972540103560984
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 11.783285334433264,
+    "other": 17.650660925354586
+  },
+  {
+    "chain": 4,
+    "round": 8,
+    "pair": 0,
+    "marks": [
+      [
+        0.054435056864870476,
+        0.062330211723238674,
+        0.11967550534557769,
+        0.22647093773188748
+      ],
+      [
+        0.054435056864870476,
+        0.11178035048720948,
+        0.1691256441095485,
+        0.22647093773188748
+      ]
+    ],
+    "truth": "LEFT",
+    "gold": 9.169015293529878,
+    "other": 14.488696178087666
+  },
+  {
+    "chain": 5,
+    "round": 8,
+    "pair": 1,
+    "marks": [
+      [
+        0.04084138114813192,
+        0.10460085446688853,
+        0.16836032778564514,
+        0.23211980110440178
+      ],
+      [
+        0.04084138114813192,
+        0.054847147192914066,
+        0.11860662051167067,
+        0.23211980110440178
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 8.679521037755853,
+    "other": 13.111446404456716
+  },
+  {
+    "chain": 6,
+    "round": 8,
+    "pair": 0,
+    "marks": [
+      [
+        0.054435056864870476,
+        0.11178035048720948,
+        0.1691256441095485,
+        0.22647093773188748
+      ],
+      [
+        0.054435056864870476,
+        0.062330211723238674,
+        0.11967550534557769,
+        0.22647093773188748
+      ]
+    ],
+    "truth": "RIGHT",
+    "gold": 9.169015293529878,
+    "other": 14.488696178087666
+  }
+],$=id=>document.getElementById(id)
+let round=1,c=1,idx=0
+const size=(a,k)=>k==='mae'?a[k]:100*a[k]/a.n,fmt=(a,k)=>k==='mae'?a[k]+' 秒':a[k]+'/'+a.n+' ('+Math.round(size(a,k))+'%)'
+function plot(){
+ const k=$('metric').value,top=k==='mae'?Math.ceil(Math.max(...s.rounds.flatMap(x=>[x.memory.mae,x.control.mae]))):100
+ let svg='',x=i=>56+i*73,y=n=>205-180*n/top
+ for(let i=0;i<=4;i++){let n=top*i/4;svg+='<path stroke="#d9e0da" d="M45 '+y(n)+'H580"/><text x="37" text-anchor="end" y="'+(y(n)+5)+'">'+(+n.toFixed(2))+'</text>'}
+ for(let i=0;i<8;i++)svg+='<text text-anchor="middle" x="'+x(i)+'" y="232">'+(i+1)+'</text>'
+ for(let [m,col] of [['control','#b75016'],['memory','#087a77']]){
+ let points=s.rounds.map((a,i)=>[x(i),y(size(a[m],k))])
+ svg+='<polyline stroke="'+col+'" stroke-width="3" fill="none" points="'+points.join(' ')+'"/>'
+ points.forEach(([a,b],i)=>svg+='<circle fill="'+col+'" cx="'+a+'" cy="'+b+'" r="'+(m==='control'?7:4)+'"><title>第 '+(i+1)+' 轮　'+fmt(s.rounds[i][m],k)+'</title></circle>')
+ }
+ $('chart').innerHTML=svg;$('table').replaceChildren()
+ s.rounds.forEach((a,i)=>{let tr=$('table').insertRow();tr.className=round===i+1?'active':'';tr.onclick=()=>{round=i+1;load()};for(let v of [i+1,fmt(a.memory,k),fmt(a.control,k)])tr.insertCell().textContent=v})
+ $('totals').textContent='总体　记忆组 '+fmt(s.overall.memory,k)+'　对照组 '+fmt(s.overall.control,k)
+ $('half').innerHTML=['memory','control'].map((m,i)=>(i?'对照':'记忆')+'　'+s.halves.map(a=>fmt(a[m],k)).join(' → ')).join('<br>')
+}
+function buttons(name,labels,active,fn){$(name).replaceChildren();labels.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.className=i===active?'on':'';b.onclick=()=>fn(i);$(name).appendChild(b)})}
+const path=(a,i)=>'frames/'+a.chain+'-'+a.round+'/'+i+'.png',side=v=>v==='LEFT'?'左盘':v==='RIGHT'?'右盘':'格式错误'
+function load(){plot();idx=(round-1)*6+c-1;let a=rows[idx];$('chain').value=c
+ buttons('rounds',s.rounds.map((_,i)=>'第 '+(i+1)+' 轮'),round-1,i=>{round=i+1;load()})
+ function show(i){$('hero').src=path(a,i);buttons('frames',['0 秒','1 秒','2 秒','3 秒','首盘金黄','次盘金黄'],i,show)}
+ show(3);$('thumbs').replaceChildren()
+ for(let i=0;i<4;i++){const img=new Image();img.src=path(a,i);img.onclick=()=>show(i);$('thumbs').appendChild(img)}
+ $('predictions').innerHTML=['memory','control'].map((m,i)=>'<p>'+(i?'对照组':'记忆组')+'　'+side(a[m].side)+'　'+a[m].t+' 秒　'+(a[m].correct?'选对':'选错')+'</p>').join('')
+ $('feedback').textContent='实际　'+side(a.truth)+'先成熟 · '+a.gold.toFixed(2)+' 秒，另一盘 '+design[idx].other.toFixed(2)+' 秒'
+ $('links').innerHTML=['memory','control'].map((m,i)=>'<a href="'+m+'/'+c+'-'+round+'.request.json">'+(i?'对照组':'记忆组')+'输入</a>').join('　')
+ $('examples').innerHTML=rows.filter(t=>t.chain===c&&t.round<round).map(t=>'<p>第 '+t.round+' 轮　回答 '+side(t.memory.side)+' '+t.memory.t+' 秒，实际 '+side(t.truth)+' '+t.gold.toFixed(2)+' 秒</p><div>'+[0,1,2,3,4].map(i=>'<img loading="lazy" src="'+path(t,i)+'">').join('')+'</div>').join('')||'首轮没有历史。'
+}
+for(let i=1;i<=6;i++)$('chain').add(new Option('序列 '+i,i))
+$('metric').onchange=plot;$('chain').onchange=()=>{c=+$('chain').value;load()};$('next').onclick=()=>{round=round%8+1;load()}
+$('mirror').onclick=()=>{c=rows.find(x=>x.round===round&&x.chain!==c&&x.pair===rows[idx].pair).chain;load()};load()
+</script></html>

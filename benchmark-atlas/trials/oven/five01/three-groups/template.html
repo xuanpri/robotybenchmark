@@ -1,0 +1,60 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>01 · 五盘烤箱｜三组观察</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ed;color:#153735;font:16px/1.55 system-ui;margin:28px auto;width:94%;max-width:1230px}h1{margin:5px 0;font-size:30px;letter-spacing:-.03em}h2{font-size:20px;margin:0 0 6px}small{color:#516864}a{color:#127370}p{margin:8px 0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}article{background:#fffefa;padding:18px;border-radius:12px;min-width:0}svg,img{width:100%;display:block}svg{font-size:13px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 4px;text-align:center;border-bottom:1px solid #dce2df}button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #b9cbc6;border-radius:6px;padding:6px 10px;margin:3px}button.on{background:#153735;color:white}button:hover{outline:1px solid #609489}#legend span{display:inline-block;margin-right:20px;font-weight:650}.active{background:#e8f3ef}tbody tr{cursor:pointer}.scroll{overflow:auto}#status{background:#e4ede8;padding:9px}#history div{display:flex}#history img{width:25%}summary{cursor:pointer;margin:12px 0}#pic{border-radius:8px}#frames{margin:8px 0}#detail{font-size:14px}@media(max-width:880px){section{grid-template-columns:1fr}body{font-size:14px}table{font-size:13px}}
+</style>
+<small>BENCHMARK ATLAS　 /　01　·　FULL　 /　8 轮 × 5 题 × 3 组</small>
+<h1>五盘烤箱　｜　模型能从反馈中学到什么？</h1>
+<p id="legend"></p>
+<section><article><h2>① 哪盘先成熟</h2><small>每轮 5 题，选盘命中率越高越好。虚线为随机猜测的 20%。</small><svg id="hits" viewBox="0 0 510 240"></svg><div id="hitsText"></div></article>
+<article><h2>② 第几秒首次成熟</h2><small>预测时间与实际首盘时间的平均绝对误差，越低越好。含选错盘的题。</small><svg id="mae" viewBox="0 0 510 240"></svg><div id="maeText"></div></article></section>
+<article><h2>逐轮成绩</h2><small>点击某轮查看五道题。各组共用开局四帧，模型在作答前看不到当轮结果。</small>
+<div class=scroll><table><thead><tr><th rowspan=2>轮次</th><th colspan=3>选盘命中数</th><th colspan=3>平均绝对误差（秒）</th></tr><tr id=head></tr></thead><tbody id=rounds></tbody></table></div>
+<p id="base"></p></article>
+<section><article><h2 id=caption></h2><div id=questions></div><img id=pic><div id=frames></div><div id=status></div></article>
+<article><h2>同题预测</h2><table id=detail></table><p id=times></p><img src="../../gold3/gold.png" style="max-width:260px"><small>每组共用的金黄色参考图</small><p id=files></p></article></section>
+<article><details><summary>查看本题所属序列之前的观测及反馈</summary><div id=history></div></details>
+<p>每条序列独立记忆。两组历史均含过往开局四帧和该组自己的预测，仅反馈组再收到往题正确盘号和秒数。首轮没有历史。图表中重叠的点做了轻微水平错位。</p>
+<a href="scores.csv">逐题成绩 CSV</a>　<a href="scores.json">统计 JSON</a>　<a href="design.json">随机配置</a>　<a href="方法.md">实验说明</a></article>
+<script>
+const {summary:s,rows}=DATASET,$=id=>document.getElementById(id)
+const modes=['control','history','feedback'],names=['无历史','历史无答案','历史有答案'],colors=['#566681','#bd5829','#00766e']
+let r=1,c=1,frame=3
+$('legend').innerHTML=names.map((n,i)=>'<span style="color:'+colors[i]+'">● '+n+'</span>').join('')
+$('head').innerHTML=[...names,...names].map((n,i)=>'<th style="color:'+colors[i%3]+'">'+n+'</th>').join('')
+function chart(k){
+ const max=k==='hits'?100:Math.ceil(Math.max(...s.rounds.flatMap(v=>modes.map(m=>v[m][k])))/4)*4
+ let svg='',x=i=>48+i*62,y=v=>204-180*v/max,val=a=>k==='hits'?100*a.hits/a.n:a.mae
+ for(let i=0;i<=5;i++){let t=max*i/5;svg+='<path stroke="#dde5df" d="M38 '+y(t)+' H500"/><text x="33" text-anchor="end" y="'+(y(t)+4)+'">'+(+t.toFixed(1))+(k==='hits'?'%':'')+'</text>'}
+ if(k==='hits')svg+='<path stroke="#70766b" stroke-dasharray="4 5" d="M38 '+y(20)+' H500"/>'
+ for(let i=0;i<8;i++)svg+='<text x="'+x(i)+'" text-anchor="middle" y="227">'+(i+1)+'</text>'
+ modes.forEach((m,j)=>{
+ let pts=s.rounds.map((v,i)=>[x(i)+(j-1)*5,y(val(v[m]))])
+ svg+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2.3" points="'+pts.join(' ')+'"/>'
+ pts.forEach(([px,py],i)=>svg+='<circle cx="'+px+'" cy="'+py+'" r="4.5" fill="'+colors[j]+'"><title>'+names[j]+' · 第 '+(i+1)+' 轮　'+val(s.rounds[i][m]).toFixed(2)+'</title></circle>')
+ })
+ $(k).innerHTML=svg
+ $(k+'Text').innerHTML='<small>前四轮 → 后四轮</small>'+modes.map((m,i)=>'<div style="color:'+colors[i]+'">'+names[i]+'　'+[s.first,s.last].map(a=>val(a[m]).toFixed(k==='hits'?0:2)+(k==='hits'?'%':' 秒')).join(' → ')+'</div>').join('')
+}
+chart('hits');chart('mae')
+;[...s.rounds,s.all].forEach((v,i)=>{
+ const tr=$('rounds').insertRow();if(i<8)tr.onclick=()=>{r=i+1;draw()}
+ for(const a of [i===8?'总体':i+1,...modes.map(m=>v[m].hits+'/'+v[m].n),...modes.map(m=>v[m].mae.toFixed(2))])tr.insertCell().textContent=a
+})
+$('base').textContent='从第 2 轮起，只猜该序列往题正确时间的中位数，平均误差 '+s.medianMAE.toFixed(2)+' 秒。反馈组同期误差 '+s.after1.feedback.mae.toFixed(2)+' 秒。'
+const path=(a,i)=>'frames/'+a.chain+'-'+a.round+'/'+i+'.png'
+function buttons(id,titles,active,fn){$(id).replaceChildren();titles.forEach((text,i)=>{const b=document.createElement('button');b.textContent=text;b.className=active===i?'on':'';b.onclick=()=>fn(i);$(id).appendChild(b)})}
+function draw(){
+ const a=rows[(r-1)*5+c-1]
+ Array.from($('rounds').rows).forEach((tr,i)=>tr.className=i===r-1?'active':'')
+ $('caption').textContent='第 '+r+' 轮　·　序列 '+c
+ buttons('questions',[1,2,3,4,5].map(i=>'题 '+i),c-1,i=>{c=i+1;draw()})
+ buttons('frames',['0 秒','1 秒','2 秒','3 秒','揭晓首盘'],frame,i=>{frame=i;draw()})
+ $('pic').src=path(a,frame===4?'gold':frame)
+ $('status').textContent='正确答案　'+a.answer+' 号盘　·　'+a.gold.toFixed(2)+' 秒'
+ $('detail').innerHTML='<tr><th>条件</th><th>盘号</th><th>选盘</th><th>预测秒数</th><th>误差秒</th></tr>'+modes.map((m,i)=>'<tr><td style="color:'+colors[i]+'">'+names[i]+'</td><td>'+a[m].tray+'</td><td>'+(a[m].correct?'✓':'×')+'</td><td>'+a[m].seconds+'</td><td>'+a[m].error.toFixed(2)+'</td></tr>').join('')
+ $('times').textContent='五盘实际成熟时间（秒）　'+a.times.map((v,i)=>(i+1)+' 号 '+v.toFixed(2)).join('　')
+ $('files').innerHTML=modes.map((m,i)=>'<a href="'+m+'/'+c+'-'+r+'.request.json">'+names[i]+'输入</a>').join('　')
+ $('history').innerHTML=rows.filter(h=>h.chain===c&&h.round<r).map(h=>'<p>第 '+h.round+' 轮　历史无答案组猜 '+h.history.tray+' 号 / '+h.history.seconds+' 秒，反馈组猜 '+h.feedback.tray+' 号 / '+h.feedback.seconds+' 秒。仅反馈组获知实际 '+h.answer+' 号 / '+h.gold.toFixed(2)+' 秒。</p><div>'+[0,1,2,3].map(i=>'<img loading="lazy" src="'+path(h,i)+'">').join('')+'</div>').join('')||'首轮没有历史'
+}
+draw()
+</script></html>
