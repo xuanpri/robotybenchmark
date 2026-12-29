@@ -1,0 +1,225 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>36-L2　客厅清洁机避让</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163d3d;background:#f6f4ed;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#153e3d;color:#fff9e8}main,header>div{max-width:1520px;margin:auto;padding:20px 3.5%}h1,h2,p{margin:4px 0}h1{font-size:26px}h2{font-size:20px}small{letter-spacing:.14em;color:#f3cf94}a{color:#196462;text-underline-offset:4px}header a{color:#fcdda6}nav,.row,.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px}nav{justify-content:space-between}label{display:grid;gap:4px;color:#476261;font-size:13px}button,select{border:1px solid #c2d2cd;padding:8px 12px;border-radius:7px;background:white;color:#143d3b;font:inherit;font-size:14px;cursor:pointer}button:hover,.on{background:#185856;color:white}button:disabled{opacity:.4;cursor:default}section{background:white;border-radius:12px;margin:14px 0;padding:16px;box-shadow:0 2px 5px #193c3410}.views{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}figure{margin:0;min-width:0}canvas{width:100%;display:block;border-radius:9px;background:#dce4da;cursor:zoom-in}canvas:fullscreen{object-fit:contain}figcaption{display:flex;justify-content:space-between;margin:4px 0;font-weight:600}output{font-size:21px;color:#a75124;font-weight:600}input{flex:1;min-width:140px;accent-color:#187572}#timeline{padding:13px 0 2px}.good{color:#076754}.bad{color:#a03a14}.notes{width:100%;border:1px solid #cbdbd5;border-radius:8px;min-height:70px;padding:10px;font:inherit}#points button{padding:4px 9px}#windows{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0;align-items:center;text-align:center;min-width:570px}#windows button{padding:4px 0;border:0}.free{background:#ccede0;color:#155d50}.busy{background:#f5e7dc;color:#844327}#windows .picked{outline:2px solid #154645}#summary{margin-top:10px}.muted{color:#5c7170;font-size:14px}details{margin-top:12px}summary{cursor:pointer}@media(max-width:820px){.views{grid-template-columns:1fr}main{padding:10px}section{padding:10px}}
+</style>
+<header><div><nav><small>OUT-OF-VIEW　 /　 36-L2　 /　 CLEANING ROBOTS</small><div><a href="review.html">实验分析与排名</a>　<a href="predictions.csv">逐题数据</a>　<a href="protocol.md">实验方案</a></div></nav><h1>客厅推车避让</h1>观察横向清扫路线，选择左侧 I 或右侧 II 通道，找出最早可安全推行的 4 秒。</div></header>
+<main><div class="choice">
+<label>清洁机数量<select id="n"><option value="3">N3 · 三台</option><option value="2">N2 · 两台</option></select></label>
+<label>速度分布<select id="d"><option value="1">D1 · 随机速度</option><option value="0">D0 · 固定速度</option></select></label>
+<label>运动规则<select id="p"><option value="0">P0 · 边界折返</option><option value="1">P1 · 5 秒额外反向</option></select></label>
+<label>上下文<select id="h"><option value="0">H0 · 无历史</option><option value="1">H1 · 历史无答案</option><option value="2">H2 · 历史有答案</option></select></label>
+<label>轮次与序列<select id="q"></select></label><label>回放方案<select id="mode"><option value="oracle">最早安全方案</option><option value="full">Full 预测</option><option id="opt" value="limited">Limited 预测</option><option value="manual">手动试走</option></select></label>
+</div>
+<div class="views"><figure><figcaption>FULL · 全景<span id="fscore"></span></figcaption><canvas width="832" height="520" id="f"></canvas></figure><figure><figcaption>LIMITED · 第一人称<span id="lscore"></span></figcaption><canvas width="832" height="520" id="l"></canvas></figure></div>
+<div class="row" id="timeline"><button id="play" class="on">播放</button><button id="back">− 0.25</button><input type="range" min="0" max="19" step=".01" id="time" value="3"><button id="next">+ 0.25</button><output id="clock"></output><strong id="phase"></strong></div>
+<div id="points" class="row"></div>
+<section><nav><h2 id="scheme"></h2><a id="record">查看实际 API 输入和预测 ↗</a></nav>
+<p id="summary"></p><p class="muted">只有 0、1、2、3、5 秒的图片进入 API。第 5 秒选路，横移耗时 2 秒。清洁机圆心与通道中心线横向间距必须全程大于 0.80 米。回放在首次违反净空规则时暂停，这不一定代表车体已接触。</p>
+<div style="overflow:auto"><div id="windows"></div></div><p class="muted">点选格子手动试走。数字为出发秒数，深色描边为当前方案。双击画面可放大。键盘空格播放，左右键逐步查看。</p></section>
+<section><nav><h2>逐帧批注</h2><button id="save">保存当前帧</button><button id="export">导出 JSON</button></nav><textarea class="notes" id="note" placeholder="记录画面、动线或判定问题"></textarea><div id="notes"></div></section>
+</main>
+<script>/*BUNDLE*/</script><script>
+const [jobs,rows]=/*PAYLOAD*/
+const $=x=>document.getElementById(x),draw=Room.studio()
+let j,g,idx,plan,t=3,end,playing=false,custom=[7,1],last=0,notes=[]
+try{notes=JSON.parse(localStorage.getItem('clean36-v1')||'[]')}catch{}
+for(let i=0;i<9;i++)$('q').add(new Option('第 '+(1+Math.floor(i/3))+' 轮 · 序列 '+(1+i%3),i))
+function select(key,i){
+ for(const [k,x] of ['h','n','d','p'].entries())$(x).value=key[2*k+1]
+ $('q').value=i
+}
+function paused(){playing=false;$('play').textContent='播放'}
+function seek(s){
+ t=Math.max(0,Math.min(s,end));$('time').value=t;$('clock').textContent=t.toFixed(2)+' s'
+ $('phase').textContent=t>=end?(plan.safe?'安全送达':'净空不足'):t<3?'观察清扫':t<5?'转向推车':t<7?'横移选道':t<plan.time?'等待':'推车通过'
+ for(const l of [false,true])$(l?'l':'f').getContext('2d').drawImage(draw(j,t,l,-1,plan.pick,plan.time),0,0)
+ if(t>=end)paused()
+}
+function button(where,text,action,cls=''){
+ const b=document.createElement('button');b.textContent=text;b.onclick=action;b.className=cls;$(where).append(b)
+}
+function refresh(){
+ paused();idx=+$('q').value;g='H'+$('h').value+'N'+$('n').value+'D'+$('d').value+'P'+$('p').value
+ j=jobs[g.slice(2)][idx]
+ const matches=rows.filter(r=>r.group===g&&3*(r.round-1)+r.chain-1===idx)
+ $('opt').disabled=!matches.some(r=>r.view==='limited')
+ if($('opt').disabled&&$('mode').value==='limited')$('mode').value='oracle'
+ for(const id of ['fscore','lscore']){
+  const r=matches.find(r=>r.view[0]===id[0])
+  $(id).textContent=r?'预测 '+r.pick+' 道 · '+r.time+' s · '+(r.safe?'安全':'占用'):'仅展示 · 未调用'
+  $(id).className=r?(r.safe?'good':'bad'):'muted'
+ }
+ const mode=$('mode').value
+ plan=mode==='manual'?{pick:custom[1],time:custom[0]}:matches.find(r=>r.view===mode)||{pick:j.winner,time:j.gold}
+ plan.safe=j.valid.some(([s,k])=>s===plan.time&&k===plan.pick)
+ end=plan.time+4
+ if(!plan.safe)for(const b of j.bots){
+  const x=[-.133,1.313][plan.pick-1],a=Room.position(b,plan.time,j.p)
+  const velocity=Math.sign(Room.position(b,plan.time+.00001,j.p)-a)*4.82*b[1]
+  if(Math.abs(x-a)<=.8)end=plan.time
+  else for(const sign of [-1,1]){
+   const s=plan.time+(x+sign*.8-a)/velocity
+   if(s>=plan.time&&s<end&&Math.abs(Room.position(b,s,j.p)-x)<=.800001)end=s
+  }
+  for(let m=plan.time;m<end;m+=.005)if(Math.abs(Room.position(b,m,j.p)-x)<=.8){end=m;break}
+ }
+ $('time').max=end;$('scheme').textContent='当前方案　'+plan.pick+' 道 · '+plan.time+' 秒出发'
+ $('record').href='review.html#'+g+'-'+idx
+ $('summary').textContent='最早安全方案为 '+j.winner+' 道、第 '+j.gold+' 秒。'+(plan.safe?(plan.time===j.gold?'当前方案达到最早时刻。':'当前方案安全，晚 '+(plan.time-j.gold)+' 秒。'):'当前方案在 '+end.toFixed(2)+' 秒不满足净空要求。')
+ $('points').replaceChildren()
+ for(const [s,txt] of [[0,'初始'],[1,'1 s'],[2,'2 s'],[3,'观察结束'],[5,'选路'],[7,'就位'],[plan.time,'出发'],[end,'终点']])button('points',txt,()=>{paused();seek(s)})
+ $('windows').replaceChildren()
+ for(const k of [1,2]){
+  const a=document.createElement('b');a.textContent=k===1?'I 左':'II 右';$('windows').append(a)
+  for(let s=7;s<=15;s++){
+   const free=j.valid.some(([u,v])=>u===s&&k===v)
+   button('windows',s+' '+(free?'✓':'×'),()=>{custom=[s,k];$('mode').value='manual';refresh();seek(5)},(free?'free':'busy')+(plan.pick===k&&plan.time===s?' picked':''))
+  }
+ }
+ seek(t)
+}
+function tick(now){if(!playing)return;const dt=Math.min(.25,(now-last)/1000);last=now;seek(t+dt);if(playing)requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return paused();if(t>=end)seek(0);playing=true;last=performance.now();$('play').textContent='暂停';requestAnimationFrame(tick)}
+$('time').oninput=e=>{paused();seek(+e.target.value)}
+for(const id of ['back','next'])$(id).onclick=()=>{paused();seek(t+(id==='back'?-.25:.25))}
+for(const id of ['f','l'])$(id).ondblclick=()=>document.fullscreenElement?document.exitFullscreen():$(id).requestFullscreen()
+for(const id of ['n','d','p','h','q','mode'])$(id).onchange=refresh
+document.onkeydown=e=>{if(/SELECT|INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))return;const id={Space:'play',ArrowLeft:'back',ArrowRight:'next'}[e.code];if(id){e.preventDefault();$(id).click()}}
+function list(){
+ $('notes').replaceChildren()
+ notes.forEach(o=>button('notes',o.g+' · '+(o.idx+1)+' · '+o.t.toFixed(2)+'s　'+o.text,()=>{select(o.g,o.idx);custom=o.custom;$('mode').value=o.mode;refresh();seek(o.t)}))
+}
+$('save').onclick=()=>{const text=$('note').value.trim();if(!text)return;notes.push({g,idx,t,custom,mode:$('mode').value,text});$('note').value='';list();try{localStorage.setItem('clean36-v1',JSON.stringify(notes))}catch{alert('请导出 JSON 以保存批注')}}
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));a.download='36-L2-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const hash=location.hash.slice(1).split('-')
+if(/^H[012]N[23]D[01]P[01]$/.test(hash[0]))select(hash[0],+hash[1])
+if(['full','limited'].includes(hash[2]))$('mode').value=hash[2]
+list();refresh()
+</script></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>36-L2 · 客厅清洁机实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#193939;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1180px;margin:auto;padding:26px 4%}header{background:#133c3c;color:#f9f7ed}header small{color:#eccc94;letter-spacing:.14em}h1{margin:8px 0;font-size:32px}h2{font-size:21px;margin:28px 0 10px}p{margin:6px 0 12px}a{color:#086a6d;margin-right:16px}section{border-radius:12px;background:white;overflow:auto;margin:12px 0}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{padding:9px 14px;border-bottom:1px solid #e4eae6}th{color:#557272;font-size:13px;background:#edf1eb}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}button,select{border:1px solid #cfdbd5;background:white;color:#145452;border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}button:hover,button.on{background:#155553;color:white}button{margin:3px}tr.top{background:#fff6df}.miss{color:#ae4b24}.hit{color:#08745d}#images{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}img{width:100%;border-radius:10px;display:block}#images a{margin:0}summary{cursor:pointer}small{font-size:13px}#frames{margin:12px 0}footer{padding:25px 0;color:#426464}
+</style>
+<header><div><small>OUT-OF-VIEW　/　36-L2　·　CLEANING ROBOTS</small><h1>哪条通道最早可以安全推车？</h1><p>Full 24 组　 /　 Limited 3 组　 /　 每组 3 轮 × 3 题　 /　 DMXAPI · gpt-6.2-sol</p></div></header>
+<main><a href="predictions.csv">逐题数据 ↗</a><a href="groups.csv">分组结果 ↗</a><a href="protocol.md">实验方案 ↗</a><a href="gallery.html">三维 Gallery ↗</a>
+<article>ANALYSIS_HERE</article><h2>Full 前三组的同题复测</h2><p>每项显示通道命中数与最早出发时间平均绝对误差。时间按全部题目计算，越小越好。</p><section id="paired"></section>
+<p>Limited 前四帧从机器人视角观察，第 5 秒转向推车。Full 全程看清洁机。两者的初始构图和可见时长都不同。先按 Full 选组再复测，差值可能高估视角影响。</p>
+<h2>Full 的历史条件</h2><section id="hist"></section><p>H0 无历史　·　H1 追加往题画面和自身预测　·　H2 再追加正确通道与时间。各轮题目不同，不能仅凭轮次变化判定模型学会了规律。</p>
+<h2 id="detail">逐题核对</h2><a id="replay">回放此题 ↗</a><select id="group"></select> <select id="q"></select><div id="frames"></div><div id="images"></div><section id="answer"></section>
+<h2>Full 全部排名</h2><p>N2 / N3 为清洁机数量，D0 固定各轨速度，D1 逐机随机速度，P0 常规折返，P1 在第 5 秒额外反向。点击组名查看实际输入。</p>
+<details><summary>如何选前三组</summary>校正分 =（命中率 − 1/2）÷（1 − 1/2）。校正分从高到低、时间误差从低到高分别排名，并列取平均名次。两项名次等权平均，越低越好。同分依次优先时间误差更小、校正分更高、组名更靠前的组。</details>
+<section id="all"></section><footer id="foot"></footer></main>
+<script>
+const [rows,ranks,selected,cost]=DATA_HERE
+const el=id=>document.getElementById(id)
+function table(id,headers,lines){
+ el(id).innerHTML='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+lines.map((l,i)=>'<tr class="'+(id==='all'&&i<3?'top':'')+'">'+l.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const subset=(g,v='full',i=0)=>rows.filter(r=>r.group.startsWith(g)&&r.view===v&&(!i||r.round===i))
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0)
+const fmt=a=>sum(a,'hit')+'/'+a.length+'　'+(sum(a,'error')/a.length).toFixed(2)+' s'
+const link=g=>'<button onclick="showgroup(this.textContent)">'+g+'</button>'
+table('paired',['组别','Full','Limited','命中数变化','时间误差变化'],selected.map(g=>{const a=subset(g),b=subset(g,'limited');return [link(g),fmt(a),fmt(b),sum(b,'hit')-sum(a,'hit'),((sum(b,'error')-sum(a,'error'))/9).toFixed(2)+' s']}))
+table('hist',['历史','第 1 轮','第 2 轮','第 3 轮','合计'],['H0','H1','H2'].map(g=>[g,...[1,2,3,0].map(i=>fmt(subset(g,'full',i)))]))
+table('all',['组别','排名','通道命中','安全','最早且安全','校正分','时间 MAE','平均名次','第 1 轮','第 2 轮','第 3 轮'],ranks.map((r,i)=>[link(r.group),i+1,r.hits+'/9',sum(subset(r.group),'safe')+'/9',sum(subset(r.group),'exact')+'/9',r.adjusted.toFixed(3),r.mae.toFixed(2)+' s',r.rankMean,...[1,2,3].map(j=>fmt(subset(r.group,'full',j)))]))
+const group=el('group'),q=el('q')
+ranks.forEach(r=>group.add(new Option(r.group,r.group)))
+for(let i=0;i<9;i++)q.add(new Option('第 '+(1+Math.floor(i/3))+' 轮 · 第 '+(1+i%3)+' 题',i))
+let t=5
+function draw(){
+ const g=group.value,i=+q.value,a=rows.filter(r=>r.group===g&&(r.round-1)*3+r.chain-1===i)
+ el('replay').href='gallery.html#'+g+'-'+i;el('frames').replaceChildren()
+ for(const s of [0,1,2,3,5]){const b=document.createElement('button');b.textContent=s+' 秒';b.className=t===s?'on':'';b.onclick=()=>{t=s;draw()};el('frames').append(b)}
+ el('images').innerHTML=a.map(r=>{const src='frames/'+r.view+'/'+g.slice(2,6)+'/'+i+'/'+t+'.png';return '<a target="_blank" href="'+src+'">'+r.view.toUpperCase()+'　·　'+t+' 秒<img src="'+src+'"></a>'}).join('')
+ table('answer',['视角','预测通道','正确通道','预测时间','最早出发','绝对误差','安全通过','输入记录'],a.map(r=>[r.view.toUpperCase(),'<b class="'+(r.hit?'hit':'miss')+'">'+r.pick+'</b>',r.winner,r.time+' s',r.gold.toFixed(2)+' s',r.error.toFixed(2)+' s',r.safe?'是':'否','<a href="'+r.view+'/'+g+'/'+i+'.request.json">查看</a>']))
+}
+function showgroup(g){group.value=g;draw();el('detail').scrollIntoView()}
+window.onhashchange=()=>{const [g,i]=location.hash.slice(1).split('-');if(ranks.some(r=>r.group===g)){q.value=i;showgroup(g)}}
+const [key,trial]=location.hash.slice(1).split('-')
+if(ranks.some(r=>r.group===key)){group.value=key;q.value=trial;setTimeout(()=>el('detail').scrollIntoView(),100)}
+group.onchange=q.onchange=draw;draw()
+el('foot').textContent='243 条有效响应　·　接口返回费用合计 ¥'+cost.toFixed(4)+'　·　每种运动条件共 9 道题。历史条件复用相同世界。'
+</script></html>
+from experiment import *
+from statistics import mean
+def report(rows):
+ out=[]
+ def heading(s):out.append(f'<h2>{s}</h2>')
+ def para(s):out.append(f'<p>{s}</p>')
+ def table(cols,lines):
+  out.append('<section><table><thead><tr>'+''.join('<th>'+s+'</th>' for s in cols)+'</tr></thead><tbody>')
+  for l in lines:out.append('<tr>'+''.join('<td>'+str(s)+'</td>' for s in l)+'</tr>')
+  out.append('</tbody></table></section>')
+ def count(a,k):return sum(r[k] for r in a)
+ def avg(a,k):return mean(r[k] for r in a)
+ def pct(a,k):return f'{avg(a,k):.1%}'
+ def jobof(r):return jobs[r['group'][2:]][(r['round']-1)*3+r['chain']-1]
+ def values(a):return [len(a),pct(a,'hit'),f"{avg(a,'error'):.2f} s",pct(a,'safe'),pct(a,'exact')]
+ def block(title,parts):
+  heading(title);table(['条件','题次','最早通道命中 ↑','时间 MAE ↓','安全通过 ↑','最早通过 ↑'],[[k]+values(a) for k,a in parts])
+ f=[r for r in rows if r['view']=='full'];l=[r for r in rows if r['view']=='limited']
+ paired=[r for r in f if r['group'] in freeze()]
+ def sub(k,a=f):return [r for r in a if k in r['group']]
+ def delta(k,a,b):return f'{100*(avg(a,k)-avg(b,k)):+.1f} 个百分点'
+ heading('实验结论')
+ para(f"Full 共 216 次。最早通道答对 {count(f,'hit')} 次，其中恰好在最早时刻安全通过 {count(f,'exact')} 次。另有 {count(f,'safe')-count(f,'exact')} 次出发较晚但安全。选择了正确的最早通道却违反净空规则的有 {sum(r['hit'] and not r['safe'] for r in f)} 次。")
+ para('这是一次开环计划预测。安全通过按提交的通道和整秒出发时刻回放判定，整段 4 秒都要满足净空。最早通道命中不要求时间正确，时间 MAE 按所有题计算。')
+ block('各因素对照 · Full',[('全部',f)]+[(k,sub(k[:2])) for k in ['H0 无历史','H1 历史无答案','H2 历史有答案','N2 两台','N3 三台','D0 固定速度','D1 随机速度','P0 边界折返','P1 额外反向']])
+ heading('错误集中在哪里？')
+ bad=[r for r in f if not r['safe']]
+ para(f"Full 的 {len(bad)} 次失败全部早于最早可行时刻。其中 {sum(r['error']==1 for r in bad)} 次只早 1 秒，{sum(r['hit'] for r in bad)} 次选对通道。若只看通道准确率，会漏掉多数失败。")
+ para('例如 D0、P0 第三轮第一题，两机和三机在 H0、H1、H2 下共六次都选择左道并报第 11 秒，实际要等到第 12 秒。可在下表打开原始输入和回放，检查这个反复出现的边界误差。')
+ def link(r):
+  key=r['group']+'-'+str((r['round']-1)*3+r['chain']-1)
+  return f'<a href="gallery.html#{key}-{r["view"]}">方案回放 ↗</a><a href="review.html#{key}">输入 ↗</a>'
+ def errors(a):
+  return [[r['view'],r['group'],str(r['round'])+' / '+str(r['chain']),str(r['pick'])+' 道 / '+str(int(r['time']))+' s',str(r['winner'])+' 道 / '+str(r['gold'])+' s',link(r)] for r in a if not r['safe']]
+ out.append('<details><summary>展开全部未通过的预测和对应回放</summary>')
+ table(['视角','组别','轮 / 序列','模型','最早方案','核对'],errors(rows))
+ out.append('</details>')
+ heading('第三台清洁机改变了什么？')
+ a,b=sub('N2'),sub('N3')
+ pairs=[(j,jobs[k.replace('N2','N3')][i]) for k in jobs if k.startswith('N2') for i,j in enumerate(jobs[k])]
+ assert all(x['bots']==y['bots'][:2] and all(v in x['valid'] for v in y['valid']) for x,y in pairs)
+ para(f"36 对世界中，增加第三台后有 {sum(x['valid'][0]!=y['valid'][0] for x,y in pairs)} 对改变最早方案，其中 {sum(x['winner']!=y['winner'] for x,y in pairs)} 对改变最早通道。每题平均安全组合从 {mean(len(x['valid']) for x,y in pairs):.2f} 个降至 {mean(len(y['valid']) for x,y in pairs):.2f} 个。N3 相对 N2 的安全通过率变化为 {delta('safe',b,a)}。")
+ def changed(r):
+  j=jobof(r);return jobs['N2'+r['group'][4:]][j['index']]['valid'][0]!=jobs['N3'+r['group'][4:]][j['index']]['valid'][0]
+ table(['配对条件','N2 安全','N3 安全','仅 N2 通过','仅 N3 通过','均通过','均失败'],[[name,pct(x,'safe'),pct(y,'safe')]+[sum((u['safe'],v['safe'])==z for u,v in zip(x,y)) for z in [(1,0),(0,1),(1,1),(0,0)]] for flag,name in [(True,'最早方案改变'),(False,'最早方案不变')] for x,y in [tuple(sorted([r for r in sub(k) if changed(r)==flag],key=lambda r:(r['group'][:2],r['group'][4:],r['round'],r['chain'])) for k in ['N2','N3'])]])
+ post=[r for r in f if r['round']>1]
+ block('真正收到历史的第 2、3 轮',[(k,sub(k,post)) for k in ['H0','H1','H2']])
+ for h in ['H1','H2']:
+  wins=ties=loss=0
+  for k in jobs:
+   d=count(sub(h+k,post),'safe')-count(sub('H0'+k,post),'safe')
+   wins+=d>0;ties+=d==0;loss+=d<0
+  para(f"{h} 相对 H0 的安全通过率变化为 {delta('safe',sub(h,post),sub('H0',post))}。固定 N、D、P 的 8 组对比中，{wins} 组提高，{ties} 组持平，{loss} 组降低。")
+ block('逐轮结果 · Full',[(f'{h} · 第 {i} 轮',[r for r in sub(h) if r['round']==i]) for h in ('H0','H1','H2') for i in (1,2,3)])
+ block('数量与动力学交叉对照',[(k,sub(k)) for k in sorted(jobs)])
+ para('D0 固定三条轨道的速度，各题初相不同。D1 随机速度和初相，题目并非相同难度。P1 仅在第 5 秒拍完后额外反向一次，事先明确告知模型。P0 与 P1 使用相同观察图，因此这项比较考察按规则外推，不能解释为模型自行发现反常规律。')
+ pp=[(j,jobs[k[:-1]+'1'][i]) for k in jobs if k.endswith('0') for i,j in enumerate(jobs[k])]
+ para(f"36 对 P0/P1 世界中有 {sum(x['winner']!=y['winner'] for x,y in pp)} 对最早通道不同，{sum(x['gold']!=y['gold'] for x,y in pp)} 对最早出发时间不同。")
+ heading('无图像基线与出发偏差')
+ lines=[]
+ for label,a in [('Full',f),('N2',sub('N2')),('N3',sub('N3')),('前三组 Full',paired),('前三组 Limited',l)]:
+  actions=list(itertools.product(range(7,16),(1,2)))
+  safe=lambda act:mean(list(act) in jobof(r)['valid'] for r in a)
+  best=max(actions,key=safe)
+  lines.append([label,pct(a,'safe'),f'{mean(map(safe,actions)):.1%}',f'{safe(best):.1%}（{best[1]} 道 / {best[0]} s）',f"{mean(r['time']-r['gold'] for r in a):+.2f} s",sum(r['time']<r['gold'] for r in a),sum(r['time']>r['gold'] for r in a)])
+ table(['条件','模型安全率','均匀随机期望','样本内最佳固定方案','有符号时间偏差','过早','晚于最早'],lines)
+ para('随机策略在 18 个通道和秒数组合中均匀选择。最佳固定方案使用本样本真值事后挑选，属于偏乐观的无图基线。左右通道随机猜中的期望为 50%，同时猜中通道与最早时刻为 5.56%。')
+ para('Full 有 7 组并列满分，按事前约定的组名字典序选出 3 组。三组恰好全是 N2，且 H0 与 H1 共用 D0P1 的 9 个世界，所以 27 次预测只覆盖 18 个不同世界。此对比不能说明三机的遮挡效应。')
+ block('相同 27 题的视角比较' ,[('Full',paired),('Limited',l)])
+ para(f"Limited 相对入选 Full 的安全通过率变化为 {delta('safe',l,paired)}，时间 MAE 变化为 {avg(l,'error')-avg(paired,'error'):+.2f} 秒。入选只用通道和时间排名，未使用安全率。")
+ table(['组别','Full 安全','Limited 安全','Full 最早通过','Limited 最早通过'],[[g]+[pct(sub(g,a),k) for k in ('safe','exact') for a in (f,l)] for g in freeze()])
+ heading('如何解读这次实验')
+ para('最明显的困难是出发时间的边界。三机下通道判断仍然很准，但可选时间更少，过早出发从 6 次增加到 13 次。即使模型只差 1 秒，也可能违反整段净空。')
+ para('与 01 烤箱题不同，本次已明确给出轨道长度、速度恒定、折返规则和通道净空。H0 的表现已经接近上限，后续两轮没有看到正确反馈带来稳定的安全率提升。两关任务和时间范围不同，不能直接按秒数比较其难度。')
+ para('入选的两机题中，Limited 有 3 次晚 1 秒但全部安全。初始四帧足以支持不少判断，当前数据没有显示安全率下降。建议下一步用独立题目固定选择 N2 与 N3，比较相同初始视角下不同的遮挡起点，并加入末帧与打乱时间的对照。')
+ heading('检查范围与局限')
+ pixels=[x for line in open('visibility.jsonl') for x in json.loads(line)['data']]
+ hidden=[x for line in open('hidden.jsonl') for x in json.loads(line)['data']]
+ assert len(pixels)==900 and len(hidden)==90 and max(x['count'] for x in hidden)==0
+ para(f"72 个世界，1,296 种出发组合，连续极值和 1 毫秒离散复算一致。P0/P1 共用 36 套观察。832 × 520 下逐机移除，按任一颜色通道差值大于 20 计，Full 五帧最低 {min(x['count'] for x in pixels if not x['l'])} 像素，Limited 前四帧最低 {min(x['count'] for x in pixels if x['l'] and x['t']<5)} 像素。初版收杆后有 {sum(x['count']>0 for x in pixels if x['l'] and x['t']==5)} 次单机移除导致画面差异，修正后第 5 秒全部 90 次比较均为零像素差。")
+ para('对 180 张 Full 输入改变未来通道和时刻、切换至 P1 重渲染，全部 PNG 与已发送图像逐字节一致。该检查只排除了这些变量造成的直接渲染差异。仍未验证打乱历史、单帧、纯文本等捷径。')
+ para('每个配置只有 9 题。三种历史重复使用同一世界，三轮题目各异，第一轮没有历史，题目经可解性、唯一最早通道和分布平衡筛选。没有独立测试集或同题多次采样。结果是探索性描述，不能证明稳定学习或泛化。此实验扩展原关，不代表原 runner 的认证或闭环执行成绩。')
+ return ''.join(out)

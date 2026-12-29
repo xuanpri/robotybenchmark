@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>27-L2　温室灌溉</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163d3d;background:#f6f4ed;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#153e3d;color:#fff9e8}main,header>div{max-width:1520px;margin:auto;padding:20px 3.5%}h1,h2,p{margin:4px 0}h1{font-size:26px}h2{font-size:20px}small{letter-spacing:.14em;color:#f3cf94}a{color:#196462;text-underline-offset:4px}header a{color:#fcdda6}nav,.row,.choice{display:flex;align-items:center;flex-wrap:wrap;gap:10px}nav{justify-content:space-between}label{display:grid;gap:4px;color:#476261;font-size:13px}button,select{border:1px solid #c2d2cd;padding:8px 12px;border-radius:7px;background:white;color:#143d3b;font:inherit;font-size:14px;cursor:pointer}button:hover,.on{background:#185856;color:white}button:disabled{opacity:.4;cursor:default}section{background:white;border-radius:12px;margin:14px 0;padding:16px;box-shadow:0 2px 5px #193c3410}.views{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}figure{margin:0;min-width:0}canvas{width:100%;display:block;border-radius:9px;background:#dce4da;cursor:zoom-in}canvas:fullscreen{object-fit:contain}figcaption{display:flex;justify-content:space-between;margin:4px 0;font-weight:600}output{font-size:21px;color:#a75124;font-weight:600}input{flex:1;min-width:140px;accent-color:#187572}#timeline{padding:13px 0 2px}.good{color:#076754}.bad{color:#a03a14}.notes{width:100%;border:1px solid #cbdbd5;border-radius:8px;min-height:70px;padding:10px;font:inherit}#points button{padding:4px 9px}#windows{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:10px 0;align-items:center;text-align:center;min-width:570px}#windows button{padding:4px 0;border:0}.free{background:#ccede0;color:#155d50}.busy{background:#f5e7dc;color:#844327}#windows .picked{outline:2px solid #154645}#summary{margin-top:10px}.muted{color:#5c7170;font-size:14px}details{margin-top:12px}summary{cursor:pointer}@media(max-width:820px){.views{grid-template-columns:1fr}main{padding:10px}section{padding:10px}}
+</style>
+<header><div><nav><small>OUT-OF-VIEW　 /　 27-L2　 /　 GREENHOUSE IRRIGATION</small><div><a href="review.html">实验分析与排名</a>　<a href="predictions.csv">逐题数据</a>　<a href="protocol.md">实验方案</a></div></nav><h1>温室灌溉 · 视觉推演版</h1>选择优先关闭的阀门，在关阀完成时让最高读数落入绿色区间。</div></header>
+<main><div class="choice">
+<label>支路数量<select id="n"><option value="3">N3 · 三路</option><option value="2">N2 · 两路</option></select></label>
+<label>题目分布<select id="d"><option value="1">D1 · 逐题随机</option></select></label>
+<label>水分变化<select id="p"><option value="0">P0 · 持续进水</option><option value="1" selected>P1 · 先降后升</option></select></label>
+<label>上下文<select id="h"><option value="1">H1 · 历史无答案</option></select></label>
+<label>轮次与序列<select id="q"></select></label><label>回放方案<select id="mode"><option value="oracle">最早成功方案</option><option value="full">Full 预测</option><option id="opt" value="limited">Limited 预测</option><option value="manual">手动关阀</option></select></label>
+</div>
+<div class="views"><figure><figcaption>FULL · 全景<span id="fscore"></span></figcaption><canvas width="832" height="520" id="f"></canvas></figure><figure><figcaption>LIMITED · 第一人称<span id="lscore"></span></figcaption><canvas width="832" height="520" id="l"></canvas></figure></div>
+<div class="row" id="timeline"><button id="play" class="on">播放</button><button id="back">− 0.25</button><input type="range" min="0" max="19" step=".01" id="time" value="3"><button id="next">+ 0.25</button><output id="clock"></output><strong id="phase"></strong></div>
+<div id="points" class="row"></div>
+<section><nav><h2 id="scheme"></h2><a id="record">查看实际 API 输入和预测 ↗</a></nav>
+<p id="summary"></p><p class="muted">只有 0、1、2、3、5 秒的图片进入 API。第 5 秒选阀，移动 1 秒，转动阀门耗时 3 秒。表盘绿色区间为目标，选择的支路完成时还须读数最高。</p>
+<div style="overflow:auto"><div id="windows"></div></div><p class="muted">点选格子手动关阀。数字为开始关阀秒数，深色描边为当前方案。双击画面可放大。键盘空格播放，左右键逐步查看。</p></section>
+<section><nav><h2>逐帧批注</h2><button id="save">保存当前帧</button><button id="export">导出 JSON</button></nav><textarea class="notes" id="note" placeholder="记录画面、动线或判定问题"></textarea><div id="notes"></div></section>
+</main>
+<script>/*BUNDLE*/</script><script>
+const [jobs,rows]=/*PAYLOAD*/
+const $=x=>document.getElementById(x),draw=Room.studio()
+let j,g,idx,plan,t=1,end,playing=false,custom=[7,1],last=0,notes=[]
+try{notes=JSON.parse(localStorage.getItem('green27-visual')||'[]')}catch{}
+for(let i=0;i<9;i++)$('q').add(new Option('第 '+(1+Math.floor(i/3))+' 轮 · 序列 '+(1+i%3),i))
+function select(key,i){
+ for(const [k,x] of ['h','n','d','p'].entries())$(x).value=key[2*k+1]
+ $('q').value=i
+}
+function paused(){playing=false;$('play').textContent='播放'}
+function seek(s){
+ t=Math.max(0,Math.min(s,end));$('time').value=t;$('clock').textContent=t.toFixed(2)+' s'
+ $('phase').textContent=t>=end?(plan.safe?'关阀成功':'未通过'):t<=3?'观察仪表':t<5?'走向阀箱':t<6?'移至阀门':t<plan.time?'等待':'转动阀门'
+ for(const l of [false,true])$(l?'l':'f').getContext('2d').drawImage(draw(j,t,l,-1,plan.pick,plan.time),0,0)
+ if(t>=end)paused()
+}
+function button(where,text,action,cls=''){
+ const b=document.createElement('button');b.textContent=text;b.onclick=action;b.className=cls;$(where).append(b)
+}
+function refresh(){
+ paused();idx=+$('q').value;g='H'+$('h').value+'N'+$('n').value+'D'+$('d').value+'P'+$('p').value
+ j=jobs[g.slice(2)][idx]
+ const matches=rows.filter(r=>r.group===g&&3*(r.round-1)+r.chain-1===idx)
+ $('opt').disabled=!matches.some(r=>r.view==='limited')
+ if($('opt').disabled&&$('mode').value==='limited')$('mode').value='oracle'
+ for(const id of ['fscore','lscore']){
+  const r=matches.find(r=>r.view[0]===id[0])
+  $(id).textContent=r?'预测 '+r.pick+' 号阀 · '+r.time+' s · '+(r.safe?'成功':'失败'):'仅展示 · 未调用'
+  $(id).className=r?(r.safe?'good':'bad'):'muted'
+ }
+ const mode=$('mode').value
+ plan=mode==='manual'?{pick:custom[1],time:custom[0]}:matches.find(r=>r.view===mode)||{pick:j.winner,time:j.gold}
+ plan.safe=j.valid.some(([s,k])=>s===plan.time&&k===plan.pick)
+ end=plan.time+3
+ $('time').max=end;$('scheme').textContent='当前方案　'+plan.pick+' 号阀 · 第 '+plan.time+' 秒开始'
+ $('record').href='review.html#'+g+'-'+idx
+ const values=j.bots.map(b=>Room.moisture(b,end,j.p))
+ const u=values[plan.pick-1]
+ $('summary').textContent='最早成功方案为 '+j.winner+' 号阀、第 '+j.gold+' 秒开始。'+(plan.safe?(plan.time===j.gold?'最早成功。':'成功，晚 '+(plan.time-j.gold)+' 秒。'):'未通过。'+(u<=.49?'未到绿区。':u>=.57?'超过绿区。':'')+(u<Math.max(...values)?'所选读数并非最高。':''))
+ $('points').replaceChildren()
+ for(const [s,txt] of [[0,'初始'],[1,'1 s'],[2,'2 s'],[3,'观察结束'],[5,'选阀'],[6,'就位'],[plan.time,'起转'],[end,'终点']])button('points',txt,()=>{paused();seek(s)})
+ $('windows').replaceChildren()
+ for(let k=1;k<=j.n;k++){
+  const a=document.createElement('b');a.textContent=k+' 号阀';$('windows').append(a)
+  for(let s=6;s<=15;s++){
+   const free=j.valid.some(([u,v])=>u===s&&k===v)
+   button('windows',s+' '+(free?'✓':'×'),()=>{custom=[s,k];$('mode').value='manual';refresh();seek(5)},(free?'free':'busy')+(plan.pick===k&&plan.time===s?' picked':''))
+  }
+ }
+ seek(t)
+}
+function tick(now){if(!playing)return;const dt=Math.min(.25,(now-last)/1000);last=now;seek(t+dt);if(playing)requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return paused();if(t>=end)seek(0);playing=true;last=performance.now();$('play').textContent='暂停';requestAnimationFrame(tick)}
+$('time').oninput=e=>{paused();seek(+e.target.value)}
+for(const id of ['back','next'])$(id).onclick=()=>{paused();seek(t+(id==='back'?-.25:.25))}
+for(const id of ['f','l'])$(id).ondblclick=()=>document.fullscreenElement?document.exitFullscreen():$(id).requestFullscreen()
+for(const id of ['n','d','p','h','q','mode'])$(id).onchange=refresh
+document.onkeydown=e=>{if(/SELECT|INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))return;const id={Space:'play',ArrowLeft:'back',ArrowRight:'next'}[e.code];if(id){e.preventDefault();$(id).click()}}
+function list(){
+ $('notes').replaceChildren()
+ notes.forEach(o=>button('notes',o.g+' · '+(o.idx+1)+' · '+o.t.toFixed(2)+'s　'+o.text,()=>{select(o.g,o.idx);custom=o.custom;$('mode').value=o.mode;refresh();seek(o.t)}))
+}
+$('save').onclick=()=>{const text=$('note').value.trim();if(!text)return;notes.push({g,idx,t,custom,mode:$('mode').value,text});$('note').value='';list();try{localStorage.setItem('green27-visual',JSON.stringify(notes))}catch{alert('请导出 JSON 以保存批注')}}
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}));a.download='27-L2-notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const hash=location.hash.slice(1).split('-')
+if(/^H[012]N[23]D[01]P[01]$/.test(hash[0]))select(hash[0],+hash[1])
+if(['full','limited'].includes(hash[2]))$('mode').value=hash[2]
+list();refresh()
+</script></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>27-L2 · 温室灌溉实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#193939;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1180px;margin:auto;padding:26px 4%}header{background:#133c3c;color:#f9f7ed}header small{color:#eccc94;letter-spacing:.14em}h1{margin:8px 0;font-size:32px}h2{font-size:21px;margin:28px 0 10px}p{margin:6px 0 12px}a{color:#086a6d;margin-right:16px}section{border-radius:12px;background:white;overflow:auto;margin:12px 0}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}th,td{padding:9px 14px;border-bottom:1px solid #e4eae6}th{color:#557272;font-size:13px;background:#edf1eb}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}button,select{border:1px solid #cfdbd5;background:white;color:#145452;border-radius:6px;padding:7px 10px;font:inherit;cursor:pointer}button:hover,button.on{background:#155553;color:white}button{margin:3px}tr.top{background:#fff6df}.miss{color:#ae4b24}.hit{color:#08745d}#images{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr))}img{width:100%;border-radius:10px;display:block}#images a{margin:0}summary{cursor:pointer}small{font-size:13px}#frames{margin:12px 0}footer{padding:25px 0;color:#426464}
+</style>
+<header><div><small>OUT-OF-VIEW　/　27-L2　·　GREENHOUSE IRRIGATION</small><h1>视觉推演 · 什么时候开始关哪一个阀？</h1><p>Full 4 组　 /　 Limited 3 组　 /　 每组 3 轮 × 3 题　 /　 DMXAPI · gpt-6.2-sol</p></div></header>
+<main><a href="predictions.csv">逐题数据 ↗</a><a href="groups.csv">分组结果 ↗</a><a href="protocol.md">实验方案 ↗</a><a href="gallery.html">三维 Gallery ↗</a>
+<article>ANALYSIS_HERE</article><h2>Full 前三组的同题复测</h2><p>每项显示阀门命中数与最早起转时间平均绝对误差。时间按全部题目计算，越小越好。</p><section id="paired"></section>
+<p>Limited 前四帧从机器人视角观察，第 5 秒转向阀门。Full 全程看水分表。两者的初始构图和可见时长都不同。先按 Full 选组再复测，差值可能高估视角影响。</p>
+<p>H1 只提供同一序列的往题图像和模型自己的预测。D1 逐题随机。轮次之间的题目不同。</p>
+<h2 id="detail">逐题核对</h2><a id="replay">回放此题 ↗</a><select id="group"></select> <select id="q"></select><div id="frames"></div><div id="images"></div><section id="answer"></section>
+<h2>Full 全部排名</h2><p>N2 / N3 分别为两条、三条支路。P0 持续进水，P1 先降后升。点击组名查看模型实际输入。</p>
+<details><summary>如何选前三组</summary>校正分 =（命中率 − 1/N）÷（1 − 1/N）。校正分从高到低、时间误差从低到高分别排名，并列取平均名次。两项名次等权平均，越低越好。同分依次优先时间误差更小、校正分更高、组名更靠前的组。</details>
+<section id="all"></section><footer id="foot"></footer></main>
+<script>
+const [rows,ranks,selected,cost]=DATA_HERE
+const el=id=>document.getElementById(id)
+function table(id,headers,lines){
+ el(id).innerHTML='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+lines.map((l,i)=>'<tr class="'+(id==='all'&&i<3?'top':'')+'">'+l.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const subset=(g,v='full',i=0)=>rows.filter(r=>r.group.startsWith(g)&&r.view===v&&(!i||r.round===i))
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0)
+const fmt=a=>sum(a,'hit')+'/'+a.length+'　'+(sum(a,'error')/a.length).toFixed(2)+' s'
+const link=g=>'<button onclick="showgroup(this.textContent)">'+g+'</button>'
+table('paired',['组别','Full','Limited','命中数变化','时间误差变化'],selected.map(g=>{const a=subset(g),b=subset(g,'limited');return [link(g),fmt(a),fmt(b),sum(b,'hit')-sum(a,'hit'),((sum(b,'error')-sum(a,'error'))/9).toFixed(2)+' s']}))
+table('all',['组别','排名','阀门命中','成功','最早成功','校正分','时间 MAE','平均名次','第 1 轮','第 2 轮','第 3 轮'],ranks.map((r,i)=>[link(r.group),i+1,r.hits+'/9',sum(subset(r.group),'safe')+'/9',sum(subset(r.group),'exact')+'/9',r.adjusted.toFixed(3),r.mae.toFixed(2)+' s',r.rankMean,...[1,2,3].map(j=>fmt(subset(r.group,'full',j)))]))
+const group=el('group'),q=el('q')
+ranks.forEach(r=>group.add(new Option(r.group,r.group)))
+for(let i=0;i<9;i++)q.add(new Option('第 '+(1+Math.floor(i/3))+' 轮 · 第 '+(1+i%3)+' 题',i))
+let t=5
+function draw(){
+ const g=group.value,i=+q.value,a=rows.filter(r=>r.group===g&&(r.round-1)*3+r.chain-1===i)
+ el('replay').href='gallery.html#'+g+'-'+i;el('frames').replaceChildren()
+ for(const s of [0,1,2,3,5]){const b=document.createElement('button');b.textContent=s+' 秒';b.className=t===s?'on':'';b.onclick=()=>{t=s;draw()};el('frames').append(b)}
+ el('images').innerHTML=a.map(r=>{const src='frames/'+r.view+'/'+g.slice(2)+'/'+i+'/'+t+'.png';return '<a target="_blank" href="'+src+'">'+r.view.toUpperCase()+'　·　'+t+' 秒<img src="'+src+'"></a>'}).join('')
+ table('answer',['视角','预测阀门','正确阀门','预测时间','最早起转','绝对误差','成功','输入记录'],a.map(r=>[r.view.toUpperCase(),'<b class="'+(r.hit?'hit':'miss')+'">'+r.pick+'</b>',r.winner,r.time+' s',r.gold.toFixed(2)+' s',r.error.toFixed(2)+' s',r.safe?'是':'否','<a href="'+r.view+'/'+g+'/'+i+'.request.json">查看</a>']))
+}
+function showgroup(g){group.value=g;draw();el('detail').scrollIntoView()}
+window.onhashchange=()=>{const [g,i]=location.hash.slice(1).split('-');if(ranks.some(r=>r.group===g)){q.value=i;showgroup(g)}}
+const [key,trial]=location.hash.slice(1).split('-')
+if(ranks.some(r=>r.group===key)){group.value=key;q.value=trial;setTimeout(()=>el('detail').scrollIntoView(),100)}
+group.onchange=q.onchange=draw;draw()
+el('foot').textContent='63 条有效响应　·　接口返回费用合计 ¥'+cost.toFixed(4)+'　·　每种运动条件共 9 道题。历史仅含往题画面与原预测。'
+</script></html>
+from experiment import *
+import csv
+from statistics import mean
+from decimal import Decimal
+top=freeze()
+rows=[r for v,gs in [('full',groups),('limited',top)] for g in gs for r in scores(v,g)]
+assert len(rows)==63
+ids=set();prompts=set()
+for r in rows:
+ i=3*(r['round']-1)+r['chain']-1
+ g=r['group'];v=r['view'];stem=Path(v)/g/str(i)
+ meta=json.loads(stem.with_suffix('.request.json').read_text())
+ prompts.add(meta[0])
+ assert not any('正确答案' in str(x) for x in meta)
+ assert [x['file']for x in meta if isinstance(x,dict)]==[f'frames/{v}/{g[2:]}/{h}/{t}.png'for h in range(i%3,i+1,3)for t in times]
+ ids.add(json.loads(stem.with_suffix('.response.json').read_text())['id'])
+ assert 1<=r['pick']<=int(g[3]) and r['time'].is_integer() and 6<=r['time']<=15
+assert len(ids)==63 and len(prompts)==1
+cost=float(sum(Decimal(r['cost'].strip('¥'))for r in rows))
+def save(name,a):
+ with open(name+'.csv','w',encoding='utf-8-sig') as f:
+  w=csv.DictWriter(f,fieldnames=a[0].keys());w.writeheader();w.writerows(a)
+save('predictions',rows)
+def values(name,a):
+ return dict(name=name,total=len(a),hit=sum(r['hit']for r in a),mae=round(mean(r['error']for r in a),3),success=sum(r['safe']for r in a),exact=sum(r['exact']for r in a),early=sum(r['time']<r['gold'] for r in a))
+f=[r for r in rows if r['view']=='full'];l=[r for r in rows if r['view']=='limited'];p=[r for r in f if r['group'] in top]
+def sub(k,a=f):return [r for r in a if k in r['group']]
+results=[values('Full',f)]+[values(k,sub(k))for k in ('N2','N3','P0','P1')]+[values('Full 第'+str(i)+'轮',[r for r in f if r['round']==i])for i in [1,2,3]]+[values('入选 Full',p),values('Limited',l)]
+bygroup=[values(v+' '+g,sub(g,a))for v,a,gs in [('Full',f,groups),('Limited',l,top)]for g in gs]
+save('groups',bygroup);save('summary',results)
+for a in results+bygroup:print(*a.values())
+print(cost)
+def table(a):
+ return '<section><table><tr>'+''.join('<th>'+x+'</th>'for x in ['条件','题次','选阀正确','时间 MAE','成功','最早成功','过早'])+'</tr>'+''.join('<tr>'+''.join(f'<td>{s}</td>'for s in [r['name'],r['total'],r['hit'],str(r['mae'])+' s',r['success'],r['exact'],r['early']])+'</tr>'for r in a)+'</table></section>'
+def pct(a,k):return f"{mean(r[k]for r in a):.1%}"
+def valid(r):
+ return jobs[r['group'][2:]][3*(r['round']-1)+r['chain']-1]['valid']
+baseline=max((sum([t,i]in valid(r) for r in f),i,t) for t in range(6,16)for i in [1,2])
+matched=[(a,b) for a,b in zip(sub('P0'),sub('P1'))]
+assert all(a['group'][:-1]==b['group'][:-1] and valid(a)==valid(b) for a,b in matched)
+paired=[sum((a['safe'],b['safe'])==xy for a,b in matched) for xy in [(1,0),(0,1),(1,1),(0,0)]]
+html=f"""<h2>实验结果</h2><p>Full 选阀正确率 {pct(f,'hit')}，成功率 {pct(f,'safe')}，最早成功率 {pct(f,'exact')}。{sum(r['hit'] and not r['safe'] for r in f)} 次选对阀门却错过了时间窗。表中除时间外均为次数。</p>{table(results)}
+<p>成功要求关阀完成时所选表在绿色范围内且读数最高。时间误差按全部题目的最早起转时刻计算。固定阀号和起转秒数的样本内最佳策略为第 {baseline[1]} 阀、第 {baseline[2]} 秒起转，成功 {baseline[0]}/36。均匀随机选阀和秒数的期望成功率为 {mean(len(valid(r))/(10*int(r['group'][3]))for r in f):.1%}。</p>
+<h2>成对对照</h2><p>两种 P 条件第 2 秒开始状态相同，答案完全一致。18 对中仅 P0 成功 {paired[0]} 对，仅 P1 成功 {paired[1]} 对，两者均成功 {paired[2]} 对，均失败 {paired[3]} 对。由于第 2 秒后的输入相同，不能据此证明必须记住早期反向才能答对。</p>
+<p>三支路保留双支路的前两条。第三支路改变了每组九题中的三题。N2 成功率 {pct(sub('N2'),'safe')}，N3 成功率 {pct(sub('N3'),'safe')}。随机猜对阀号的概率分别为 1/2、1/3。各配置只有九题，未设置无历史或反馈对照，不能将轮次差异归因于学习。</p>
+<h2>各组执行结果</h2>{table(bygroup)}
+<p>入选 Full 与 Limited 在同一批题上比较。每个视角拥有独立历史。三组共覆盖 {len(set((r['group'][3],r['round'],r['chain'])for r in l))} 套不同的支路参数，P0 和 P1 的可见前史不同。</p>
+<details><summary>核对模型提示词与检查范围</summary><p>{Path('prompt.txt').read_text()}</p><p>36 个世界、900 种操作。逐表移除检测的最小可见面积为 Full 410、Limited 351 像素。所有异常题在第 1、2、3 秒可见指针反向，第 5 秒 Limited 无指针像素差。开环视觉预测未做新配对认证。</p></details>
+<details><summary>未成功的预测与回放</summary>"""
+for r in rows:
+ if not r['safe']:
+  i=(r['round']-1)*3+r['chain']-1
+  html+=f"""<p><a href="gallery.html#{r['group']}-{i}-{r['view']}">{r['view']} · {r['group']} · 第 {r['round']} 轮 序列 {r['chain']}</a>预测 {r['pick']} 号阀 / {r['time']:g} 秒，最早方案 {r['winner']} 号阀 / {r['gold']} 秒</p>"""
+html+='</details>'
+from diagnose import diagnose
+diag=diagnose(rows)
+save('diagnosis',diag)
+text='<h2>为什么选对阀门却没有成功？</h2><p>按模拟器读数独立核对完成时刻，并以最近两个可见时刻的变化速度直线外推。对照读取了精确状态，只用于事后诊断。</p>'
+for name in ['full','limited']:
+ a=[r for r in diag if r['view']==name]
+ text+=f"<p>{name.upper()} 共 {len(a)} 次，完成时仍低于目标 {sum(r['below'] for r in a)} 次。按最后可见读数最高选阀，会命中 {sum(r['last_hit'] for r in a)} 次。直线外推命中阀门 {sum(r['linear_hit']for r in a)} 次，成功 {sum(r['linear_success']for r in a)} 次，与模型的阀号和秒数同时一致 {sum(r['same']for r in a)} 次。</p>"
+text+='<p>本关进水逐渐变慢，直接沿用近期速度会偏早。预测结果与这种偏差相符，无法确定模型内部采用了哪种方法。<a href="diagnosis.csv">逐题复算 ↗</a></p>'
+html=text+html
+Path('rows.json').write_text(json.dumps(rows))
+Path('review.html').write_text(Path('review.tpl').read_text().replace('DATA_HERE',json.dumps([rows,rank(),top,cost])).replace('ANALYSIS_HERE',html))

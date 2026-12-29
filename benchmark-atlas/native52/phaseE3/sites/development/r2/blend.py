@@ -1,0 +1,12 @@
+from pathlib import Path
+f=Path('design.py')
+s=f.read_text().replace("from cycle import", "from response import queues,queue,execute\nfrom gears import motion,sim\nfrom cycle import")
+s=s.replace("  z.append(start+rate*(t-5))","  if i==0 and not diverted:rate=(.78-start)/(3.15+.072*(tau-5))\n  z.append(start+rate*(t-5))")
+s=s.replace(" if s in cycle:return lambda"," if s in queues:return queue(s,a,event,param)[1]\n if s in (6,25):return lambda t:motion(s,a,event,param,t)\n if s==5 and not event and min(x[0] for x in a)<param[3]:event=True;param=[100,param[4],0]\n if s in cycle:return lambda")
+s=s.replace(" if s in cycle:return simulate"," if s in queues:return execute(s,a,event,param,trace)\n if s in (6,25):return sim(s,a,event,param,trace)\n if s in cycle:return simulate")
+s=s.replace('if not event and s not in cycle and s not in (41','if not event and s not in queues and s not in cycle and s not in (5,6,25,41')
+f.write_text(s)
+f=Path('certify.py')
+s=f.read_text().replace('from cycle import cycle','from cycle import cycle\nfrom affected import affected').replace("if not event and s not in cycle and s not in [41,42,43,44]:","if not event and sid not in affected and s not in cycle and s not in [41,42,43,44]:")
+s=s.replace("    assert len({str(w['a'])","    assert not common(ws,'plan') and not common(ws,'time'),(g,'shortcut',common(ws,'plan'),common(ws,'time'))\n    assert len({str(w['a'])")
+f.write_text(s)

@@ -65,8 +65,8 @@ export function studio(w=832){
    b.rotation.y=Math.sign(position(j.bots[i],t+.0001,t===5?0:j.p)-b.position.x)*Math.PI/2
   })
   limited.position.copy(body.position);limited.position.y+=1.03+.58*(1-prep)
-  limited.fov=86-prep*38;limited.updateProjectionMatrix()
-  limited.lookAt(v(.59,.12,.64).lerp(v(x,.58,z+.28),prep))
+  limited.fov=86-prep*50;limited.updateProjectionMatrix()
+  limited.lookAt(v(.59,.12,.64).lerp(v(x,.49,z+.28),prep))
   renderer.render(scene,l?limited:full)
   return renderer.domElement
  }

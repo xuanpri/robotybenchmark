@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas · E1 双视角核验</title>
+<style>body{color:#153b39;background:#f6f5ef;margin:0;font:16px/1.55 system-ui,sans-serif}main{max-width:1300px;margin:auto;padding:24px}a{color:#176c68}h1{margin:12px 0 0}h2{margin:12px 0}p{margin:8px 0}.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}button,select{font:inherit;border:1px solid #8daba2;background:white;border-radius:6px;padding:6px;color:inherit;max-width:100%}button{cursor:pointer}button:hover,button.active{color:white;background:#16524d}article{margin-top:14px;padding:16px;background:#102c2b;color:#e1efe6;border-radius:12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}img{width:100%;display:block;aspect-ratio:1.6;margin:6px 0 10px;border-radius:6px}input{accent-color:#eca857;flex:1;min-width:120px}#summary{font-weight:bold}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}#grid button{text-align:left;font-size:14px}.bad{color:#ab481e;border-color:#ce976a}#answer{font-size:18px;font-weight:bold}#status{color:#ffc17d}textarea{box-sizing:border-box;width:100%;font:inherit;padding:10px;border:1px solid #9cb8ad;border-radius:8px}@media(max-width:750px){.pair{grid-template-columns:1fr}main{padding:10px}}</style>
+<main><div class=line><a href="../../gallery-52.html">返回场景图库</a><a href="../phaseD/review.html">阶段 D</a><a href="scores.csv">逐题结果</a><a href="failures.csv">未通过明细</a></div>
+<h1>Limited 纯图像求解 · E1</h1><p id=summary></p><p>仅含 L2 开环预测。每场 36 道主测题，另列 20 道单帧反例。Full 仅供同步对照。点击任一画面可查看原图。</p>
+<div class=line><select id=site></select><select id=task></select><button id=fail>下一道未通过</button></div>
+<p id=goal></p><article><div class=pair><div>FULL · 全景对照<a target=_blank id=fl><img id=full></a></div><div>LIMITED · 求解输入<a target=_blank id=ll><img id=limited></a></div></div>
+<div class=line><button id=play>播放</button><input id=time type=range min=0 max=4 step=1 value=0><strong id=status></strong></div></article>
+<p id=answer></p><div class=line id=ticks></div><p><textarea id=note rows=2 placeholder="当前场地、题目和时刻的批注，保存在本机浏览器"></textarea><button id=exportBtn>导出批注</button></p><h2>52 个场地 · 主测 / 反例</h2><div id=grid></div></main>
+<script>
+const data=__DATA__,el=id=>document.getElementById(id),ids=Object.keys(data).sort(),times=[0,1,2,3,5],all=ids.flatMap(s=>data[s][3]),fails=all.filter(r=>!r[7])
+const key='atlas-e1-v1';let notes={},timer,current
+try{notes=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+el('summary').textContent=ids.filter(s=>data[s][1]+data[s][2]===56).length+'/52 场全通过　主测 '+ids.reduce((a,s)=>a+data[s][1],0)+'/1872　反例 '+ids.reduce((a,s)=>a+data[s][2],0)+'/1040'
+for(const s of ids){const [name,a,b]=data[s],label=s+' · '+name;el('site').add(new Option(label,s));const btn=document.createElement('button');btn.textContent=label+'　'+a+'/36 · '+b+'/20';btn.id='s'+s;btn.className=a+b<56?'bad':'';btn.onclick=()=>choose(s);el('grid').append(btn)}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='播放'}
+function show(i){const r=current;el('time').value=i;el('fl').href=el('full').src=r[2]+i+'.png';el('ll').href=el('limited').src=r[3]+i+'.png';el('status').textContent=times[i]+' 秒 · '+(i===4?'遮挡与锁定':'可见历史');el('note').value=notes[r[0]+'/'+r[1]+'/'+times[i]]||'';[...el('ticks').children].forEach((b,j)=>b.classList.toggle('active',j===i))}
+function view(){stop();const s=el('site').value;current=data[s][3][+el('task').value];const r=current;el('goal').textContent=r[4];const fmt=v=>v[0]==null?'未给出可行解':'方案 '+v[1]+'，'+v[0]+' 秒';el('answer').textContent=(r[7]?'通过':'未通过')+'　Limited 预测 '+fmt(r[5])+'　最早可行 '+r[6].map(fmt).join(' / ');el('answer').className=r[7]?'':'bad';show(0)}
+function choose(s,r){el('site').value=s;ids.forEach(k=>el('s'+k).classList.toggle('active',k===s));let t=el('task');t.replaceChildren();data[s][3].forEach((q,i)=>t.add(new Option((q[0]==='base'?'主测 ':'反例 ')+q[1]+(q[7]?' ✓':' ×'),i)));t.value=r?data[s][3].indexOf(r):0;history.replaceState(null,'','#'+s);view();window.scrollTo(0,0)}
+el('task').onchange=view;el('site').onchange=e=>choose(e.target.value);el('time').oninput=e=>{stop();show(+e.target.value)}
+el('play').onclick=()=>{if(timer)return stop();if(+el('time').value===4)show(0);el('play').textContent='暂停';timer=setInterval(()=>{const i=+el('time').value+1;show(i);if(i===4)stop()},1000)}
+times.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t+' 秒';b.onclick=()=>{stop();show(i)};el('ticks').append(b)})
+el('fail').disabled=!fails.length;el('fail').onclick=()=>{let r=fails.find(v=>all.indexOf(v)>all.indexOf(current))||fails[0];choose(r[1].slice(0,2),r)}
+el('note').oninput=e=>{notes[current[0]+'/'+current[1]+'/'+times[+el('time').value]]=e.target.value;localStorage.setItem(key,JSON.stringify(notes))}
+el('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)]));a.download='atlas-e1-notes.json';a.click()}
+const [target,frame]=location.hash.slice(1).split('@'),sid=data[target.slice(0,2)]?target.slice(0,2):'01'
+choose(sid,data[sid][3].find(r=>r[0]==='base'&&r[1]===target))
+if(frame&&+frame>=0&&+frame<=4)show(+frame)
+</script></html>

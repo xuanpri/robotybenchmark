@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas · R3 未见种子</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:2vw;max-width:1800px;background:#f6f3eb;color:#173c3a;font:15px/1.55 system-ui}a{color:#14686c}header,nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}h1{font-size:24px;margin:0 auto 0 0}article,section{background:white;padding:16px;margin:12px 0;border-radius:8px}article{border-left:4px solid #b3854b}select,button{font:inherit;background:white;color:inherit;padding:5px 10px;border:1px solid #789392;border-radius:5px;cursor:pointer}p{margin:6px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid #e0dfda}td:first-child,th:first-child{text-align:left}tr.active,tbody tr:hover{background:#e8f3ef}tbody tr{cursor:pointer}.warn{color:#a33f19;font-weight:600}.scroll{overflow:auto}#grid{display:grid;grid-template-columns:94px repeat(5,1fr);min-width:1000px;gap:5px;align-items:center;text-align:center}img{display:block;width:100%;cursor:zoom-in;border-radius:4px}dialog{width:min(95vw,1060px);background:#fcfaf3;color:#153b39;border:none}dialog img{cursor:zoom-out}dialog::backdrop{background:#142d2ed9}small{display:block}b{font-weight:650}summary{cursor:pointer}#track{white-space:pre-line}
+</style>
+<header><h1>Atlas　/　L2 未见种子 · R3</h1><a href="../review.html">开发集对照</a><a href="summary.csv">场地统计</a><a href="groups.csv">组内捷径</a><a href="pairs.csv">逐题证据</a></header>
+<article id="summary"></article>
+<section id="focus"><nav><select id="site"></select><select id="case"></select><button id="prev">上一对</button><button id="next">下一对</button><button id="fail">下一个反例</button></nav>
+<p id="state"></p><div class="scroll"><div id="grid"></div></div><p id="track"></p>
+<details><summary>查看两侧完整可行集</summary><p id="answers"></p></details></section>
+<section><b>逐场结果 · 点击行查看回放</b><p>可行题和两种视角的命中数以 36 题为上限。配对统计以 18 对为上限。固定捷径列为各自命中至少 8/9 的组数，每场共 4 组。平移列按已知 P0 最早动作、保持方案不变计。</p>
+<div class="scroll"><table><thead><tr><th>场地</th><th>可行题</th><th>Full 命中</th><th>Limited 命中</th><th>至少一侧无解</th><th>有共同解</th><th>互斥且双侧可解</th><th>双视角复核通过</th><th>固定方案</th><th>固定时间</th><th>平移</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<dialog id="zoom"><b></b><img alt="放大回放"></dialog>
+<script>
+const rows=__ROWS__,db=__PAIRS__,t=__TOTAL__,keys=Object.keys(db),el=id=>document.getElementById(id),site=el('site'),pair=el('case')
+el('summary').innerHTML='<b>52 场 · 468 个独立抽样 · 936 对 · 1,872 题</b><p>未按复验结果补抽。'+t.eligible+' 对可解且互斥，'+t.overlap+' 对有共同解，'+t.unsolved+' 对至少一侧无解。在 '+t.feasible+' 道可行题中，Full 命中 '+t.full+'，Limited 命中 '+t.limited+'。</p><p>双视角复核要求两侧都有解、全解互斥、配对首帧一致、Limited 可见及遮挡合格，且四路均识别正确模式并命中最早动作。共 '+t.strict+' 对满足。未见种子用于检验泛化，未纳入开发集或正式认证。</p>'
+const tag=r=>r.unsolved||r.overlap?'<span class="warn">':'<span>'
+for(const r of rows){
+ site.add(new Option(r.id+' · '+r.name,r.id))
+ const tr=el('list').insertRow()
+ tr.id='row'+r.id;tr.innerHTML='<td>'+tag(r)+r.id+' '+r.name+'</span></td>'+['feasible','full','limited','unsolved','overlap','eligible','strict','plan8','time8','shift'].map(k=>'<td>'+r[k]+'</td>').join('')
+ tr.onclick=()=>{choose(r.id);el('focus').scrollIntoView()}
+}
+const describe=r=>r.status==='unsolved'?'至少一侧无解':r.status==='overlap'?'有共同解':r.strict?'通过':'需复核'
+const action=x=>!x||x[0]==null?'无输出':x[1]+' @ '+x[0]+'s'
+function choose(id,key){
+ site.value=id;pair.replaceChildren()
+ const group=keys.filter(q=>q.startsWith(id+'-'))
+ for(const k of group)pair.add(new Option('N'+k[3]+' · 第 '+(Number(k[5])+1)+' 题 · '+describe(db[k]),k))
+ pair.value=key||group.find(k=>!db[k].strict)||group[0];show()
+}
+function show(){
+ const k=pair.value,r=db[k],[id,n,i]=k.split('-');location.hash=k
+ document.querySelectorAll('.active').forEach(x=>x.classList.remove('active'));el('row'+id).classList.add('active')
+ el('state').textContent='种子 '+r.seed+'　'+describe(r)+'　'+(r.first_equal?'配对首帧相同':'首帧不同')+'　'+(r.vis0&&r.vis1?'Limited 可见与遮挡通过':'Limited 可见或遮挡失败')+'　点击画面放大'
+ const grid=el('grid');grid.innerHTML='<b>模式</b>'+[0,1,2,3,5].map(x=>'<b>'+x+' 秒</b>').join('')
+ const notes=[]
+ for(const e of ['full','limited'])for(const p of [0,1]){
+  const label=(e==='full'?'Full':'Limited')+' · P'+p
+  grid.insertAdjacentHTML('beforeend','<b>'+label+'</b>')
+  for(let j=0;j<5;j++){
+   const im=new Image();im.alt=label+' · '+[0,1,2,3,5][j]+' 秒';im.src='base/'+id+'/'+e+'/N'+n+'D1P'+p+'/'+i+'/'+j+'.png';grid.append(im)
+   im.onclick=()=>{el('zoom').querySelector('b').textContent=im.alt;el('zoom').querySelector('img').src=im.src;el('zoom').showModal()}
+  }
+  notes.push(label+'　'+action(r[e+p])+'　'+(!r['P'+p].length?'该侧无解':r[e+p+'_ok']?'命中':r[e+p+'_mode']!==p?'事件识别失败':'未命中最早动作'))
+ }
+ el('track').textContent=notes.join('　　');el('answers').textContent=[0,1].map(p=>'P'+p+'　'+(r['P'+p].map(action).join('、')||'无解')).join('　　')
+}
+function move(d,fail=false){let j=keys.indexOf(pair.value);do{j=(j+d+keys.length)%keys.length}while(fail&&db[keys[j]].strict);choose(keys[j].slice(0,2),keys[j])}
+site.onchange=()=>choose(site.value);pair.onchange=show;el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);el('fail').onclick=()=>move(1,true);el('zoom').onclick=()=>el('zoom').close()
+const first=db[location.hash.slice(1)]?location.hash.slice(1):keys.find(k=>!db[k].strict)||keys[0];choose(first.slice(0,2),first)
+</script></html>

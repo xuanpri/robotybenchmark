@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas · E3 R3 决策对照</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#f6f3eb;color:#153b39;font:16px/1.5 system-ui;max-width:1760px;padding:16px}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}a{color:#006f73}h1{font-size:22px;margin:0 auto 0 0}nav{margin:16px 0}select,button{font:inherit;padding:6px;border:1px solid #77938e;border-radius:6px;background:white;color:inherit}button{cursor:pointer}article{background:white;border-left:4px solid #c17c31;padding:10px 16px;margin-bottom:8px}p{margin:4px 0}.pane{overflow:auto}#grid{min-width:850px;display:grid;grid-template-columns:85px repeat(5,1fr);gap:5px;text-align:center;align-items:center}img{width:100%;display:block;border-radius:4px}small{display:block}#stats{color:#476663}strong{color:#99551a}dialog{max-width:96vw;padding:7px;border:0}dialog img{width:min(90vw,1300px)}dialog.running{display:grid;grid-template-columns:1fr 1fr;gap:6px}dialog.running img{width:min(43vw,65vh)}dialog::backdrop{background:#092525df}</style>
+<header><h1>Atlas　/　E3 R3 · 异常运动与决策</h1><a href="shortcuts.csv">逐组捷径</a><a href="offsets.csv">时间平移</a><a href="holdout/summary.html">未见种子</a><a href="scenes.csv">逐场数据</a><a href="pairs.csv">配对记录</a><a href="../../../gallery-52.html">实验图库</a></header>
+<nav><select id="site" aria-label="场地"></select><select id="pair" aria-label="配对"></select><button id="back">上对</button><button id="next">下对</button><button id="play">播放五帧</button><span id="status"></span></nav>
+<article><p id="design"></p><p id="finding"></p><p id="stats"></p></article>
+<div class="pane"><div id="grid"></div></div><p>同列为同一观察时刻。点击放大，按 Esc 返回。观察期仍用原版画面。下表展示第 5 秒后的仿真预测量，不进入模型输入。每个场地只展示 18 组同参数主测。</p>
+<article><b>所有成功动作 · 方案号 @ 启动秒数</b><p id="valid0"></p><p id="valid1"></p><p><strong>共同动作　无</strong></p></article><details><summary>研究者复核 · 后续状态和原始枚举</summary><p id="link"></p><p>各对象的任务状态量按原顺序排列，数值仅显示三位小数。碰撞任务显示剩余运动时间与出口侧。交互前的自由演化与执行动作后的结果请分开查看。</p><table style="width:100%;text-align:left;font-variant-numeric:tabular-nums"><thead><tr><th>秒</th><th>P0</th><th>P1</th></tr></thead><tbody id="future"></tbody></table></details><dialog><img alt="放大预览"></dialog>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id),keys=Object.keys(data).sort(),site=$('site'),pair=$('pair'),grid=$('grid'),modal=document.querySelector('dialog')
+let timer
+for(const id of keys)site.add(new Option(id+' · '+data[id].name,id))
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放五帧';if(modal.open)modal.close();modal.className="";modal.innerHTML='<img alt="放大预览">'}
+function choose(s,i=0){stop();site.value=s;pair.replaceChildren();data[s].entries.forEach((e,j)=>pair.add(new Option(e.id.slice(3,5)+' · 第 '+(Number(e.id.at(-1))+1)+' 题',j)));pair.value=i;show()}
+function show(){stop();const a=data[site.value],r=a.entries[+pair.value];location.hash=site.value+'-'+pair.value
+$('status').textContent='L2　'+r.change
+$('design').textContent=a.design
+$('finding').textContent='18 对均无共同动作，其中 '+a.time+' 对时间窗互斥，'+a.plan+' 对方案集合互斥。'+(a.changed?'本场也更新了 P0 的后续动力学。':'本场保留原 P0 成功集合。')
+$('stats').textContent=r.first?'首帧已有差异，不能仅凭得分推断模型使用过运动历史。':'Full、Limited 各自的配对首帧相同。'
+const caps=[0,1].map(p=>a.caps[r.id.split("-")[1].slice(0,-1)+p]);$('stats').textContent+=caps.map(([k,t],p)=>" P"+p+" 固定方案最多 "+k+"/9，固定时间最多 "+t+"/9。").join("")+" 全场统一平移最多 "+a.shift+"/18。"
+for(let x of [0,1])$('valid'+x).textContent='P'+x+'　'+r['P'+x].map(([t,k])=>k+' @ '+t+'s').join('、')
+$('future').innerHTML=r.future.map(([t,...v])=>'<tr><td>'+t+'</td>'+v.map(arr=>'<td>'+arr.map(x=>x.toFixed(3)).join('　')+'</td>').join('')+'</tr>').join('')
+$('link').innerHTML='<a href="'+(site.value==='01'?'../oven/enumeration.csv':'results/'+site.value+'/actions.csv')+'">下载本场逐动作判分</a>'
+grid.innerHTML='<b>时间</b>'+[0,1,2,3,5].map(t=>'<b>'+t+' 秒</b>').join('')
+r.paths.forEach((path,k)=>{let label=['Full','Full','Limited','Limited'][k]+' · P'+k%2;grid.insertAdjacentHTML('beforeend','<b>'+label+'</b>');for(let j=0;j<5;j++){let img=new Image();img.src=path+'/'+j+'.png';img.alt=label+' '+[0,1,2,3,5][j]+'秒';img.onclick=()=>{modal.firstElementChild.src=img.src;modal.showModal()};grid.append(img)}})}
+function move(n){let k=(keys.indexOf(site.value)*18+Number(pair.value)+n+936)%936;choose(keys[Math.floor(k/18)],k%18)}
+site.onchange=()=>choose(site.value);pair.onchange=show;$('next').onclick=()=>move(1);$('back').onclick=()=>move(-1)
+$('play').onclick=()=>{if(timer)return stop();let j=0;const pics=grid.querySelectorAll('img');modal.className='running';modal.innerHTML=['Full P0','Full P1','Limited P0','Limited P1'].map(label=>'<div><b>'+label+'</b><img alt="'+label+'"></div>').join('');function frame(){modal.querySelectorAll('img').forEach((im,k)=>{im.src=pics[5*k+j].src;im.previousElementSibling.textContent=im.alt+' · '+[0,1,2,3,5][j]+' 秒'});$('play').textContent='停止';j=(j+1)%5}frame();modal.showModal();timer=setInterval(frame,850)}
+modal.onclick=stop;modal.oncancel=stop;let [s,i]=location.hash.slice(1).split('-');choose(keys.includes(s)?s:'01',+i>=0&&+i<18?+i:0)
+</script></html>

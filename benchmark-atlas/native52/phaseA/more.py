@@ -1,0 +1,35 @@
+from editlib import *
+sub('h[0].scale.set(1.26,1.76,1.15);h[0].position.z=1.245','h[0].scale.set(2.35,3.18,1.4);h[0].position.z=1.40')
+view(13,-.85,3.25,10.8,-.95,1.72,.55,32)
+sub('o.position.x=(i===2?1.14:-3.04)+(i===2?1.65:3.71)*cl(u+.23)','o.position.x=(i===2?.95:-3.14)+(i===2?2.66:3.58)*(u+.13);o.position.z=i===1?-1.85:-.55')
+view(14,0,6.2,-5.35,0,.1,-.86,42)
+sub('o.position.z=-3.09+1.81*cl(u+.25)','o.position.z=-2.8+3.36*u')
+view(18,2.1,9.3,3.28,1.78,0,-1.72,35)
+sub('ring(extra,c[i],0,0,0,.188,.046)','ring(extra,c[i],0,0,0,.262,.072)')
+sub('eye.position.y+=.645+.14*u','eye.position.y+=.745+.19*u')
+view(20,-1.65,3.25,6.4,-.8,.55,-.9,31)
+sub('rod.position.x=.34','rod.position.x=.34;rod.position.z+=.46')
+sub('rod.position.y=2.10-.79*cl(u+.21)','rod.position.y=2.17-1.10*(u+.19)')
+view(21,.32,2.1,5.48,.34,1.43,-.31,33)
+sub('1.2+.63*Math.abs(Math.sin((u-.5)*2.66))-(pulse?.21:0)','1.49-.88*u-(pulse?.135:0)')
+view(22,.5,2.73,6.8,0,1.28,-.83,31)
+sub('paint.color.setHSL(.13*(1-maturity),.94,.73-.50*maturity)','paint.color.setHSL(.122-.156*u,.97,.65-.65*u)')
+sub('o.scale.set(.53,1,.53)','o.scale.set(.65,1,.65)')
+sub('a.scale.x=1.28;a.scale.z=1.28','a.scale.x=1.56;a.scale.z=1.56')
+sub('2.68,1.21,1','3.04,1.30,1')
+sub('case 29:o.rotation.y=4.6*u','case 29:h[1].scale.multiplyScalar(1);o.rotation.y=4.6*u')
+sub('h[1].scale.multiplyScalar(1);','')
+sub('const fruits=s===26',"""if(s===29){
+   // Flared spray head at the end of the pivoting brass feed tube.
+   const nozzle=cyl(extra,'brass',0,0,0,.16,.19)
+   const spray=h[1]
+   const end=new T.Vector3(.55,.03,0)
+   drive(i,u=>{nozzle.position.copy(o.localToWorld(end.clone()));nozzle.scale.setScalar(i===2?.75:1)})
+   for(const stream of h.slice(1))stream.scale.x=stream.scale.z=2.28
+  }
+  const fruits=s===26""")
+sub("const nozzle=cyl(extra,'brass',0,0,0,.16,.19)","const nozzle=cyl(extra,'brass',0,0,0,.13,.15)")
+sub('   const spray=h[1]\n','')
+sub('nozzle.position.copy(o.localToWorld(end.clone()))','o.rotation.y=4.6*u;nozzle.position.copy(o.localToWorld(end.clone()))')
+view(29,.21,10,.05,0,1,-.82,31)
+save()

@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas · E2 异常运动</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#f6f3eb;color:#153b39;font:16px/1.5 system-ui;max-width:1760px;padding:16px}header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}a{color:#006f73}h1{font-size:22px;margin:0 auto 0 0}nav{margin:16px 0}select,button{font:inherit;padding:6px;border:1px solid #77938e;border-radius:6px;background:white;color:inherit}button{cursor:pointer}article{background:white;border-left:4px solid #c17c31;padding:10px 16px;margin-bottom:8px}p{margin:4px 0}.pane{overflow:auto}#grid{min-width:850px;display:grid;grid-template-columns:85px repeat(4,1fr);gap:5px;text-align:center;align-items:center}img{width:100%;display:block;border-radius:4px}small{display:block}#stats{color:#476663}strong{color:#99551a}dialog{max-width:96vw;padding:7px;border:0}dialog img{width:min(90vw,1300px)}dialog.running{display:grid;grid-template-columns:1fr 1fr;gap:6px}dialog.running img{width:min(43vw,65vh)}dialog::backdrop{background:#092525df}</style>
+<header><h1>Atlas　/　E2 · 异常运动语义核查</h1><a href="scenes.csv">逐场数据</a><a href="pairs.csv">配对记录</a><a href="../phaseE1/review.html">E1 时间线</a></header>
+<nav><select id="site" aria-label="场地"></select><select id="pair" aria-label="配对"></select><button id="back">上对</button><button id="next">下对</button><button id="play">播放四帧</button><span id="status"></span></nav>
+<article><p id="design"></p><p id="finding"></p><p id="stats"></p></article>
+<div class="pane"><div id="grid"></div></div><p>同列为同一观察时刻。点击放大，按 Esc 返回。画面差分不代表异常动作符合设计。每个场地只展示 18 组同参数主测。</p>
+<dialog><img alt="放大预览"></dialog>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id),keys=Object.keys(data).sort(),site=$('site'),pair=$('pair'),grid=$('grid'),modal=document.querySelector('dialog')
+let timer
+for(const id of keys)site.add(new Option(id+' · '+data[id].name+'　'+data[id].result,id))
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放四帧';if(modal.open)modal.close();modal.className="";modal.innerHTML='<img alt="放大预览">'}
+function choose(s,i=0){stop();site.value=s;pair.replaceChildren();data[s].entries.forEach((e,j)=>pair.add(new Option(e.id.slice(3,5)+' · 第 '+(Number(e.id.at(-1))+1)+' 题',j)));pair.value=i;show()}
+function show(){stop();const a=data[site.value],r=a.entries[+pair.value];location.hash=site.value+'-'+pair.value
+$('status').textContent='L2　'+r.change
+$('design').textContent='设计要求　'+a.design;$('finding').textContent=a.result+'　'+a.finding
+$('stats').textContent='本题 Full 差异像素 '+r.delta[0]+'　Limited '+r.delta[1]+'　｜　全场形态命中 '+a.pattern+'/18　可行集改变 '+a.changed+'/18'
+grid.innerHTML='<b>时间</b>'+[0,1,2,3].map(t=>'<b>'+t+' 秒</b>').join('')
+r.paths.forEach((path,k)=>{let label=['Full','Full','Limited','Limited'][k]+' · P'+k%2;grid.insertAdjacentHTML('beforeend','<b>'+label+'</b>');for(let j=0;j<4;j++){let img=new Image();img.src=path+'/'+j+'.png';img.alt=label+' '+j+'秒';img.onclick=()=>{modal.firstElementChild.src=img.src;modal.showModal()};grid.append(img)}})}
+function move(n){let k=(keys.indexOf(site.value)*18+Number(pair.value)+n+936)%936;choose(keys[Math.floor(k/18)],k%18)}
+site.onchange=()=>choose(site.value);pair.onchange=show;$('next').onclick=()=>move(1);$('back').onclick=()=>move(-1)
+$('play').onclick=()=>{if(timer)return stop();let j=0;const pics=grid.querySelectorAll('img');modal.className='running';modal.innerHTML=['Full P0','Full P1','Limited P0','Limited P1'].map(label=>'<div><b>'+label+'</b><img alt="'+label+'"></div>').join('');function frame(){modal.querySelectorAll('img').forEach((im,k)=>{im.src=pics[4*k+j].src;im.previousElementSibling.textContent=im.alt+' · '+j+' 秒'});$('play').textContent='停止';j=(j+1)%4}frame();modal.showModal();timer=setInterval(frame,850)}
+modal.onclick=stop;modal.oncancel=stop;let [s,i]=location.hash.slice(1).split('-');choose(keys.includes(s)?s:'01',+i>=0&&+i<18?+i:0)
+</script></html>

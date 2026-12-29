@@ -1,0 +1,2 @@
+set -euo pipefail
+sha256sum generate.py domain.py holdout.py params.json design.py kinetic.py gears.py cycle.py response.py regulator.py blind.py solve.py criteria.py common.py generalize.py render.mjs oven.mjs gates4.py verify_seeds.py audit_all.py ../../variables.js ../../phaseA/check.py ../../phaseB/audit.py ../../phaseE2/r1/events.js ../../engine.py ../../phaseE1/policy.py ../../phaseE1/collision_fit.py ../../phaseC/vision.py ../../phaseC/worker.py ../../phaseD/order.json ../../jobs.json ../oven/oven.py ../oven/solve.py publish5.py verify_predictions.py >lock.sha256

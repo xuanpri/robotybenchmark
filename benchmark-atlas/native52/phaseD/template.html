@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>阶段 D · 52 场地逐项复核</title>
+<style>
+body{margin:0;color:#183f40;background:#f6f4ec;font:16px/1.65 system-ui}main{width:min(1440px,94%);margin:1em auto}header{background:#153b3c;color:white;padding:1em 3%;display:flex;align-items:center;flex-wrap:wrap;gap:1em}a{color:inherit}nav{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#f6f4ec;padding:12px 0;z-index:2}select,button{font:inherit;background:white;padding:6px 10px;border:1px solid #99aaa6;color:inherit;border-radius:7px;max-width:100%;cursor:pointer}button.active{background:#166365;color:white}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;background:#fff;border-radius:8px;overflow:hidden}figcaption{padding:7px 14px}img{width:100%;display:block}article{border-left:5px solid #247273;background:white;padding:.75em 1em;margin:.75em 0}b{color:#a95320}h2{margin:0}small{display:block}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;border-bottom:1px solid #ddd;padding:6px}details{overflow:auto}summary{cursor:pointer}@media(max-width:720px){section{grid-template-columns:1fr}}
+</style>
+<header><strong>OUT OF VIEW　/　阶段 D</strong><a href="../../gallery-52.html">实验图库</a><a href="scenes.csv">逐场表</a><a href="pairs.csv">主集证据</a><a href="challenge.csv">交叉配对</a></header>
+<main><article><strong id="result"></strong>　<a href="refine/changes.csv">原 20 题修正记录</a><br>离线开发版 · 52 个 L2 场地，主集 1,872 题，补充集 1,040 对。设备设置和题序独立保存。原图库仍采用 v2.5 的可行集。<br>交叉检验要求两视角指定帧相同、早期可辨、成功方案无交集，且 Full 图像策略命中最早解。Limited 策略尚未认证。</article><details open><summary>52 个场地 · 点击名称定位，交叉检验按补充集单独计数</summary><div id="grid"></div></details>
+<nav id="nav"><select id="scene"></select><select id="group"></select><select id="mode"><option>同前缀配对</option><option>双视角单帧反例</option><option>P0 与 P1</option><option>N2 与 N3</option></select><select id="trial"></select><select id="anchor"></select><select id="miss" aria-label="跳到复修前的反例"></select><span id="times"></span></nav>
+<h2 id="title"></h2><article id="summary"></article><section id="pictures"></section><article id="proof"></article>
+<small>点图查看原始 512 × 320 PNG。Limited 只在第 5 秒采到遮挡帧。首项编号按内部动作表从 0 开始，方案号从 1 开始。单帧反例是额外构造的诊断题。通过交叉检验不能证明跨题 H1 必要，也不能代替 Limited 纯图像求解。</small>
+</main><script>
+const [scenes,pairs,cases,valid]=/*DATA*/,el=id=>document.getElementById(id),ts=[0,1,2,3,5]
+const opt=(v,t)=>'<option value="'+v+'">'+t+'</option>'
+el('grid').innerHTML='<table><tr><th>场地</th><th>N3 改变最早首项或时间<br>P0 / P1 各 9 题</th><th>P 改变可行集<br>共 18 对</th><th>末帧配对</th><th>打乱后最早成功</th><th>交叉检验</th></tr>'+scenes.map(x=>'<tr><td><a href="#'+x.scene+'">'+x.scene+' '+x.name+'</a></td><td>'+x.n0+' / '+x.n1+'</td><td>'+x.pEffect+'</td><td>'+x.pair+'/4</td><td>'+x.shuffle+'/36</td><td>'+(x.D===20?'20':'<b>'+x.D+'</b>')+'/20</td></tr>').join('')+'</table>'
+el('scene').innerHTML=scenes.map(x=>opt(x.scene,x.scene+' '+x.name)).join('')
+el('group').innerHTML=pairs.slice(0,4).map(x=>opt(x.group,x.group)).join('')
+el('anchor').innerHTML=ts.map((t,j)=>opt(j,'同图 '+t+' 秒')).join('')
+el('trial').innerHTML=Array.from({length:9},(_,i)=>opt(i,'原题 '+(i+1))).join('')
+el('miss').innerHTML=opt('','复查原 20 个反例')+cases.filter(x=>x.previous||!x.passD).map(x=>opt(x.id,(x.passD?'已通过 ':'未通过 ')+x.id.slice(0,9)+' · '+x.anchor+' 秒同图')).join('')
+el('miss').onchange=()=>{if(!el('miss').value)return;const [s,g,k]=el('miss').value.split('-');el('group').value=g;el('mode').selectedIndex=1;el('anchor').value=k;j=ts.indexOf(ts[+k]);location.hash=s;select();el('miss').value=''}
+el('result').textContent='Full 固定时刻交叉检验　'+scenes.filter(x=>x.D===20).length+'/52 场　·　'+cases.filter(x=>x.passD).length+'/1040 对'
+let j=4
+function draw(){
+ const sid=el('scene').value,g=el('group').value,m=el('mode').selectedIndex,k=+el('anchor').value,i=el('trial').value
+ const s=scenes.find(x=>x.scene===sid),p=pairs.find(x=>x.scene===sid&&x.group===g),c=cases.find(x=>x.id===sid+'-'+g+'-'+k)
+ el('trial').hidden=m<2;el('anchor').hidden=m!==1
+ el('times').innerHTML=ts.map((t,h)=>'<button class="'+(j===h?'active':'')+'" onclick="j='+h+';draw()">'+t+' s</button>').join(' ')
+ el('title').textContent=sid+'　'+s.name+'　·　'+ts[j]+' 秒'
+ el('summary').innerHTML='主集末帧配对 '+s.pair+'/4　·　冻结基线打乱前四帧后最早成功 '+s.shuffle+'/36　·　补充检验 '+s.D+'/20　·　'+(s.camera==='revised'?'实验 Limited 已调整':'保留原机位')+(s.pWeak?'　<b>'+s.pWeak+' 题有对象级 P 差异预警</b>':'')
+ const path=id=>id.replaceAll('-','/')+'/'+j+'.png',pic=(label,url)=>'<figure><figcaption>'+label+'</figcaption><a href="'+url+'"><img src="'+url+'"></a></figure>'
+ let ids=p.pair
+ if(m===2)ids=['0','1'].map(v=>sid+'-'+g.slice(0,-1)+v+'-'+i)
+ if(m===3)ids=['2','3'].map(v=>sid+'-N'+v+g.slice(2)+'-'+i)
+ const fmt=v=>v.map(([t,q])=>q+' @ '+t+'s').join('、')
+ if(m===1){
+ el('pictures').innerHTML=pic('Full · 原题 '+c.source,'../frames/'+path(c.source))+pic('Limited · 原题',s.camera+'/'+path(c.source))+pic('Full · 补充世界 · '+c.anchor+' 秒同图','../phaseA/d26/frames/'+path(c.id))+pic('Limited · 补充世界','contrast/'+path(c.id))
+ el('proof').innerHTML=(c.passD?'通过':'<b>未通过</b>')+'　当前像素差　Full '+c.delta[j]+'　Limited '+c.limited[j]+'　·　A '+(c.A.join('、')||'通过')+'　·　B '+(Object.keys(c.B).join('、')||'通过')+'　·　C '+(c.C?'最早成功':'未命中最早解')+'　·　预测 '+c.predicted[1]+' @ '+c.predicted[0]+'s<br>原题 '+fmt(valid[c.source])+'<br>补充 '+fmt(c.valid)
+ if(c.previous)el('proof').innerHTML+='<br><strong>修正前预测 '+(c.previous[1]===null?'无解':c.previous[1]+' @ '+c.previous[0]+'s')+'　→　修正后预测 '+c.predicted[1]+' @ '+c.predicted[0]+'s</strong>'
+ }else{
+ el('pictures').innerHTML=ids.map(id=>pic('Full · '+id,'../frames/'+path(id))+pic('Limited · '+id,s.camera+'/'+path(id))).join('')
+ el('proof').innerHTML=(m?'':'当前像素差　Full '+p.delta[j]+'　Limited '+p.limited[j]+'　·　共用首项 '+(p.shared.join('、')||'无')+'　·　共用完整方案与启动秒组合为零<br>')+ids.map(id=>id+'　'+fmt(valid[id])).join('<br>')
+ }
+}
+function select(){el('scene').value=scenes.some(x=>x.scene===location.hash.slice(1))?location.hash.slice(1):'01';draw();el('nav').scrollIntoView()}
+el('scene').onchange=()=>location.hash=el('scene').value
+for(const id of ['group','mode','trial','anchor'])el(id).onchange=()=>{if(el('mode').selectedIndex===1)j=+el('anchor').value;draw()}
+onhashchange=select;if(location.hash)select();else draw()
+</script></html>

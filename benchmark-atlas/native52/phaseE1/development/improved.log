@@ -1,0 +1,22 @@
+01 36 20 0 wrong N 0 P 0
+08 36 20 0 wrong N 0 P 0
+10 36 20 0 wrong N 0 P 0
+33 36 20 0 wrong N 0 P 0
+36 22 12 22 wrong N 28 P 4
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/tmp/tmp3ljl6sg9/./worker.py", line 10, in <module>
+    print(json.dumps(predict(prompt,f),allow_nan=False,default=float),flush=True)
+  File "/tmp/tmp3ljl6sg9/./policy.py", line 163, in predict
+    return solve(s,ns[0] if len(ns)==1 else count(s,f),f)
+  File "/tmp/tmp3ljl6sg9/./policy.py", line 118, in solve
+    charts,_=bank(s,n)
+  File "/tmp/tmp3ljl6sg9/./policy.py", line 51, in bank
+    charts=[Chart(path,k,m) for k,m in enumerate(json.load(open(path+'.json'))) if m['idx']]
+FileNotFoundError: [Errno 2] No such file or directory: 'charts/203.json'
+Traceback (most recent call last):
+  File "/home/jiaxuanren/interview/benchmark-atlas/native52/phaseE1/solve.py", line 47, in <module>
+    if all((E/'charts'/f'{sid}{n}.json').exists() for n in (2,3)):solve(sid)
+  File "/home/jiaxuanren/interview/benchmark-atlas/native52/phaseE1/solve.py", line 32, in solve
+    if not response:raise RuntimeError('worker failed '+sid)
+RuntimeError: worker failed 20

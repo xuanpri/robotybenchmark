@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>01 · 烤箱取餐 | E3</title>
+<style>
+body{background:#f6f4ef;color:#163536;font:16px/1.55 system-ui;margin:2% auto;width:min(96%,1550px)}header,nav,section{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between}h1{font-size:26px;margin:.3em 0}a{color:#176761}button,select{color:inherit;border:1px solid #9db7b4;font:inherit;padding:6px 12px;background:white;border-radius:6px;cursor:pointer}b{color:#ae531b}main{display:grid;grid-template-columns:100px repeat(5,1fr);gap:5px;align-items:center;margin-top:12px;text-align:center;min-width:820px}article{overflow:auto}img{display:block;width:100%;cursor:zoom-in;border-radius:5px}dialog{padding:6px;border:0;width:min(85vw,1200px);background:#132d30;color:white}dialog img{max-height:80vh;object-fit:contain;cursor:zoom-out}section{padding:12px;background:#e7eeea;margin:15px 0;border-radius:8px}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid #bdcfcc;padding:5px}small{display:block}summary{cursor:pointer}nav{position:sticky;top:0;background:#f6f4ef;padding:8px 0}
+</style>
+<header><h1>01 · 烤箱取餐　<small>阶段 E3　异常运动与取盘决定</small></h1><a href="../../../gallery-52.html#01-L2">返回实验图库</a></header>
+<p>18 对主测均无共同成功动作。每对初始状态相同，P0 膨胀，P1 塌陷。第 5 秒后，塌陷越多，上色越慢。请对照同一列的割口与顶部高度。点击图片可放大。</p>
+<nav><button id="prev">上一对</button><select id="pair"></select><button id="next">下一对</button><button id="play">同步播放</button><span id="status"></span></nav>
+<article><main id="grid"></main></article>
+<section id="answer"></section>
+<details open><summary>第 5 秒后的仿真状态 · 仅供研究者复核</summary>
+<p>盘号按左、右、中排列。启动后第 3 秒完成抽盘，此时选中的盘须上色最深，且数值落在 0.45 至 0.53 内。表内仅为显示取四位小数，判定使用原始精度。</p>
+<table><thead><tr><th>启动 → 完成</th><th>P0 完成时各盘上色</th><th>P1 完成时各盘上色</th></tr></thead><tbody id="state"></tbody></table></details>
+<p>反事实检查中保留 P1 观察画面，关闭塌陷对后续上色的影响，全部 18 对恢复 P0 的成功集合。<a href="decisions.csv">逐对数据</a> · <a href="enumeration.csv">动作枚举</a></p>
+<dialog><span></span><img></dialog>
+<script>
+const pairs=PAIRS, $=id=>document.getElementById(id),times=[0,1,2,3,5],sel=$('pair'),dlg=document.querySelector('dialog')
+let timer,i
+pairs.forEach((q,j)=>sel.add(new Option(q.id.slice(3,5)+' · 第 '+(1+Math.floor(j%9/3))+' 轮 · 第 '+(1+j%3)+' 题',j)))
+const desc=x=>x.map(([t,k])=>['','左','右','中'][k]+'盘 '+t+'s').join('、')
+function stop(){clearInterval(timer);timer=null;$('play').textContent='同步播放'}
+function draw(j){
+ stop();i=(j+18)%18;sel.value=i;location.hash='01-'+i
+ const q=pairs[i],g=$('grid');g.replaceChildren()
+ for(const t of ['观测',...times.map(x=>x+' 秒')])g.append(Object.assign(document.createElement('strong'),{textContent:t}))
+ for(const eye of ['full','limited'])for(const mode of ['P0','P1']){
+ const title=(eye==='full'?'Full':'Limited')+' · '+mode
+ g.append(Object.assign(document.createElement('strong'),{textContent:title}))
+ times.forEach((t,k)=>{const im=new Image();im.src='base/01/'+eye+'/'+q.id.slice(3,9).replace('P1',mode)+'/'+(i%9)+'/'+k+'.png';im.alt=title+'　'+t+' 秒';im.onclick=()=>{stop();dlg.querySelector('img').src=im.src;dlg.querySelector('span').textContent=im.alt;dlg.showModal()};g.append(im)})
+ }
+ $('status').textContent=(i+1)+' / 18　最早启动推迟 '+q.delayed+' 秒 · '+(+q.switch?'换盘':'同盘')
+ $('answer').innerHTML='<strong>全部成功启动动作</strong><span>P0　'+desc(q.P0)+'</span><span>P1　'+desc(q.P1)+'</span><b>交集为空</b>'
+ $('state').innerHTML=q.future.slice(3).map(([t,...a])=>'<tr><td>'+(t-3)+' → '+t+' 秒</td>'+a.map((v,m)=>'<td>'+v.map((x,k)=>q['P'+m].some(([s,l])=>s===t-3&&l===k+1)?'<b>'+x.toFixed(4)+'</b>':x.toFixed(4)).join('　')+'</td>').join('')+'</tr>').join('')
+}
+dlg.onclick=()=>dlg.close();sel.onchange=()=>draw(+sel.value);$('next').onclick=()=>draw(i+1);$('prev').onclick=()=>draw(i-1)
+$('play').onclick=()=>{if(timer){stop();return}let t=0;$('play').textContent='暂停';function step(){for(const [k,im] of [...$('grid').querySelectorAll('img')].entries())im.style.opacity=k%5===t?1:.3;t=(t+1)%5}step();timer=setInterval(step,1050)}
+draw(Number(location.hash.split('-')[1])||0)
+</script></html>
